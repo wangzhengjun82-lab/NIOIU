@@ -21,3 +21,12 @@ NEWS 以桥梁和天际线划开标题与按日期排列的文章。阅读页沿
 ## 街景生成提示词
 
 Ultra wide 3:1 panoramic anime background painting, a quiet Tokyo hillside neighborhood after a summer shower. Cinematic Japanese hand-painted anime film background art, exquisite delicate architectural linework, wet blue sloping street reflecting warm sun, hydrangea flowers, the small red roof of a distant shrine, glistening cables catching light, a utility pole on far right, vast luminous billowing ivory cumulus, turquoise sky and lavender-blue cloud shadows, streaks of apricot sunlight, glowing mist over distant buildings. Horizon halfway down. Strongest details on right half, luminous airy negative space on left fading into light. No text, no characters, no logos, no graphic overlay. Designed for a panoramic journal masthead.
+
+## 特色图片
+
+在文章或页面编辑器的「特色图片」中设置图片，媒体库的替代文字和图注会随图展示。未设置时保留原有街景，受密码保护的内容在未解锁时隐藏封面。
+
+- 图片长边小于 480 像素时保留小图。其余图片按宽高比排版，宽高比达到 2.35 时采用全景，低于 1.25 时用竖图或方图布局，其余横图与标题分栏。无强制裁切。图片尺寸取自媒体库元数据，未写入新尺寸或修改附件。
+- 列表在 680 像素及以下把竖图与日期排在同一列，横图排在标题上方。详情在 760 像素及以下按标题、图片、正文排列。
+- 点击特色图片打开大图，按钮 1:1 切换到原尺寸，Esc 关闭。禁用 JavaScript 时保留通往媒体文件的普通链接。
+- assets/images/interior/roofline.svg 是本次为标题区绘制的城市天际线和飞鸟，随主题代码使用 GPL-2.0-or-later。

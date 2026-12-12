@@ -513,7 +513,7 @@ body { --window: 100%; }
 	::view-transition-group(root) { animation-duration: .22s; }
 }
 
-.tk-interior:is(.page:not(.home),.attachment) .tk-reading-head {
+.tk-interior:is(.page:not(.home),.attachment) .tk-reading > .tk-reading-head {
 	max-width: 100%;
 	display: grid;
 	align-content: center;
@@ -521,8 +521,8 @@ body { --window: 100%; }
 	padding: 34px 0;
 	min-height: clamp(175px,21vw,290px);
 }
-.tk-interior:is(.page:not(.home),.attachment) .tk-reading-head > * { grid-column: 1; }
-.tk-interior:is(.page:not(.home),.attachment) .tk-reading-head::before {
+.tk-interior:is(.page:not(.home),.attachment) .tk-reading > .tk-reading-head > * { grid-column: 1; }
+.tk-interior:is(.page:not(.home),.attachment) .tk-reading > .tk-reading-head::before {
 	content: "";
 	position: absolute;
 	inset: 0 0 28px 61%;
@@ -532,8 +532,8 @@ body { --window: 100%; }
 .tk-interior .tk-reading-head::after { background: #eeab4b; }
 .tk-interior :where(.tk-reading,.tk-collection-head) h1 { line-height: 1.35; }
 @media(max-width:600px) {
-	.tk-interior:is(.page:not(.home),.attachment) .tk-reading-head { display: block; padding-top: 0; }
-	.tk-interior:is(.page:not(.home),.attachment) .tk-reading-head::before { display: block; position: static; height: 32vw; clip-path: none; margin-bottom: 24px; }
+	.tk-interior:is(.page:not(.home),.attachment) .tk-reading > .tk-reading-head { display: block; padding-top: 0; }
+	.tk-interior:is(.page:not(.home),.attachment) .tk-reading > .tk-reading-head::before { display: block; position: static; height: 32vw; clip-path: none; margin-bottom: 24px; }
 }
 
 .tk-archive-date { text-decoration: none; color: inherit; }

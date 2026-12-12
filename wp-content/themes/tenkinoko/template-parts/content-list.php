@@ -2,14 +2,17 @@
 /** The post title links the entire row. Author and taxonomy links stay independent. */
 $is_news   = is_home();
 $protected = post_password_required();
-$thumbnail = $protected ? '' : get_the_post_thumbnail(
-	get_the_ID(),
-	'medium',
-	array(
-		'alt'   => '',
-		'sizes' => '(max-width: 640px) 22vw, 144px',
-	)
-);
+$thumbnail = '';
+if ( ! $protected && has_post_thumbnail() ) {
+	$shape = tenkinoko_cover_shape();
+	$sizes = '(max-width: 680px) calc(90vw - 70px), (max-width: 1100px) 24vw, 264px';
+	if ( in_array( $shape, array( 'upright', 'compact' ), true ) ) {
+		$sizes = '(max-width: 680px) 18vw, (max-width: 1000px) 16vw, 160px';
+	} elseif ( is_search() || is_date() ) {
+		$sizes = '(max-width: 680px) calc(90vw - 70px), 160px';
+	}
+	$thumbnail = get_the_post_thumbnail( get_the_ID(), 'medium_large', array( 'alt' => '', 'sizes' => $sizes ) );
+}
 $excerpt = $protected ? '' : html_entity_decode( wp_strip_all_tags( get_the_excerpt(), true ), ENT_QUOTES, get_bloginfo( 'charset' ) );
 ?>
 <article id="post-<?php the_ID(); ?>" <?php post_class( 'tk-entry tk-entry-row' ); ?>>
@@ -39,7 +42,7 @@ $excerpt = $protected ? '' : html_entity_decode( wp_strip_all_tags( get_the_exce
 	</div>
 
 	<?php if ( $thumbnail ) : ?>
-		<div class="tk-entry-thumb" aria-hidden="true"><?php echo $thumbnail; // Core attachment markup. ?></div>
+		<div class="tk-entry-thumb tk-thumb-<?php echo esc_attr( $shape ); ?>" aria-hidden="true"><?php echo $thumbnail; // Core attachment markup. ?></div>
 	<?php endif; ?>
 	<span class="tk-entry-arrow" aria-hidden="true">
 		<svg width="30" height="18" viewBox="0 0 30 18" fill="none" stroke="currentColor" stroke-width="1.7">

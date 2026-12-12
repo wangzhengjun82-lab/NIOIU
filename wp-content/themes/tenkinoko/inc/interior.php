@@ -26,6 +26,9 @@ function tenkinoko_enqueue_interior_assets() {
 	}
 
 	if ( ! is_front_page() && is_singular() && ! is_attachment() && ! post_password_required() ) {
+		if ( has_post_thumbnail() ) {
+			wp_enqueue_style( 'tenkinoko-cover', $assets . '/css/cover.css', array( 'tenkinoko-interior' ), (string) filemtime( $path . '/css/cover.css' ) );
+		}
 		wp_enqueue_script( 'tenkinoko-reading', $assets . '/js/reading.js', array(), (string) filemtime( $path . '/js/reading.js' ), true );
 	}
 }
@@ -105,4 +108,23 @@ function tenkinoko_post_minutes() {
 	$text  = html_entity_decode( $text, ENT_QUOTES, get_bloginfo( 'charset' ) );
 	$words = preg_replace( '/[\p{Han}\p{Hiragana}\p{Katakana}]/u', ' ', $text, -1, $characters );
 	return (int) ceil( $characters / 350 + preg_match_all( '/[\p{L}\p{N}]+/u', $words ) / 220 );
+}
+
+/** Choose a composition using the displayed attachment, without generating hard crops. */
+function tenkinoko_cover_shape() {
+	$meta = wp_get_attachment_metadata( get_post_thumbnail_id() );
+	if ( empty( $meta['width'] ) || empty( $meta['height'] ) ) {
+		return 'compact';
+	}
+	$ratio = $meta['width'] / $meta['height'];
+	if ( max( $meta['width'], $meta['height'] ) < 480 ) {
+		return 'compact';
+	}
+	if ( $ratio >= 2.35 ) {
+		return 'panorama';
+	}
+	if ( $ratio < 1.25 ) {
+		return 'upright';
+	}
+	return 'landscape';
 }

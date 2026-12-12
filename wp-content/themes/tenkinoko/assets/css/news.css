@@ -107,8 +107,45 @@
 .tk-entry h2 a { color: var(--tk-ink); text-decoration: none; }
 .tk-entry h2 a::after { content: ""; position: absolute; inset: 0; }
 .tk-entry-arrow { color: var(--tk-blue); }
-.tk-entry-thumb { width: min(18vw,160px); }
-.tk-entry-thumb img { display: block; width: 100%; aspect-ratio: 1.45; object-fit: cover; height: auto; }
+.tk-entry-thumb {
+	flex: none;
+	width: min(24vw,264px);
+	display: grid;
+	justify-items: end;
+	pointer-events: none;
+}
+.tk-entry-thumb img { display: block; width: auto; max-width: 100%; height: auto; max-height: 176px; }
+.tk-thumb-upright, .tk-thumb-compact { width: min(16vw,160px); }
+.tk-thumb-upright img, .tk-thumb-compact img { max-height: 150px; }
+:is(.date,.search) .tk-entry-thumb { width: min(20vw,160px); }
+:is(.date,.search) .tk-entry-thumb img { max-height: 100px; }
+@media (max-width: 680px) {
+	:is(.search,.date) .tk-entry .tk-entry-thumb { width: 100%; }
+	.tk-entry-thumb img { max-height: 28vw; }
+	.tk-entry:has(.tk-thumb-upright,.tk-thumb-compact) {
+		display: grid;
+		grid-template-columns: clamp(58px,18vw,100px) minmax(0,1fr);
+		grid-template-rows: auto 1fr;
+	}
+	.tk-entry:has(.tk-thumb-upright,.tk-thumb-compact) .tk-entry-copy { grid-area: 1 / 2 / 3; }
+	.tk-entry :is(.tk-thumb-upright,.tk-thumb-compact) {
+		grid-area: 2 / 1;
+		width: 100%;
+		justify-items: start;
+	}
+	.tk-entry:has(.tk-thumb-landscape,.tk-thumb-panorama) {
+		display: grid;
+		grid-template-columns: 3.4em minmax(0,1fr);
+	}
+	.tk-entry:has(.tk-thumb-landscape,.tk-thumb-panorama) .tk-entry-copy { grid-column: 2; }
+	.tk-entry :is(.tk-thumb-landscape,.tk-thumb-panorama) {
+		grid-area: 1 / 2;
+		width: 100%;
+		justify-items: start;
+	}
+	.tk-entry-thumb:is(.tk-thumb-landscape,.tk-thumb-panorama) img { max-height: none; }
+}
+
 .tk-excerpt { margin: 8px 0 0; font-size: 15px; line-height: 1.9; color: var(--tk-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tk-entry:is(:hover,:focus-within) h2 a { color: var(--tk-blue); }
 .tk-entry:is(:hover,:focus-within) .tk-entry-arrow { transform: translateX(7px); }

@@ -5,6 +5,25 @@ while ( have_posts() ) :
 	$is_article    = is_single() && ! $is_attachment;
 	$is_post       = is_singular( 'post' );
 	$protected     = post_password_required();
+	$cover         = '';
+	if ( ! $protected && ! $is_attachment && has_post_thumbnail() ) {
+		$shape = tenkinoko_cover_shape();
+		$sizes = array(
+			'landscape' => '(max-width: 760px) 100vw, (max-width: 1600px) 56vw, 896px',
+			'panorama'  => '(max-width: 1600px) 100vw, 1600px',
+			'upright'   => '(max-width: 760px) 90vw, (max-width: 1100px) 38vw, 420px',
+			'compact'   => '(max-width: 760px) 80vw, 380px',
+		);
+		$cover = get_the_post_thumbnail(
+			get_the_ID(),
+			'full',
+			array(
+				'sizes'         => $sizes[ $shape ],
+				'fetchpriority' => 'high',
+				'loading'       => 'eager',
+			)
+		);
+	}
 	$minutes       = $is_post && ! $protected ? tenkinoko_post_minutes() : 0;
 	$news_url      = tenkinoko_news_permalink();
 	$parent_id     = wp_get_post_parent_id( get_the_ID() );
@@ -13,7 +32,9 @@ while ( have_posts() ) :
 	$same_day      = get_the_modified_date( 'Y-m-d' ) === get_the_date( 'Y-m-d' );
 	?>
 	<article id="post-<?php the_ID(); ?>" <?php post_class( 'tk-reading' ); ?>>
-		<?php if ( $is_post ) : ?>
+		<?php if ( $cover ) : ?>
+			<div class="tk-illustrated tk-cover-<?php echo esc_attr( $shape ); ?>">
+		<?php elseif ( $is_post ) : ?>
 			<div class="tk-post-intro tk-opening">
 		<?php endif; ?>
 		<header class="tk-reading-head">
@@ -58,15 +79,11 @@ while ( have_posts() ) :
 			<?php endif; ?>
 		</header>
 
-		<?php if ( ! $protected && ! $is_attachment && has_post_thumbnail() ) : ?>
-			<figure class="tk-reading-cover">
-				<?php the_post_thumbnail( 'large', array( 'sizes' => $is_post ? '(max-width: 760px) 90vw, (max-width: 1380px) 44vw, 600px' : '(max-width: 960px) 90vw, 1024px' ) ); ?>
-				<?php $caption = get_the_post_thumbnail_caption(); ?>
-				<?php if ( $caption ) : ?><figcaption><?php echo wp_kses_post( $caption ); ?></figcaption><?php endif; ?>
-			</figure>
+		<?php if ( $cover ) : ?>
+			<?php get_template_part( 'template-parts/cover', null, array( 'image' => $cover ) ); ?>
 		<?php endif; ?>
 
-		<?php if ( $is_post ) : ?>
+		<?php if ( $is_post || $cover ) : ?>
 			</div>
 		<?php endif; ?>
 
