@@ -1,0 +1,92 @@
+<?php
+/**
+ * Resources and data helpers for secondary pages.
+ *
+ * @package Tenkinoko
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+function tenkinoko_enqueue_interior_assets() {
+	$assets = get_template_directory_uri() . '/assets';
+	$path   = get_template_directory() . '/assets';
+
+	wp_enqueue_style( 'tenkinoko-article-serif', $assets . '/fonts/article-serif/faces.css', array(), TENKINOKO_VERSION );
+	wp_enqueue_style( 'tenkinoko-interior', $assets . '/css/interior.css', array( 'tenkinoko-article-serif' ), (string) filemtime( $path . '/css/interior.css' ) );
+	wp_enqueue_script( 'tenkinoko-interior-nav', $assets . '/js/interior-nav.js', array(), (string) filemtime( $path . '/js/interior-nav.js' ), true );
+
+	if ( is_singular() && ! is_attachment() && ! post_password_required() ) {
+		wp_enqueue_script( 'tenkinoko-reading', $assets . '/js/reading.js', array(), (string) filemtime( $path . '/js/reading.js' ), true );
+	}
+}
+
+function tenkinoko_register_interior_sidebar() {
+	register_sidebar(
+		array(
+			'id'            => 'tenkinoko-reading',
+			'name'          => __( '内页侧栏', 'tenkinoko' ),
+			'description'   => __( '在文章和页面的阅读区旁显示小工具。', 'tenkinoko' ),
+			'before_widget' => '<section id="%1$s" class="tk-widget widget %2$s">',
+			'after_widget'  => '</section>',
+			'before_title'  => '<h2>',
+			'after_title'   => '</h2>',
+			'show_in_rest'  => true,
+		)
+	);
+}
+add_action( 'widgets_init', 'tenkinoko_register_interior_sidebar' );
+
+function tenkinoko_news_permalink() {
+	$id = (int) get_option( 'page_for_posts' );
+	return $id && 'publish' === get_post_status( $id ) ? get_permalink( $id ) : '';
+}
+
+function tenkinoko_interior_fallback_menu() {
+	?>
+	<ul class="tk-menu">
+		<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">TOP</a></li>
+		<?php wp_list_pages( array( 'title_li' => '', 'depth' => 2, 'exclude' => (string) get_option( 'page_on_front' ) ) ); ?>
+	</ul>
+	<?php
+}
+
+function tenkinoko_entry_title( $post = 0 ) {
+	$title = get_the_title( $post );
+	return '' !== $title ? $title : __( '无标题', 'tenkinoko' );
+}
+
+function tenkinoko_interior_taxonomies() {
+	$type = get_post_type();
+	if ( 'post' === $type ) {
+		return array( 'category', 'post_tag' );
+	}
+
+	return array_keys( get_object_taxonomies( $type, 'objects' ) );
+}
+
+function tenkinoko_is_visible_term( $term ) {
+	return 'category' !== $term->taxonomy || 'uncategorized' !== $term->slug;
+}
+
+function tenkinoko_entry_terms( $taxonomy, $limit = 0 ) {
+	$definition = get_taxonomy( $taxonomy );
+	$terms      = get_the_terms( get_the_ID(), $taxonomy );
+
+	if ( ! $definition || ! $definition->publicly_queryable || empty( $terms ) || is_wp_error( $terms ) ) {
+		return;
+	}
+
+	$terms = array_filter( $terms, 'tenkinoko_is_visible_term' );
+	if ( $limit ) {
+		$terms = array_slice( $terms, 0, $limit );
+	}
+
+	foreach ( $terms as $term ) {
+		$url = get_term_link( $term );
+		if ( ! is_wp_error( $url ) ) {
+			printf( '<a href="%s">%s</a>', esc_url( $url ), esc_html( $term->name ) );
+		}
+	}
+}

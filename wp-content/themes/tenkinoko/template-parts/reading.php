@@ -1,0 +1,90 @@
+<?php
+while ( have_posts() ) :
+	the_post();
+	$is_attachment = is_attachment();
+	$is_article    = is_single() && ! $is_attachment;
+	$protected     = post_password_required();
+	$news_url      = tenkinoko_news_permalink();
+	$parent_id     = wp_get_post_parent_id( get_the_ID() );
+	$sidebar       = ! $protected && ! $is_attachment && is_active_sidebar( 'tenkinoko-reading' );
+	$modified      = get_post_modified_time( 'U', true ) > get_post_time( 'U', true );
+	$same_day      = get_the_modified_date( 'Y-m-d' ) === get_the_date( 'Y-m-d' );
+	?>
+	<article id="post-<?php the_ID(); ?>" <?php post_class( 'tk-reading' ); ?>>
+		<header class="tk-reading-head">
+			<?php if ( $parent_id && is_post_publicly_viewable( $parent_id ) ) : ?>
+				<a class="tk-path" href="<?php echo esc_url( get_permalink( $parent_id ) ); ?>"><span aria-hidden="true">←</span> <?php echo esc_html( get_the_title( $parent_id ) ); ?></a>
+			<?php elseif ( $is_article && $news_url ) : ?>
+				<a class="tk-path" href="<?php echo esc_url( $news_url ); ?>"><span aria-hidden="true">←</span> <?php esc_html_e( 'NEWS', 'tenkinoko' ); ?></a>
+			<?php endif; ?>
+			<h1><?php echo esc_html( tenkinoko_entry_title() ); ?></h1>
+
+			<?php if ( $is_article ) : ?>
+				<div class="tk-byline">
+					<?php if ( post_type_supports( get_post_type(), 'author' ) ) : ?>
+						<span class="tk-byline-author"><?php the_author_posts_link(); ?></span>
+					<?php endif; ?>
+					<time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
+					<?php if ( $modified ) : ?>
+						<span><?php esc_html_e( '更新于', 'tenkinoko' ); ?> <time datetime="<?php echo esc_attr( get_the_modified_date( DATE_W3C ) ); ?>"><?php echo esc_html( $same_day ? get_the_modified_time() : get_the_modified_date() ); ?></time></span>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( $is_article && ! $protected ) : ?>
+				<div class="tk-taxonomy">
+					<?php foreach ( tenkinoko_interior_taxonomies() as $taxonomy ) { tenkinoko_entry_terms( $taxonomy ); } ?>
+				</div>
+			<?php endif; ?>
+		</header>
+
+		<?php if ( ! $protected && ! $is_attachment && has_post_thumbnail() ) : ?>
+			<figure class="tk-reading-cover">
+				<?php the_post_thumbnail( 'large', array( 'sizes' => '(max-width: 960px) 90vw, 1024px' ) ); ?>
+				<?php $caption = get_the_post_thumbnail_caption(); ?>
+				<?php if ( $caption ) : ?><figcaption><?php echo wp_kses_post( $caption ); ?></figcaption><?php endif; ?>
+			</figure>
+		<?php endif; ?>
+
+		<div class="tk-reading-layout" <?php if ( ! $protected && ! $is_attachment ) { echo 'data-reading'; } ?>>
+			<?php if ( ! $protected && ! $is_attachment ) : ?>
+				<div class="tk-reading-side">
+					<details class="tk-toc" data-toc hidden>
+						<summary><?php esc_html_e( '本文目录', 'tenkinoko' ); ?></summary>
+						<nav aria-label="<?php esc_attr_e( '本文目录', 'tenkinoko' ); ?>"><ol></ol></nav>
+					</details>
+					<?php if ( $sidebar ) { get_sidebar(); } ?>
+				</div>
+			<?php endif; ?>
+			<div class="tk-prose" data-reading-body>
+				<?php
+				if ( $is_attachment && ! $protected ) {
+					get_template_part( 'template-parts/attachment-media' );
+				}
+				the_content();
+				wp_link_pages(
+					array(
+						'before' => '<nav class="tk-part-pages" aria-label="' . esc_attr__( '文章分页', 'tenkinoko' ) . '"><span>' . esc_html__( '本文页码', 'tenkinoko' ) . '</span>',
+						'after'  => '</nav>',
+					)
+				);
+				?>
+			</div>
+		</div>
+		<?php edit_post_link( __( '编辑内容', 'tenkinoko' ), '<p class="tk-edit">', '</p>' ); ?>
+	</article>
+
+	<?php if ( $is_article && ! $protected ) : ?>
+		<div class="tk-reading-end">
+			<?php
+			the_post_navigation(
+				array(
+					'prev_text' => '<span class="tk-adjacent-label" aria-hidden="true">←</span> <span>' . esc_html__( '上一篇', 'tenkinoko' ) . '</span><strong>%title</strong>',
+					'next_text' => '<span>' . esc_html__( '下一篇', 'tenkinoko' ) . '</span> <span class="tk-adjacent-label" aria-hidden="true">→</span><strong>%title</strong>',
+				)
+			);
+			get_template_part( 'template-parts/related' );
+			?>
+		</div>
+	<?php endif; ?>
+<?php endwhile; ?>
