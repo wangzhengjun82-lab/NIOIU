@@ -17,6 +17,10 @@ function tenkinoko_enqueue_interior_assets() {
 	wp_enqueue_style( 'tenkinoko-interior', $assets . '/css/interior.css', array( 'tenkinoko-article-serif' ), (string) filemtime( $path . '/css/interior.css' ) );
 	wp_enqueue_script( 'tenkinoko-interior-nav', $assets . '/js/interior-nav.js', array(), (string) filemtime( $path . '/js/interior-nav.js' ), true );
 
+	if ( is_singular( 'post' ) ) {
+		wp_enqueue_style( 'tenkinoko-post', $assets . '/css/post.css', array( 'tenkinoko-interior' ), (string) filemtime( $path . '/css/post.css' ) );
+	}
+
 	if ( is_singular() && ! is_attachment() && ! post_password_required() ) {
 		wp_enqueue_script( 'tenkinoko-reading', $assets . '/js/reading.js', array(), (string) filemtime( $path . '/js/reading.js' ), true );
 	}
@@ -89,4 +93,12 @@ function tenkinoko_entry_terms( $taxonomy, $limit = 0 ) {
 			printf( '<a href="%s">%s</a>', esc_url( $url ), esc_html( $term->name ) );
 		}
 	}
+}
+
+/** Estimate the whole post, counting Han characters and space-separated words. */
+function tenkinoko_post_minutes() {
+	$text  = wp_strip_all_tags( strip_shortcodes( get_post_field( 'post_content', get_the_ID(), 'raw' ) ) );
+	$text  = html_entity_decode( $text, ENT_QUOTES, get_bloginfo( 'charset' ) );
+	$words = preg_replace( '/[\p{Han}\p{Hiragana}\p{Katakana}]/u', ' ', $text, -1, $characters );
+	return (int) ceil( $characters / 350 + preg_match_all( '/[\p{L}\p{N}]+/u', $words ) / 220 );
 }
