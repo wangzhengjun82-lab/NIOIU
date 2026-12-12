@@ -106,3 +106,53 @@
 	window.addEventListener('load', scheduleUpdate);
 	updateChapter();
 })();
+
+/* Load the full image only when requested. Native dialog handles Escape and focus. */
+(() => {
+	const link = document.querySelector('.tk-enlarge');
+	const viewer = document.querySelector('.tk-viewer');
+	const preview = link?.querySelector('img');
+	if (!preview || !viewer?.showModal) return;
+
+	const canvas = viewer.querySelector('.tk-viewer-canvas');
+	const zoom = viewer.querySelector('.tk-original');
+	const image = new Image();
+	image.alt = preview.alt;
+	canvas.append(image);
+	link.setAttribute('aria-haspopup', 'dialog');
+
+	function setZoom(active) {
+		zoom.setAttribute('aria-pressed', String(active));
+		canvas.classList.toggle('is-original', active);
+		if (active) canvas.focus();
+	}
+	function updateZoom() {
+		if (!viewer.open) return;
+		zoom.hidden = image.naturalWidth <= canvas.clientWidth && image.naturalHeight <= canvas.clientHeight;
+		if (zoom.hidden) setZoom(false);
+	}
+	image.addEventListener('load', updateZoom);
+	zoom.addEventListener('click', () => setZoom(!canvas.classList.contains('is-original')));
+	link.addEventListener('click', event => {
+		if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+		event.preventDefault();
+		image.src = preview.currentSrc || preview.src;
+		viewer.showModal();
+		window.addEventListener('resize', updateZoom);
+		if (image.src !== link.href) {
+			const original = new Image();
+			original.onload = () => { if (viewer.open) image.src = original.src; };
+			original.src = link.href;
+		}
+	});
+	canvas.addEventListener('click', () => {
+		if (canvas.classList.contains('is-original')) setZoom(false);
+		else viewer.close();
+	});
+	viewer.addEventListener('close', () => {
+		window.removeEventListener('resize', updateZoom);
+		setZoom(false);
+		zoom.hidden = true;
+		image.removeAttribute('src');
+	});
+})();

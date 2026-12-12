@@ -5,22 +5,40 @@ while ( have_posts() ) :
 	$is_article    = is_single() && ! $is_attachment;
 	$is_post       = is_singular( 'post' );
 	$protected     = post_password_required();
+	$cover         = '';
+	if ( ! $protected && ! $is_attachment && has_post_thumbnail() ) {
+		$shape = tenkinoko_cover_shape();
+		$sizes = array(
+			'landscape' => '(max-width: 760px) 100vw, (max-width: 1600px) 56vw, 896px',
+			'panorama'  => '(max-width: 1600px) 100vw, 1600px',
+			'upright'   => '(max-width: 760px) 90vw, (max-width: 1100px) 38vw, 420px',
+			'compact'   => '(max-width: 760px) 80vw, 380px',
+		);
+		$cover = get_the_post_thumbnail(
+			get_the_ID(),
+			'full',
+			array(
+				'sizes'         => $sizes[ $shape ],
+				'fetchpriority' => 'high',
+				'loading'       => 'eager',
+			)
+		);
+	}
 	$minutes       = $is_post && ! $protected ? tenkinoko_post_minutes() : 0;
-	$news_url      = tenkinoko_news_permalink();
 	$parent_id     = wp_get_post_parent_id( get_the_ID() );
 	$sidebar       = ! $protected && ! $is_attachment && is_active_sidebar( 'tenkinoko-reading' );
 	$modified      = get_post_modified_time( 'U', true ) > get_post_time( 'U', true );
 	$same_day      = get_the_modified_date( 'Y-m-d' ) === get_the_date( 'Y-m-d' );
 	?>
 	<article id="post-<?php the_ID(); ?>" <?php post_class( 'tk-reading' ); ?>>
-		<?php if ( $is_post ) : ?>
+		<?php if ( $cover ) : ?>
+			<div class="tk-illustrated tk-cover-<?php echo esc_attr( $shape ); ?>">
+		<?php elseif ( $is_post ) : ?>
 			<div class="tk-post-intro tk-opening">
 		<?php endif; ?>
 		<header class="tk-reading-head">
 			<?php if ( $parent_id && is_post_publicly_viewable( $parent_id ) ) : ?>
 				<a class="tk-path" href="<?php echo esc_url( get_permalink( $parent_id ) ); ?>"><span aria-hidden="true">←</span> <?php echo esc_html( get_the_title( $parent_id ) ); ?></a>
-			<?php elseif ( $is_article && $news_url ) : ?>
-				<a class="tk-path" href="<?php echo esc_url( $news_url ); ?>"><span aria-hidden="true">←</span> <?php esc_html_e( 'NEWS', 'tenkinoko' ); ?></a>
 			<?php endif; ?>
 			<?php if ( $is_post && ! $protected ) : ?>
 				<span class="tk-post-category"><?php tenkinoko_entry_terms( 'category' ); ?></span>
@@ -32,7 +50,9 @@ while ( have_posts() ) :
 					<?php if ( post_type_supports( get_post_type(), 'author' ) ) : ?>
 						<span class="tk-byline-author"><?php the_author_posts_link(); ?></span>
 					<?php endif; ?>
-					<time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
+					<a class="tk-archive-date" href="<?php echo esc_url( get_month_link( get_the_date( 'Y' ), get_the_date( 'm' ) ) ); ?>">
+						<time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
+					</a>
 					<?php if ( $minutes ) : ?>
 						<span class="tk-post-time">
 							<svg aria-hidden="true" width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35">
@@ -56,15 +76,11 @@ while ( have_posts() ) :
 			<?php endif; ?>
 		</header>
 
-		<?php if ( ! $protected && ! $is_attachment && has_post_thumbnail() ) : ?>
-			<figure class="tk-reading-cover">
-				<?php the_post_thumbnail( 'large', array( 'sizes' => $is_post ? '(max-width: 760px) 90vw, (max-width: 1380px) 44vw, 600px' : '(max-width: 960px) 90vw, 1024px' ) ); ?>
-				<?php $caption = get_the_post_thumbnail_caption(); ?>
-				<?php if ( $caption ) : ?><figcaption><?php echo wp_kses_post( $caption ); ?></figcaption><?php endif; ?>
-			</figure>
+		<?php if ( $cover ) : ?>
+			<?php get_template_part( 'template-parts/cover', null, array( 'image' => $cover ) ); ?>
 		<?php endif; ?>
 
-		<?php if ( $is_post ) : ?>
+		<?php if ( $is_post || $cover ) : ?>
 			</div>
 		<?php endif; ?>
 
@@ -121,4 +137,9 @@ while ( have_posts() ) :
 			?>
 		</div>
 	<?php endif; ?>
+	<?php
+	if ( ! $protected && ( comments_open() || get_comments_number() ) ) {
+		comments_template();
+	}
+	?>
 <?php endwhile; ?>
