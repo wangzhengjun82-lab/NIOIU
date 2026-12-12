@@ -17,6 +17,10 @@ function tenkinoko_enqueue_interior_assets() {
 	wp_enqueue_style( 'tenkinoko-interior', $assets . '/css/interior.css', array( 'tenkinoko-article-serif' ), (string) filemtime( $path . '/css/interior.css' ) );
 	wp_enqueue_script( 'tenkinoko-interior-nav', $assets . '/js/interior-nav.js', array(), (string) filemtime( $path . '/js/interior-nav.js' ), true );
 
+	if ( is_home() || is_archive() || is_search() ) {
+		wp_enqueue_style( 'tenkinoko-news', $assets . '/css/news.css', array( 'tenkinoko-interior' ), (string) filemtime( $path . '/css/news.css' ) );
+	}
+
 	if ( is_singular( 'post' ) ) {
 		wp_enqueue_style( 'tenkinoko-post', $assets . '/css/post.css', array( 'tenkinoko-interior' ), (string) filemtime( $path . '/css/post.css' ) );
 	}
