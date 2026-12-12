@@ -18,7 +18,13 @@ $show_mark = $is_news && 'news' === strtolower( trim( wp_strip_all_tags( $title 
 ?>
 <section class="tk-collection<?php if ( $is_news ) { echo ' tk-collection-news'; } ?>">
 	<header class="tk-collection-head tk-opening">
-		<?php if ( is_author() ) : ?>
+		<?php if ( $is_news ) : ?>
+			<img class="tk-news-sky" alt="" width="2172" height="724" fetchpriority="high"
+				src="<?php echo esc_url( get_theme_file_uri( 'assets/images/interior/news-sky-fish.webp' ) ); ?>"
+				srcset="<?php echo esc_url( get_theme_file_uri( 'assets/images/interior/news-sky-fish-small.webp' ) ); ?> 1440w,
+					<?php echo esc_url( get_theme_file_uri( 'assets/images/interior/news-sky-fish.webp' ) ); ?> 2172w"
+				sizes="(max-width: 720px) 720px, 100vw">
+		<?php elseif ( is_author() ) : ?>
 			<span class="tk-monogram" aria-hidden="true"><?php echo esc_html( wp_html_excerpt( get_queried_object()->display_name, 1 ) ); ?></span>
 		<?php endif; ?>
 		<div>
