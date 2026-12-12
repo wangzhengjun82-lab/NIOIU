@@ -256,30 +256,6 @@
 	font: 650 clamp(35px, 5.7vw, 73px)/1.16 var(--tk-serif);
 	letter-spacing: -.045em;
 }
-.tk-interior .tk-collection-news .tk-collection-head {
-	display: grid;
-	grid-template: '. scene' 1fr 'title scene' auto 'total scene' auto '. scene' 1fr / auto minmax(0, 1fr);
-	align-items: center;
-	gap: 0 clamp(8px, 2.5vw, 32px);
-	min-height: clamp(138px, 20vw, 254px);
-	padding-bottom: 0;
-}
-.tk-interior .tk-collection-news .tk-collection-head > :first-child { grid-area: title; }
-.tk-interior .tk-collection-news .tk-collection-total { grid-area: total; margin-top: 9px; }
-.tk-interior .tk-collection-news .tk-collection-head::after {
-	content: '';
-	grid-area: scene;
-	align-self: stretch;
-	background:
-		linear-gradient(to right, var(--tk-paper), transparent 32%),
-		linear-gradient(to top, var(--tk-paper), transparent 19%),
-		url('../images/interior/news-sunbreak.webp') 68% 57% / cover no-repeat;
-}
-.tk-interior .tk-collection-news .tk-collection-head h1 {
-	font-size: clamp(64px, 11vw, 148px);
-	line-height: .86;
-	letter-spacing: -.075em;
-}
 .tk-interior .tk-collection-total {
 	display: flex;
 	align-items: baseline;
@@ -608,7 +584,6 @@
 	.tk-interior .tk-nav a, .tk-interior .tk-site-search summary { font-size: 12px; letter-spacing: .04em; }
 	.tk-interior .tk-foot-inner { gap: 1px 18px; }
 	.tk-interior .tk-collection-head { gap: 13px; }
-	.tk-interior .tk-collection-news .tk-collection-head::after { background-position: center, center, 76% 50%; }
 	.tk-interior .tk-collection-total { gap: 4px; font-size: 12px; }
 	.tk-interior .tk-filters { gap: 9px; }
 	.tk-interior .tk-filters a { padding: 3px 8px; }
@@ -634,4 +609,12 @@
 @media (prefers-reduced-motion: reduce) {
 	.tk-interior :where(.tk-button, .site-search button, .tk-comment-form .submit, .tk-entry-arrow) { transition: none; }
 	.tk-interior .tk-entry h2 a:is(:hover, :focus-visible) .tk-entry-arrow { transform: none; }
+}
+
+/* Retain a full row of navigation on small post, NEWS and 404 screens. */
+@media (max-width: 374px) {
+	.tk-interior:is(.single-post, .blog, .error404) .tk-site-bar { column-gap: 7px; }
+	.tk-interior:is(.single-post, .blog, .error404) .tk-nav > ul { column-gap: 4px; }
+	.tk-interior:is(.single-post, .blog, .error404) .tk-nav a { padding-inline: 2px; }
+	.tk-interior:is(.single-post, .blog, .error404) .tk-site-search summary { justify-content: center; gap: 0; width: 30px; font-size: 0; }
 }

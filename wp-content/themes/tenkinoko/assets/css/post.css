@@ -309,13 +309,6 @@
 	.single-post .tk-reading-end { margin-top: 30px; }
 }
 
-@media (max-width: 374px) {
-	.single-post .tk-site-bar { column-gap: 7px; }
-	.single-post .tk-nav > ul { column-gap: 4px; }
-	.single-post .tk-nav a { padding-inline: 2px; }
-	.single-post .tk-site-search summary { justify-content: center; gap: 0; width: 30px; font-size: 0; }
-}
-
 @media (prefers-reduced-motion: no-preference) {
 	.tk-post-tools :is(button, a), .single-post .tk-toc a, .single-post .post-navigation strong {
 		transition: color var(--tk-fast), border-color var(--tk-fast);

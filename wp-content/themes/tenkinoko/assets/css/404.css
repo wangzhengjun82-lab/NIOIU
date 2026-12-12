@@ -1,225 +1,123 @@
-/* The 404 page uses the interior navigation and its own full-width scene. */
+/* The lighthouse sits on the same paper as the message. */
 .tk-interior.error404 .tk-main {
-	inline-size: 100%;
-	padding-block: 0;
+	display: grid;
+	align-items: center;
+	padding-block: clamp(30px, 6svh, 90px);
 }
 
 .tk-lost {
-	--tk-lost-rail: 292px;
-	max-inline-size: 1680px;
-	margin-inline: auto;
-}
-
-.tk-lost-intro {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) var(--tk-lost-rail);
-	align-items: end;
-	gap: 16px clamp(24px, 6vw, 94px);
-	padding-block: clamp(30px, 3.6vw, 54px) clamp(24px, 2.8vw, 42px);
+	grid-template:
+		'intro scene' 1fr
+		'actions scene' 1fr / minmax(0, 39%) minmax(0, 1fr);
+	align-items: center;
 }
+.tk-lost-intro, .tk-lost-actions {
+	padding-inline-start: clamp(0px, 3vw, 44px);
+}
+.tk-lost-intro { grid-area: intro; align-self: end; }
 
-.tk-lost-intro h1 {
+.tk-lost h1 {
 	margin: 0;
+	font: 650 clamp(30px, 3vw, 44px)/1.32 var(--tk-serif);
+	letter-spacing: .025em;
+}
+.tk-lost-number {
+	display: block;
+	margin: 0 0 clamp(22px, 2.3vw, 34px) -.035em;
 	color: var(--tk-deep);
-	font: 480 clamp(92px, 10.8vw, 164px)/.88 var(--tk-serif);
+	font-size: clamp(132px, 14.8vw, 211px);
+	font-weight: 510;
 	font-variant-numeric: lining-nums proportional-nums;
-	letter-spacing: -.045em;
+	letter-spacing: -.055em;
+	line-height: .92;
 }
-
-.tk-lost-message {
-	padding-block-end: clamp(0px, .6vw, 9px);
-}
-
-.tk-lost-status {
-	margin: 0 0 6px;
-	color: var(--tk-ink);
-	font: 630 clamp(18px, 1.75vw, 25px)/1.35 var(--tk-serif);
-	letter-spacing: .055em;
-}
-
-.tk-lost-note {
-	margin: 0;
+.tk-lost-intro p {
+	margin: 13px 0 0;
 	color: var(--tk-muted);
-	font: 450 14px/1.75 var(--tk-sans);
+	font-size: clamp(14px, 1.2vw, 16px);
+	line-height: 1.8;
 }
-
 .tk-lost-scene {
 	display: block;
-	block-size: clamp(330px, 34vw, 490px);
-	overflow: hidden;
-	background: var(--tk-faint);
+	grid-area: scene;
+	width: 100%;
+	height: auto;
 }
-
-.tk-lost-scene img {
-	display: block;
-	inline-size: 100%;
-	block-size: 100%;
-	object-fit: cover;
-	object-position: center 82%;
-}
-
 .tk-lost-actions {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 10px 30px;
-	padding-block: clamp(15px, 1.45vw, 26px) clamp(25px, 3.2vw, 50px);
+	grid-area: actions;
+	align-self: start;
+	padding-block: clamp(24px, 2.6vw, 38px) 14px;
 }
-
 .tk-lost-actions nav {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 0 clamp(22px, 4vw, 54px);
-}
-
-.tk-lost-actions nav a {
-	display: inline-flex;
 	align-items: center;
-	gap: 9px;
-	min-block-size: 44px;
-	color: var(--tk-ink);
-	font: 650 14px/1.4 var(--tk-sans);
-	text-decoration: underline;
-	text-decoration-color: transparent;
-	text-underline-offset: .42em;
+	flex-wrap: wrap;
+	gap: 12px clamp(22px, 2.6vw, 38px);
 }
-
-.tk-lost-actions nav a:is(:hover, :focus-visible),
-.tk-lost-actions nav .tk-lost-home {
-	color: var(--tk-blue);
-}
-
-.tk-lost-actions nav a:is(:hover, :focus-visible) {
-	text-decoration-color: currentColor;
-}
-
-.tk-lost-actions nav a span {
-	color: var(--tk-blue);
-	font-size: 17px;
-	font-weight: 450;
-}
+.tk-lost-actions nav a { font-size: 15px; letter-spacing: .055em; }
+.tk-lost-actions nav span { font-size: 20px; font-weight: 400; }
+.tk-lost-actions .tk-button { min-height: 50px; padding-inline: 21px; }
+.tk-lost-actions .tk-text-link { color: var(--tk-ink); text-decoration: none; }
+.tk-lost-actions .tk-text-link span,
+.tk-lost-actions .tk-text-link:is(:hover, :focus-visible) { color: var(--tk-blue); }
+.tk-lost-actions .tk-text-link:is(:hover, :focus-visible) { text-decoration: underline; }
 
 .tk-lost-actions .site-search {
-	flex: 0 1 var(--tk-lost-rail);
+	max-width: 333px;
+	margin: clamp(22px, 2.7vw, 40px) 0 0;
 	gap: 0;
-	margin: 0;
-	border-block-end: 1px solid var(--tk-rule);
+	border-bottom: 1px solid #9d9e9b;
 }
-
-.tk-lost-actions .site-search:focus-within {
-	border-color: var(--tk-blue);
-}
-
-.tk-lost-actions .site-search input,
-.tk-lost-actions .site-search button {
-	min-block-size: 44px;
+.tk-lost-actions .site-search:focus-within { border-color: var(--tk-blue); }
+.tk-lost-actions .site-search :is(input, button) {
+	padding-inline: 0;
 	border: 0;
 	background: transparent;
 }
-
-.tk-lost-actions .site-search input {
-	padding-inline: 0 8px;
-}
-
-.tk-lost-actions .site-search input::placeholder {
-	color: var(--tk-muted);
-	opacity: 1;
-}
-
+.tk-lost-actions .site-search input::placeholder { color: var(--tk-muted); opacity: 1; }
 .tk-lost-actions .site-search button {
-	flex: none;
-	padding-inline: 12px;
+	gap: 9px;
+	min-width: 52px;
+	padding-inline: 5px;
 	color: var(--tk-blue);
 }
-
+.tk-lost-actions .site-search button::after { content: '→'; font-size: 18px; }
 .tk-lost-actions .site-search button:is(:hover, :focus-visible) {
+	color: var(--tk-deep);
 	background: var(--tk-faint);
 }
 
-@media (min-width: 1024px) and (max-height: 800px) {
-	.tk-lost-intro {
-		padding-block: 27px;
-	}
-
-	.tk-lost-intro h1 {
-		font-size: clamp(98px, 9.4vw, 138px);
-	}
-
-	.tk-lost-scene {
-		block-size: clamp(310px, 53svh, 415px);
-	}
+@media (min-width: 761px) and (max-width: 1040px) {
+	.tk-lost { grid-template-columns: minmax(280px, 40%) minmax(0, 1fr); }
+	.tk-lost-intro, .tk-lost-actions { padding-inline-start: 0; }
+	.tk-lost-actions .tk-button { padding-inline: 14px; }
 }
 
-@media (641px <= width <= 900px) {
-	.tk-lost-scene {
-		block-size: clamp(340px, 48vw, 410px);
+@media (max-width: 760px) {
+	.tk-interior.error404 .tk-main { padding-block: 28px 36px; }
+	.tk-lost {
+		grid-template: 'intro' auto 'scene' auto 'actions' auto / minmax(0, 1fr);
+		justify-items: center;
 	}
-}
-
-@media (max-width: 640px) {
-	.tk-lost-intro {
-		grid-template-columns: minmax(0, 1fr);
+	.tk-lost-intro, .tk-lost-actions { padding: 0; width: min(100%, 390px); }
+	.tk-lost h1 {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 5px 18px;
+		font-size: clamp(20px, 5.4vw, 26px);
 	}
-
-	.tk-lost-intro h1 {
-		font-size: clamp(82px, 22vw, 116px);
-	}
-
-	.tk-lost-scene {
-		block-size: clamp(210px, 60vw, 340px);
-	}
-
-	.tk-lost-scene img {
-		object-position: 54% 88%;
-	}
-
-	.tk-lost-actions .site-search {
-		flex: 0 1 100%;
-	}
+	.tk-lost-number { margin: 0; font-size: clamp(72px, 21vw, 100px); }
+	.tk-lost-intro p { margin-top: 12px; }
+	.tk-lost-scene { width: min(100%, 420px); margin-block: 14px 17px; }
+	.tk-lost-actions nav { justify-content: space-between; }
+	.tk-lost-actions .tk-button { min-height: 46px; padding-inline: 16px; }
+	.tk-lost-actions .site-search { max-width: none; margin-top: 16px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.tk-lost-intro > * {
-		animation: tk-lost-arrival 620ms ease-out both;
-	}
-
-	.tk-lost-intro h1 {
-		animation-delay: 50ms;
-	}
-
-	.tk-lost-message {
-		animation-delay: 100ms;
-	}
-
-	.tk-lost-scene img {
-		animation: tk-lost-scene-in 880ms ease-out both;
-		transform-origin: 50% 80%;
-	}
-
-	.tk-lost-actions nav a {
-		transition: color var(--tk-fast), text-decoration-color var(--tk-fast);
-	}
-
-	.tk-lost-actions nav a span {
-		transition: transform var(--tk-fast);
-	}
-
-	.tk-lost-actions nav a:is(:hover, :focus-visible) span {
-		transform: translate(2px, -2px);
-	}
-
-	.tk-lost-actions nav .tk-lost-home:is(:hover, :focus-visible) span {
-		transform: translateX(-3px);
-	}
-
-	@keyframes tk-lost-arrival {
-		from { opacity: .78; transform: translateY(7px); }
-		to { opacity: 1; transform: translateY(0); }
-	}
-
-	@keyframes tk-lost-scene-in {
-		from { opacity: .82; transform: scale(1.018); }
-		to { opacity: 1; transform: scale(1); }
-	}
+	.tk-lost-actions nav span { transition: transform var(--tk-fast); }
+	.tk-lost-actions .tk-button:is(:hover, :focus-visible) span { transform: translateX(-3px); }
+	.tk-lost-actions .tk-text-link:is(:hover, :focus-visible) span { transform: translate(2px, -2px); }
 }
