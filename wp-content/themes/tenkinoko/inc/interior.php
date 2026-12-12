@@ -13,11 +13,11 @@ function tenkinoko_enqueue_interior_assets() {
 	$assets = get_template_directory_uri() . '/assets';
 	$path   = get_template_directory() . '/assets';
 
-	wp_enqueue_style( 'tenkinoko-article-serif', $assets . '/fonts/article-serif/faces.css', array(), TENKINOKO_VERSION );
+	wp_enqueue_style( 'tenkinoko-article-serif', $assets . '/fonts/article-serif/display.css', array(), TENKINOKO_VERSION );
 	wp_enqueue_style( 'tenkinoko-interior', $assets . '/css/interior.css', array( 'tenkinoko-article-serif' ), (string) filemtime( $path . '/css/interior.css' ) );
 	wp_enqueue_script( 'tenkinoko-interior-nav', $assets . '/js/interior-nav.js', array(), (string) filemtime( $path . '/js/interior-nav.js' ), true );
 
-	if ( is_home() || is_archive() || is_search() ) {
+	if ( is_front_page() || is_home() || is_archive() || is_search() ) {
 		wp_enqueue_style( 'tenkinoko-news', $assets . '/css/news.css', array( 'tenkinoko-interior' ), (string) filemtime( $path . '/css/news.css' ) );
 	}
 
@@ -25,7 +25,7 @@ function tenkinoko_enqueue_interior_assets() {
 		wp_enqueue_style( 'tenkinoko-post', $assets . '/css/post.css', array( 'tenkinoko-interior' ), (string) filemtime( $path . '/css/post.css' ) );
 	}
 
-	if ( is_singular() && ! is_attachment() && ! post_password_required() ) {
+	if ( ! is_front_page() && is_singular() && ! is_attachment() && ! post_password_required() ) {
 		wp_enqueue_script( 'tenkinoko-reading', $assets . '/js/reading.js', array(), (string) filemtime( $path . '/js/reading.js' ), true );
 	}
 }

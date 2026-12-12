@@ -11,7 +11,7 @@ if ( $is_news ) {
 } elseif ( $is_search ) {
 	$title = __( '搜索结果', 'tenkinoko' );
 } elseif ( is_archive() ) {
-	$title = get_the_archive_title();
+	$title = is_category() || is_tag() ? single_term_title( '', false ) : get_the_archive_title();
 } else {
 	$title = __( '站内内容', 'tenkinoko' );
 }
@@ -19,13 +19,16 @@ $show_mark = $is_news && 'news' === strtolower( trim( wp_strip_all_tags( $title 
 ?>
 <section class="tk-collection<?php if ( $is_news ) { echo ' tk-collection-news'; } ?>">
 	<header class="tk-collection-head tk-opening">
+		<?php if ( is_author() ) : ?>
+			<span class="tk-monogram" aria-hidden="true"><?php echo esc_html( wp_html_excerpt( get_queried_object()->display_name, 1 ) ); ?></span>
+		<?php endif; ?>
 		<div>
 			<?php if ( ! $is_news && $news_url ) : ?>
 				<a class="tk-path" href="<?php echo esc_url( $news_url ); ?>"><span aria-hidden="true">←</span> <?php esc_html_e( 'NEWS', 'tenkinoko' ); ?></a>
 			<?php endif; ?>
 			<?php if ( $show_mark ) : ?>
 				<h1 class="tk-title-mark"><span>NEWS</span></h1>
-				<p class="tk-title-caption"><?php esc_html_e( '最新动态', 'tenkinoko' ); ?></p>
+				<p class="tk-title-caption kicker"><?php esc_html_e( '最新动态', 'tenkinoko' ); ?></p>
 			<?php else : ?>
 				<h1><?php echo wp_kses_post( $title ); ?></h1>
 			<?php endif; ?>
@@ -37,6 +40,9 @@ $show_mark = $is_news && 'news' === strtolower( trim( wp_strip_all_tags( $title 
 		</div>
 	</header>
 
+	<?php if ( $is_search ) : ?>
+		<div class="tk-search-again"><?php get_search_form(); ?></div>
+	<?php endif; ?>
 	<div class="tk-collection-toolbar">
 		<?php if ( $show_filter ) : ?>
 			<?php get_template_part( 'template-parts/category-filter' ); ?>
@@ -46,9 +52,6 @@ $show_mark = $is_news && 'news' === strtolower( trim( wp_strip_all_tags( $title 
 			<?php echo esc_html( $is_news ? __( '篇文章', 'tenkinoko' ) : __( '条结果', 'tenkinoko' ) ); ?>
 		</p>
 	</div>
-	<?php if ( $is_search ) : ?>
-		<div class="tk-search-again"><?php get_search_form(); ?></div>
-	<?php endif; ?>
 
 	<?php if ( have_posts() ) : ?>
 		<div class="tk-entries">

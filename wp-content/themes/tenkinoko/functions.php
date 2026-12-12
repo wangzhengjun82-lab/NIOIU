@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once get_template_directory() . '/inc/interior.php';
 
 if ( ! defined( 'TENKINOKO_VERSION' ) ) {
-	define( 'TENKINOKO_VERSION', '1.0.0' );
+	define( 'TENKINOKO_VERSION', '2.0.0' );
 }
 
 /**
@@ -61,26 +61,14 @@ add_action( 'after_setup_theme', 'tenkinoko_setup' );
  * 引入样式与脚本
  */
 function tenkinoko_enqueue_assets() {
-	if ( ! is_front_page() ) {
-		tenkinoko_enqueue_interior_assets();
-		return;
+	tenkinoko_enqueue_interior_assets();
+	if ( is_front_page() ) {
+		wp_enqueue_style( 'tenkinoko-front', get_theme_file_uri( 'assets/css/front-page.css' ), array( 'tenkinoko-interior' ), filemtime( get_theme_file_path( 'assets/css/front-page.css' ) ) );
+		wp_enqueue_script( 'tenkinoko-weather', get_theme_file_uri( 'assets/js/weather.js' ), array(), filemtime( get_theme_file_path( 'assets/js/weather.js' ) ), true );
 	}
-
-	$theme_version = wp_get_theme()->get( 'Version' );
-	$theme_uri     = get_template_directory_uri();
-
-	// 本地化字体（Amiri / Cardo / Noto Serif JP）
-	wp_enqueue_style( 'tenkinoko-font-amiri', $theme_uri . '/assets/fonts/amiri.css', array(), null );
-	wp_enqueue_style( 'tenkinoko-font-cardo', $theme_uri . '/assets/fonts/cardo-noto.css', array(), null );
-
-	// Only the front-page request reaches this branch.
-	wp_enqueue_style( 'tenkinoko-article-serif', $theme_uri . '/assets/fonts/article-serif/faces.css', array(), $theme_version );
-	wp_enqueue_style(
-		'tenkinoko-front-page',
-		$theme_uri . '/assets/css/front-page.css',
-		array( 'tenkinoko-article-serif' ),
-		(string) filemtime( get_template_directory() . '/assets/css/front-page.css' )
-	);
+	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
+		wp_enqueue_script( 'comment-reply' );
+	}
 }
 add_action( 'wp_enqueue_scripts', 'tenkinoko_enqueue_assets' );
 
@@ -109,29 +97,6 @@ function tenkinoko_pingback_header() {
 	}
 }
 add_action( 'wp_head', 'tenkinoko_pingback_header' );
-
-/**
- * 未设置菜单时的兜底菜单（显示所有页面）
- */
-function tenkinoko_fallback_menu() {
-	echo '<ul class="btns">';
-
-	printf(
-		'<li class="%s"><a href="%s">%s</a></li>',
-		is_front_page() ? 'current-menu-item' : '',
-		esc_url( home_url( '/' ) ),
-		esc_html__( 'TOP', 'tenkinoko' )
-	);
-
-	wp_list_pages(
-		array(
-			'title_li' => '',
-			'depth'    => 1,
-		)
-	);
-
-	echo '</ul>';
-}
 
 /**
  * NEWS 文章列表每页 10 篇

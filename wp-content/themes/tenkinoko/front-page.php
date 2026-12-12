@@ -7,10 +7,9 @@
 
 $hero_image  = get_template_directory_uri() . '/assets/images/top/sky-hina-rooftop.jpg';
 $site_name   = trim( get_bloginfo( 'name' ) ) ?: '个人站';
-$description = '这里是我的个人网站，欢迎浏览最近发布的文章。';
+$description = get_bloginfo( 'description' ) ?: '这里是我的个人网站，欢迎浏览最近发布的文章。';
 $hero_alt    = '天野阳菜背对镜头站在天台上，望向穿过云层的阳光。';
-$news_id     = (int) get_option( 'page_for_posts' );
-$news_url    = $news_id && 'publish' === get_post_status( $news_id ) ? get_permalink( $news_id ) : '';
+$news_url    = tenkinoko_news_permalink();
 
 add_filter(
 	'document_title_parts',
@@ -19,12 +18,10 @@ add_filter(
 		return $parts;
 	}
 );
-?>
-<!doctype html>
-<html <?php language_attributes(); ?>>
-<head>
-	<meta charset="<?php bloginfo( 'charset' ); ?>">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
+add_action(
+	'wp_head',
+	static function () use ( $description, $site_name, $hero_alt, $hero_image ) {
+		?>
 	<meta name="description" content="<?php echo esc_attr( $description ); ?>">
 	<meta property="og:type" content="website">
 	<meta property="og:url" content="<?php echo esc_url( home_url( '/' ) ); ?>">
@@ -39,55 +36,43 @@ add_filter(
 	<meta name="twitter:description" content="<?php echo esc_attr( $description ); ?>">
 	<meta name="twitter:image" content="<?php echo esc_url( $hero_image ); ?>">
 	<meta name="twitter:image:alt" content="<?php echo esc_attr( $hero_alt ); ?>">
-	<?php wp_head(); ?>
-</head>
-<body <?php body_class(); ?>>
-	<?php wp_body_open(); ?>
-
-	<a class="skip-link" href="#content">跳到主要内容</a>
-	<header class="site-header frame">
-		<a class="wordmark" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-			<span class="wordmark-sun" aria-hidden="true"></span>
-			<span><?php echo esc_html( $site_name ); ?></span>
+		<?php
+	}
+);
+$latest = get_posts( array( 'numberposts' => 3, 'post_status' => 'publish' ) );
+get_header();
+?>
+<main id="content" class="sky-content tk-frame" tabindex="-1">
+	<div class="sky-copy">
+		<p class="kicker" lang="en">Weathering with You</p>
+		<h1>此刻，<br><b>天晴了</b><span>。</span></h1>
+		<a class="sky-enter" href="<?php echo esc_url( $news_url ?: '#journal' ); ?>">浏览文章
+			<svg aria-hidden="true" width="40" height="16" viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 9h38l-9-7"/></svg>
 		</a>
-		<nav class="site-nav" aria-label="主导航">
-			<?php
-			wp_nav_menu(
-				array(
-					'theme_location' => 'primary',
-					'container'      => false,
-					'menu_class'     => 'site-nav-list',
-					'fallback_cb'    => 'tenkinoko_fallback_menu',
-					'depth'          => 1,
-				)
-			);
-			?>
-		</nav>
-	</header>
-
-	<main id="content" class="hero frame">
-		<div class="hero-heading">
-			<h1>今天，<span>想看点什么？</span></h1>
-		</div>
-
-		<div class="hero-art">
-			<img class="hero-sky" src="<?php echo esc_url( $hero_image ); ?>" alt="<?php echo esc_attr( $hero_alt ); ?>" width="1920" height="1080" fetchpriority="high">
-		</div>
-
-		<div class="hero-actions">
-			<?php if ( $news_url ) : ?>
-				<a class="news-link" href="<?php echo esc_url( $news_url ); ?>">
-					<span>看最新动态</span>
-					<span class="news-arrow" aria-hidden="true">→</span>
-				</a>
-			<?php endif; ?>
-		</div>
-	</main>
-
-	<footer class="site-footer frame">
-		<small>&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?></small>
-	</footer>
-
-	<?php wp_footer(); ?>
-</body>
-</html>
+	</div>
+	<div class="sky-foot">
+		<a href="#journal" aria-label="向下浏览最新文章"><span aria-hidden="true"></span>SCROLL</a>
+		<button hidden type="button" class="weather-switch" aria-label="切换晴天与雨天" aria-pressed="false">
+			<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+				<g class="sun"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>
+				<path class="rain" d="M6 15a4 4 0 0 1 0-8 6 6 0 0 1 12 1 3.5 3.5 0 1 1 0 7M9 13l-3 7m8-7-4 9m8-6-2 5"/>
+			</svg>
+			<span>晴天</span>
+		</button>
+	</div>
+</main>
+</div>
+<section class="journal tk-frame" id="journal">
+	<header><h2>最新文章</h2><?php if ( $news_url ) : ?><a class="tk-path" href="<?php echo esc_url( $news_url ); ?>">全部文章 →</a><?php endif; ?></header>
+	<?php
+	foreach ( $latest as $post ) {
+		setup_postdata( $post );
+		get_template_part( 'template-parts/content', 'list' );
+	}
+	wp_reset_postdata();
+	if ( ! $latest ) {
+		get_template_part( 'template-parts/content', 'none' );
+	}
+	?>
+</section>
+<?php get_footer(); ?>

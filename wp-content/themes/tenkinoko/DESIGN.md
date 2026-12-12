@@ -1,0 +1,23 @@
+# 雨过天晴
+
+Tenkinoko 2.0 为经典 WordPress 主题。首页由 front-page.php 渲染，文章索引读取后台「设置 → 阅读」指定的文章页，菜单使用 primary。延用 tenkinoko-reading 小工具区、站点标志、文章特色图片、评论设置与隐私政策链接。没有数据库迁移。
+
+## 画面与交互
+
+[人物资料](https://makotoshinkai.fandom.com/wiki/Hina_Amano)的检索片段提到阳菜给帆高食物，也喜欢看人们在晴天时的快乐。结合[故事梗概](https://en.wikipedia.org/wiki/Weathering_with_You#Plot)中短暂放晴的代价、雨中的重逢，我把天气选择留给读者。天台保留云的阴影，雨景也可以安心阅读。原图里光束与人物在画宽约 56% 处上下呼应，手机裁切让这条线落在标题右侧。
+
+[新海诚访谈](https://www.animationscoop.com/interview-makoto-shinkai-director-weathering-with-you/)讨论雨落在不同表面的表现。[色彩设计与摄影团队访谈](https://www.eizoglobal.com/solutions/casestudies/creative-work/cwfilms/index.html)谈到各镜头内颜色的比例和明度。站点从天台暗云取深青方向，以 #163447 写正文，用 #106b80 区分可操作的信息，#ffda85 呼应穿云光束，#fffefa 接近受光的纸。色值为网页可读性调整后的设计选择。
+
+NEWS 以桥梁和天际线划开标题与按日期排列的文章。阅读页沿坡道由暖光过渡到正文，设置特色图后让位给作者的图片。文章日期通往按月归档。搜索用燕子与落日，404 则回到雨后的水岸。页内目录由阅读脚本按标题数量及正文长度生成。天气默认晴，选择雨景才建立雨丝，离屏暂停。减少动态效果模式保留静态天气切换。
+
+## 素材清单与使用范围
+
+- assets/images/top/sky-hina-rooftop.jpg 为委托方指定的主题原图，文件保持原样。assets/images/interior/news-sunbreak.webp、lost-waterfront.webp、lost-waterfront-wide.webp 来自同一仓库 main 的 663770e。原主题说明将电影图像权利归于「天気の子」製作委員会，注明仅供本地学习。未取得或验证这些文件的公开传播许可，公开上线前应确认授权或替换。文章正文与媒体库图片沿用作者设置。
+- assets/images/interior/hill.webp 与 hill-small.webp 由本次内置 image_gen 生成的同一张街景转码，分别用于大屏和窄屏。无第三方图片输入。适用生成服务条款。后附完整提示词。
+- assets/images/interior/daybreak.svg、swallows.svg、首页按钮与天气图标为本次手绘矢量，随主题代码使用 GPL-2.0-or-later。
+- assets/fonts/article-serif 的本地字体按同目录 LICENSE.txt（SIL OFL）使用。display.css 引用原 part-0.woff2，并用 subset-font 2.9.0 提取其他分片中的标题常用字内嵌，其余字由设备字体补充。字体文件名和样式表中使用 TK Song。原分片仍在目录中，前台不再加载全部分片映射。
+- 本次未从资料站下载或外链图片。评论头像仍由 WordPress 原生设置控制。
+
+## 街景生成提示词
+
+Ultra wide 3:1 panoramic anime background painting, a quiet Tokyo hillside neighborhood after a summer shower. Cinematic Japanese hand-painted anime film background art, exquisite delicate architectural linework, wet blue sloping street reflecting warm sun, hydrangea flowers, the small red roof of a distant shrine, glistening cables catching light, a utility pole on far right, vast luminous billowing ivory cumulus, turquoise sky and lavender-blue cloud shadows, streaks of apricot sunlight, glowing mist over distant buildings. Horizon halfway down. Strongest details on right half, luminous airy negative space on left fading into light. No text, no characters, no logos, no graphic overlay. Designed for a panoramic journal masthead.

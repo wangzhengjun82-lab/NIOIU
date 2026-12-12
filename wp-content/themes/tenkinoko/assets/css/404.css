@@ -1,89 +1,23 @@
-/* Keep all recovery paths in the same field as the title. */
-.tk-interior.error404 {
-	background:
-		linear-gradient(#0b174e 6%, transparent 16%),
-		url('../images/interior/meteor.svg') center 16% / max(100%, 910px) clamp(310px, 39vw, 600px) no-repeat,
-		radial-gradient(ellipse 65% 53% at 102% 98%, #faadcf, #8e62df9e 51%, transparent),
-		radial-gradient(ellipse 72% 50% at -7% 104%, #99faff, #208cf59c 55%, transparent),
-		linear-gradient(#0b174e 6%, #17399f 70%, #5364d9);
-	color: white;
-}
 .tk-interior.error404 .tk-main {
 	display: grid;
-	place-items: center;
-	min-height: 0;
-	padding-block: 40px 58px;
+	align-content: center;
+	justify-items: start;
+	padding: 50px 0 clamp(160px,24vh,450px) 5%;
 }
-.tk-lost { width: 100%; text-align: center; }
-.tk-lost h1 { margin: 0; }
-.tk-lost .tk-title-mark {
-	font-size: clamp(105px, min(40vw, 24vh), 218px);
-	font-variant-numeric: lining-nums;
-	letter-spacing: -.055em;
+.error404 {
+	background: linear-gradient(110deg,#f3fafcf5 8%,#f3fafc99 38%,transparent 68%),url(../images/interior/lost-waterfront-wide.webp) center bottom/cover;
 }
-.tk-lost .tk-title-mark::after { background-size: min(3.05em, 108%) auto; }
-.tk-lost .tk-title-caption { font-size: clamp(22px, 2.2vw, 32px); letter-spacing: .17em; text-indent: .17em; gap: .85em; }
-.tk-lost-intro p { font-size: clamp(14px, 1.25vw, 17px); letter-spacing: .06em; margin: 12px 0 0; color: #edf5ff; text-shadow: 0 1px 4px #14216d; }
-.tk-lost-actions { width: min(100%, 378px); margin: clamp(26px, 4.5vh, 42px) auto 0; }
-.tk-lost-actions nav { display: flex; align-items: center; justify-content: center; gap: 21px; }
-.tk-lost-actions nav a {
-	position: relative;
-	isolation: isolate;
-	flex: 0 1 168px;
-	min-height: 50px;
-	padding: 9px 5px;
-	display: inline-flex;
-	justify-content: center;
-	align-items: center;
-	gap: 10px;
-	border: 0;
-	background: none;
-	color: #163392;
-	font: 700 15px/1.5 var(--tk-sans);
-	letter-spacing: .05em;
-	text-decoration: none;
-}
-.tk-lost-actions nav a::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	transform: skewX(-14deg);
-	z-index: -1;
-	border: 1px solid white;
-	background: white;
-	box-shadow: 4px 4px #63deff;
-}
-.tk-lost-actions nav .tk-lost-news { color: white; }
-.tk-lost-actions nav .tk-lost-news::before { background: #112a8359; box-shadow: none; }
-.tk-lost-actions nav a:is(:hover, :focus-visible) { color: #172d83; background: none; text-decoration: none; }
-.tk-lost-actions nav a:is(:hover, :focus-visible)::before { background: #b3fcff; border-color: #b3fcff; box-shadow: 4px 4px #f9bcff; }
-.tk-lost-actions nav span { font: 400 20px/1 var(--tk-sans); }
-.tk-lost-actions .site-search {
-	gap: 0;
-	max-width: 348px;
-	margin: clamp(24px, 4vh, 38px) auto 0;
-	border-bottom: 1px solid #deebff96;
-}
-.tk-lost-actions .site-search:focus-within { border-color: white; }
-.tk-lost-actions .site-search :is(input, button) {
-	padding-inline: 3px;
-	color: white;
-	background: transparent;
-	border: 0;
-}
-.tk-lost-actions .site-search input { color-scheme: dark; }
-.tk-lost-actions .site-search input::placeholder { color: #e0eaff; opacity: 1; }
-.tk-lost-actions .site-search button { gap: 8px; min-width: 54px; }
-.tk-lost-actions .site-search button::after { content: '→'; font-size: 18px; }
-.tk-lost-actions .site-search button:is(:hover, :focus-visible) { background: #ffffff20; }
-.error404 .tk-site-foot { background: #132960bf; border-color: #ffffff36; color: white; }
+.error404 .tk-site-head { background: #fffefa; }
+.error404 .tk-site-foot { background: #102c42e6; border: none; color: white; }
 .error404 .tk-foot-inner a { color: white; }
-.error404 :is(.tk-main, .tk-site-foot) :focus-visible { outline-color: white; }
-@media (max-width: 500px) {
-	.tk-lost-actions nav { padding-inline: 8px; gap: 14px; }
-	.tk-lost-actions nav a { font-size: 14px; gap: 7px; min-height: 46px; }
-	.tk-lost-actions nav span { font-size: 17px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-	.tk-lost-actions nav a::before { transition: box-shadow 180ms, background 180ms; }
+.tk-lost { max-width: 100%; }
+.tk-lost h1 { font: 600 clamp(26px,3vw,48px)/1.5 var(--tk-serif); margin: 0; }
+.tk-lost .tk-title-mark { display: block; margin-bottom: 18px; font: italic clamp(95px,13vw,180px)/1 Georgia,serif; letter-spacing: .06em; color: var(--tk-deep); }
+.tk-lost-actions nav { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.tk-lost-news { font-weight: 600; }
+.tk-lost-actions .site-search { margin-top: 22px; }
+@media(max-width:760px) {
+	.error404 { background: linear-gradient(#f4fdffed 10%,#f4fdff9c 52%,transparent 74%),url(../images/interior/lost-waterfront.webp) center bottom/cover; }
+	.tk-interior.error404 .tk-main { padding: 28px 0 36svh; }
+	.tk-lost-actions nav { gap: 16px; }
 }

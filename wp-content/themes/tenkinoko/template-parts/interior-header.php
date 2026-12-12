@@ -36,4 +36,6 @@ $site_name = get_bloginfo( 'name' ) ?: __( '个人站', 'tenkinoko' );
 		</details>
 	</div>
 </header>
+<?php if ( ! is_front_page() ) : ?>
 <main id="content" class="tk-frame tk-main" tabindex="-1">
+<?php endif; ?>

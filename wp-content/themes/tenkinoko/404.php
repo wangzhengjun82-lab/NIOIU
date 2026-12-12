@@ -21,9 +21,9 @@ get_header();
 	<header class="tk-lost-intro">
 		<h1 id="tk-lost-title">
 			<span class="tk-title-mark"><span>404</span></span>
-			<span class="tk-title-caption"><?php esc_html_e( '页面未找到', 'tenkinoko' ); ?></span>
+			<span class="tk-title-caption"><?php esc_html_e( '雨水淹没了这条路。', 'tenkinoko' ); ?></span>
 		</h1>
-		<p><?php esc_html_e( '请检查网址，或搜索你想看的文章。', 'tenkinoko' ); ?></p>
+		<p><?php esc_html_e( '找不到这个页面。试试搜索，或回到首页。', 'tenkinoko' ); ?></p>
 	</header>
 
 	<div class="tk-lost-actions">

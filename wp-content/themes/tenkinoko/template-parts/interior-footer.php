@@ -1,4 +1,4 @@
-</main>
+<?php if ( ! is_front_page() ) : ?></main><?php endif; ?>
 <footer class="tk-site-foot">
 	<div class="tk-frame tk-foot-inner">
 		<div class="tk-foot-sign">
@@ -7,6 +7,7 @@
 		</div>
 		<nav aria-label="<?php esc_attr_e( '页脚导航', 'tenkinoko' ); ?>">
 			<?php the_privacy_policy_link(); ?>
+			<a href="<?php echo esc_url( get_feed_link() ); ?>">RSS ↗</a>
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( '返回首页', 'tenkinoko' ); ?> <span aria-hidden="true">↗</span></a>
 		</nav>
 	</div>

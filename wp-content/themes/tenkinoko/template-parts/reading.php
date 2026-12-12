@@ -32,7 +32,9 @@ while ( have_posts() ) :
 					<?php if ( post_type_supports( get_post_type(), 'author' ) ) : ?>
 						<span class="tk-byline-author"><?php the_author_posts_link(); ?></span>
 					<?php endif; ?>
-					<time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
+					<a class="tk-archive-date" href="<?php echo esc_url( get_month_link( get_the_date( 'Y' ), get_the_date( 'm' ) ) ); ?>">
+						<time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
+					</a>
 					<?php if ( $minutes ) : ?>
 						<span class="tk-post-time">
 							<svg aria-hidden="true" width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35">
@@ -121,4 +123,9 @@ while ( have_posts() ) :
 			?>
 		</div>
 	<?php endif; ?>
+	<?php
+	if ( ! $protected && ( comments_open() || get_comments_number() ) ) {
+		comments_template();
+	}
+	?>
 <?php endwhile; ?>
