@@ -39,9 +39,17 @@
 	gap: clamp(18px, 2.6vw, 38px);
 	min-height: clamp(72px, 8vw, 110px);
 }
-.sky-stage .tk-nav > ul {
-	justify-content: flex-end;
-	column-gap: clamp(18px, 2.2vw, 32px);
+.sky-stage .tk-nav > ul { justify-content: flex-end; }
+.sky-stage .tk-nav > ul > li > .tk-submenu-button + ul { inset: 100% 0 auto auto; }
+.sky-stage .tk-site-search summary::before {
+	content: "";
+	height: 18px;
+	border-left: 1px solid;
+	opacity: .5;
+	margin-right: clamp(14px,2vw,32px);
+}
+@media (max-width:760px) {
+	.sky-stage .tk-site-search summary::before { margin-right: 10px; }
 }
 .sky-stage .tk-nav > ul > li > :is(a,button),
 .sky-stage .tk-site-search summary { color: white; text-shadow: 0 1px 5px #102f48bf; }

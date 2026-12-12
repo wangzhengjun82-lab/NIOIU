@@ -7,9 +7,13 @@
 .error404 {
 	background: linear-gradient(110deg,#f3fafcf5 8%,#f3fafc99 38%,transparent 68%),url(../images/interior/lost-waterfront-wide.webp) center bottom/cover;
 }
-.error404 .tk-site-head { background: #fffefa; }
-.error404 .tk-site-foot { background: #102c42e6; border: none; color: white; }
-.error404 .tk-foot-inner a { color: white; }
+.tk-interior.error404 .tk-site-head { border: 0; }
+.tk-interior.error404 .tk-site-foot {
+	color: white;
+	border: 0;
+	background: linear-gradient(transparent, #071e32d9);
+	text-shadow: 0 1px 5px #071e32;
+}
 .tk-lost { max-width: 100%; }
 .tk-lost h1 { font: 600 clamp(26px,3vw,48px)/1.5 var(--tk-serif); margin: 0; }
 .tk-lost .tk-title-mark { display: block; margin-bottom: 18px; font: italic clamp(95px,13vw,180px)/1 Georgia,serif; letter-spacing: .06em; color: var(--tk-deep); }

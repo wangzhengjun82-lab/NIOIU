@@ -1,6 +1,6 @@
 # 雨过天晴
 
-Tenkinoko 2.0 为经典 WordPress 主题。首页由 front-page.php 渲染，天台画面独占入口，文章列表与页脚从内页开始显示。「浏览文章」仅在文章页已发布时显示。文章索引读取后台「设置 → 阅读」指定的文章页，菜单使用 primary。延用 tenkinoko-reading 小工具区、站点标志、文章特色图片、评论设置与隐私政策链接。没有数据库迁移。
+Tenkinoko 2.0 为经典 WordPress 主题。首页由 front-page.php 渲染，天台画面独占入口，文章列表与页脚从内页开始显示。「浏览文章」仅在文章页已发布时显示。文章索引读取后台「设置 → 阅读」指定的文章页，菜单使用 primary。页眉与页脚不展示站名或标志，保留后台站点标识设置和标题元数据。内页页脚提供 RSS 订阅与已发布的隐私政策链接，文章、归档及搜索页底部可返回 NEWS 或首页。404 的返回首页入口位于主内容区。没有数据库迁移。
 
 ## 画面与交互
 
@@ -14,7 +14,7 @@ NEWS 以桥梁和天际线划开标题与按日期排列的文章。阅读页沿
 
 - assets/images/top/sky-hina-rooftop.jpg 为委托方指定的主题原图，文件保持原样。assets/images/interior/news-sunbreak.webp、lost-waterfront.webp、lost-waterfront-wide.webp 来自同一仓库 main 的 663770e。原主题说明将电影图像权利归于「天気の子」製作委員会，注明仅供本地学习。未取得或验证这些文件的公开传播许可，公开上线前应确认授权或替换。文章正文与媒体库图片沿用作者设置。
 - assets/images/interior/hill.webp 与 hill-small.webp 由本次内置 image_gen 生成的同一张街景转码，分别用于大屏和窄屏。无第三方图片输入。适用生成服务条款。后附完整提示词。
-- assets/images/interior/daybreak.svg、swallows.svg、首页按钮与天气图标为本次手绘矢量，随主题代码使用 GPL-2.0-or-later。
+- assets/images/interior/daybreak.svg（仅作评论头像底图）、swallows.svg、首页按钮与天气图标为本次手绘矢量，随主题代码使用 GPL-2.0-or-later。
 - assets/fonts/article-serif 的本地字体按同目录 LICENSE.txt（SIL OFL）使用。display.css 引用原 part-0.woff2，并用 subset-font 2.9.0 提取其他分片中的标题常用字内嵌，其余字由设备字体补充。字体文件名和样式表中使用 TK Song。原分片仍在目录中，前台不再加载全部分片映射。
 - 本次未从资料站下载或外链图片。评论头像仍由 WordPress 原生设置控制。
 

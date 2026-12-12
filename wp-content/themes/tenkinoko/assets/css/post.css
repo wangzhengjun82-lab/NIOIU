@@ -31,7 +31,7 @@
 }
 .tk-post-intro .tk-reading-head::after { content: none; }
 .tk-post-intro .tk-reading-head h1 { font-size: clamp(32px,4vw,62px); text-wrap: balance; line-height: 1.4; }
-.tk-post-intro .tk-path, .tk-post-category a { margin-right: 16px; }
+.tk-post-category a { margin-right: 16px; }
 .tk-post-category a { font-size: 14px; }
 .tk-post-time svg { vertical-align: -.16em; }
 .tk-post-intro .tk-byline { color: #344f5c; }
@@ -249,7 +249,6 @@
 	.tk-post-intro { grid-template-columns: minmax(0, 1fr); margin-bottom: 24px; }
 	.tk-post-intro .tk-reading-head h1 { margin-top: 9px; font-size: clamp(31px, 8vw, 43px); }
 	.tk-post-intro .tk-byline { font-size: 13px; gap: 6px 10px; }
-	.tk-post-intro .tk-byline > * + *::before { margin-inline-end: 10px; }
 	.single-post .tk-reading-end .post-navigation .nav-links { grid-template-columns: minmax(0, 1fr); gap: 0; }
 	.single-post .post-navigation .nav-next { grid-column: 1; }
 	.single-post .post-navigation .nav-links a { padding-block: 17px; }

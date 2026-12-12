@@ -25,7 +25,6 @@ while ( have_posts() ) :
 		);
 	}
 	$minutes       = $is_post && ! $protected ? tenkinoko_post_minutes() : 0;
-	$news_url      = tenkinoko_news_permalink();
 	$parent_id     = wp_get_post_parent_id( get_the_ID() );
 	$sidebar       = ! $protected && ! $is_attachment && is_active_sidebar( 'tenkinoko-reading' );
 	$modified      = get_post_modified_time( 'U', true ) > get_post_time( 'U', true );
@@ -40,8 +39,6 @@ while ( have_posts() ) :
 		<header class="tk-reading-head">
 			<?php if ( $parent_id && is_post_publicly_viewable( $parent_id ) ) : ?>
 				<a class="tk-path" href="<?php echo esc_url( get_permalink( $parent_id ) ); ?>"><span aria-hidden="true">←</span> <?php echo esc_html( get_the_title( $parent_id ) ); ?></a>
-			<?php elseif ( $is_article && $news_url ) : ?>
-				<a class="tk-path" href="<?php echo esc_url( $news_url ); ?>"><span aria-hidden="true">←</span> <?php esc_html_e( 'NEWS', 'tenkinoko' ); ?></a>
 			<?php endif; ?>
 			<?php if ( $is_post && ! $protected ) : ?>
 				<span class="tk-post-category"><?php tenkinoko_entry_terms( 'category' ); ?></span>

@@ -34,7 +34,6 @@
 .tk-title-caption { color: white; font-size: 15px; letter-spacing: .4em; margin-top: 18px; }
 .tk-archive-description { max-width: 44ch; }
 .tk-archive-description p { margin: 12px 0 0; }
-.tk-collection-head .tk-path { margin-bottom: 8px; }
 .tag .tk-collection-head::before { background: linear-gradient(90deg,#fbfafa 28%,#fbfafaa8 70%),url(../images/interior/news-sunbreak.webp) center/cover; }
 .tag .tk-collection-head h1::before { content: "#"; color: #ad5964; margin-right: .15em; }
 .author .tk-collection-head { gap: 32px; }
@@ -60,12 +59,12 @@
 }
 .search .tk-collection-head > div { width: 60%; }
 @media (max-width: 600px) {
-	.search .tk-collection-head::after { inset: 60px 0 auto 59%; height: 82px; }
+	.search .tk-collection-head::after { inset: 38px 0 auto 59%; height: 82px; }
 }
 .date .tk-collection-head::before { background: linear-gradient(90deg,#edf6fa 34%, transparent), url(../images/interior/lost-waterfront-wide.webp) center/cover; }
 .date .tk-entry { padding-block: 24px; }
 .date .tk-excerpt { display: none; }
-.search .tk-collection-head { min-height: auto; padding-bottom: 20px; }
+.search .tk-collection-head { min-height: 160px; padding-bottom: 20px; }
 .search .tk-collection-head::before { background: none; }
 .search .tk-collection-head > div { max-width: none; }
 .search .tk-query { margin: 8px 0 0; }

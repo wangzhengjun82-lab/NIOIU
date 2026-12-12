@@ -25,7 +25,7 @@ function tenkinoko_setup() {
 	// 特色图片
 	add_theme_support( 'post-thumbnails' );
 
-	// 自定义 Logo
+	// 保留 WordPress 后台的站点标志设置，前台导航不输出标志。
 	add_theme_support(
 		'custom-logo',
 		array(

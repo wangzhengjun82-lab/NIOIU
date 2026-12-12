@@ -60,38 +60,23 @@ body { --window: 100%; }
 .tk-interior :where(:disabled, [aria-disabled="true"]) { opacity: .58; cursor: not-allowed; }
 .tk-interior [aria-busy="true"] { cursor: progress; }
 
-.tk-interior .tk-site-head { border-bottom: 1px solid var(--tk-rule); }
+.tk-interior .tk-site-head {
+	position: relative;
+	z-index: 3;
+	border-bottom: 1px solid var(--tk-rule);
+}
 .tk-interior .tk-site-bar {
 	position: relative;
 	display: flex;
+	justify-content: space-between;
 	align-items: center;
-	gap: clamp(15px, 3vw, 44px);
-	min-height: 78px;
-	padding-block: 10px;
+	gap: 0 20px;
+	min-height: 66px;
+	padding-block: 8px;
 }
-.tk-interior .tk-site-identity { margin-inline-end: auto; min-width: 0; }
-.tk-interior .tk-wordmark {
-	display: inline-flex;
-	align-items: center;
-	gap: 9px;
-	min-height: 44px;
-	color: var(--tk-ink);
-	font: 650 clamp(17px, 2.2vw, 23px)/1.2 var(--tk-serif);
-	text-decoration: none;
-}
-.tk-interior .tk-wordmark:hover { color: var(--tk-blue); }
-.tk-interior .tk-sunmark {
-	flex: none;
-	width: 42px;
-	height: 36px;
-	background: #efa13b;
-	mask: url(../images/interior/daybreak.svg) center/contain no-repeat;
-}
-.tk-interior .custom-logo-link { display: block; }
-.tk-interior .custom-logo { display: block; width: auto; height: auto; max-height: 50px; max-width: min(180px, 38vw); }
 .tk-interior .tk-nav { min-width: 0; }
 .tk-interior .tk-nav ul { margin: 0; padding: 0; list-style: none; }
-.tk-interior .tk-nav > ul { display: flex; flex-wrap: wrap; gap: 0 clamp(10px, 2vw, 28px); }
+.tk-interior .tk-nav > ul { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2.2vw, 32px); }
 .tk-interior .tk-nav li { position: relative; }
 .tk-interior .tk-nav a,
 .tk-interior .tk-site-search summary {
@@ -137,7 +122,7 @@ body { --window: 100%; }
 }
 .tk-interior .tk-nav > ul > li > .tk-submenu-button + ul {
 	position: absolute;
-	inset: 100% 0 auto auto;
+	inset: 100% auto auto 0;
 	z-index: 4;
 	width: max-content;
 	min-width: 145px;
@@ -148,8 +133,7 @@ body { --window: 100%; }
 	box-shadow: 0 7px 18px #18253a0e;
 }
 .tk-interior .tk-site-search summary {
-	gap: 8px;
-	padding-inline-start: clamp(12px, 2vw, 25px);
+	gap: 12px;
 	list-style: none;
 }
 .tk-interior .tk-site-search summary::-webkit-details-marker { display: none; }
@@ -157,8 +141,8 @@ body { --window: 100%; }
 .tk-interior .tk-site-search[open] summary { color: var(--tk-blue); }
 .tk-interior .tk-search-icon {
 	position: relative;
-	width: 13px;
-	height: 13px;
+	width: 16px;
+	height: 16px;
 	border: 1.6px solid currentColor;
 	border-radius: 50%;
 }
@@ -221,18 +205,36 @@ body { --window: 100%; }
 	background: var(--tk-ink);
 	border-color: var(--tk-ink);
 }
-.tk-interior .tk-site-foot { border-top: 1px solid var(--tk-rule); color: var(--tk-muted); }
-.tk-interior .tk-foot-inner, .tk-interior .tk-foot-inner nav,
-.tk-interior .tk-foot-sign {
+.tk-interior .tk-site-foot {
+	border-top: 1px solid var(--tk-rule);
+	color: var(--tk-muted);
+}
+.tk-foot-inner {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 8px 20px;
+	gap: 0 clamp(16px,3vw,34px);
+	padding-block: 10px;
 }
-.tk-interior .tk-foot-inner { justify-content: space-between; min-height: 82px; padding-block: 12px; }
-.tk-interior .tk-foot-sign { gap: 10px; }
-.tk-interior .tk-foot-sign .tk-sunmark { width: 30px; height: 28px; border-width: 1px; }
-.tk-interior .tk-foot-inner a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; }
+.tk-foot-inner a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	color: inherit;
+	font-size: 13px;
+	letter-spacing: .04em;
+	text-decoration: none;
+}
+.tk-foot-inner a:is(:hover,:focus-visible) { text-decoration: underline; }
+.tk-foot-return {
+	display: flex;
+	align-items: center;
+	margin-inline-start: auto;
+	gap: inherit;
+}
+.tk-interior:is(.blog,.archive,.search) :is(.tk-site-bar,.tk-foot-inner) { max-width: 1080px; }
+.tk-interior:not(.home) .tk-nav > ul { margin-inline-start: -4px; }
+.tk-interior .tk-site-search { flex: none; }
 .tk-interior .tk-path {
 	display: inline-flex;
 	gap: 7px;
@@ -451,22 +453,14 @@ body { --window: 100%; }
 	.tk-interior .tk-reading-side > .tk-toc:only-child { position: sticky; top: calc(18px + var(--wp-admin--admin-bar--height, 0px)); }
 }
 @media (max-width: 640px) {
-	.tk-interior .tk-site-bar { flex-wrap: wrap; min-height: 62px; gap: 0 14px; padding-block: 6px; }
-	.tk-interior .tk-site-search summary { min-height: 42px; padding-inline-start: 2px; }
-	.tk-interior .tk-nav > ul { gap: 0 9px; }
+	.tk-interior .tk-site-bar { min-height: 56px; gap: 0 14px; padding-block: 6px; }
 	.tk-interior .tk-nav a, .tk-interior .tk-site-search summary { font-size: 12px; letter-spacing: .04em; }
-	.tk-interior .tk-foot-inner { gap: 1px 18px; }
+	.tk-foot-inner { padding-block: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
 	.tk-interior :where(.tk-button, .site-search button, .tk-comment-form .submit) { transition: none; }
 }
 
-
-.tk-site-head { position: relative; z-index: 3; }
-.tk-wordmark { letter-spacing: .09em; }
-.tk-site-search summary::before { content: ""; height: 18px; border-left: 1px solid; opacity: .5; margin-right: clamp(14px,2vw,32px); }
-.tk-interior .tk-site-search summary { padding-left: 0; gap: 12px; }
-.tk-interior .tk-search-icon { width: 16px; height: 16px; }
 .kicker { display: flex; align-items: center; gap: 14px; font: 600 12px/1.6 var(--tk-sans); text-transform: uppercase; letter-spacing: .24em; margin: 0; }
 .kicker::before { content: ""; width: 46px; height: 2px; background: var(--sun); }
 .tk-interior .tk-comments { max-width: var(--tk-column,740px); margin-inline: auto; }
@@ -499,13 +493,9 @@ body { --window: 100%; }
 .tk-interior .tk-prose .gallery { display: flex; flex-wrap: wrap; }
 .tk-prose .gallery-item { flex: 1 0 24%; }
 .tk-interior .tk-prose .gallery-item img { width: 100%; }
-.tk-interior .tk-site-foot { background: #eff6f6; }
 @media (max-width: 760px) {
 	.tk-interior { --hill: url(../images/interior/hill-small.webp); }
 	.tk-interior .tk-site-search summary { min-width: 42px; justify-content: center; font-size: 0; gap: 4px; }
-	.tk-interior .tk-site-search summary::before { margin-right: 10px; }
-	.tk-interior .tk-sunmark { width: 31px; }
-	.tk-interior .tk-wordmark { gap: 6px; }
 }
 @media (prefers-reduced-motion:no-preference) {
 	@view-transition { navigation: auto; }

@@ -1,6 +1,5 @@
 <?php
 /** Main query used by NEWS, archives, search and the fallback template. */
-$news_url     = tenkinoko_news_permalink();
 $is_news      = is_home();
 $is_search    = is_search();
 $show_filter  = $is_news || is_category();
@@ -23,9 +22,6 @@ $show_mark = $is_news && 'news' === strtolower( trim( wp_strip_all_tags( $title 
 			<span class="tk-monogram" aria-hidden="true"><?php echo esc_html( wp_html_excerpt( get_queried_object()->display_name, 1 ) ); ?></span>
 		<?php endif; ?>
 		<div>
-			<?php if ( ! $is_news && $news_url ) : ?>
-				<a class="tk-path" href="<?php echo esc_url( $news_url ); ?>"><span aria-hidden="true">←</span> <?php esc_html_e( 'NEWS', 'tenkinoko' ); ?></a>
-			<?php endif; ?>
 			<?php if ( $show_mark ) : ?>
 				<h1 class="tk-title-mark"><span>NEWS</span></h1>
 				<p class="tk-title-caption kicker"><?php esc_html_e( '最新动态', 'tenkinoko' ); ?></p>
