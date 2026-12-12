@@ -1,8 +1,9 @@
 /wp-config.php
 /.htaccess
 /.idea/
-/news-preview/
-/tenkinoko-review-20261208/
+# Local design previews and dated review exports
+/*-preview/
+/*-review-20*/
 /wp-content/uploads/
 /wp-content/upgrade/
 /wp-content/upgrade-temp-backup/

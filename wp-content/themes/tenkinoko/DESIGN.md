@@ -15,7 +15,7 @@ NEWS 以桥梁和天际线划开标题与按日期排列的文章。阅读页沿
 - assets/images/top/sky-hina-rooftop.jpg 为委托方指定的主题原图，文件保持原样。assets/images/interior/news-sunbreak.webp、lost-waterfront.webp、lost-waterfront-wide.webp 来自同一仓库 main 的 663770e。原主题说明将电影图像权利归于「天気の子」製作委員会，注明仅供本地学习。未取得或验证这些文件的公开传播许可，公开上线前应确认授权或替换。文章正文与媒体库图片沿用作者设置。
 - assets/images/interior/hill.webp 与 hill-small.webp 由本次内置 image_gen 生成的同一张街景转码，分别用于大屏和窄屏。无第三方图片输入。适用生成服务条款。后附完整提示词。
 - assets/images/interior/daybreak.svg（仅作评论头像底图）、swallows.svg、首页按钮与天气图标为本次手绘矢量，随主题代码使用 GPL-2.0-or-later。
-- assets/fonts/article-serif 的本地字体按同目录 LICENSE.txt（SIL OFL）使用。display.css 引用原 part-0.woff2，并用 subset-font 2.9.0 提取其他分片中的标题常用字内嵌，其余字由设备字体补充。字体文件名和样式表中使用 TK Song。原分片仍在目录中，前台不再加载全部分片映射。
+- [TK Song 字体来源](assets/fonts/article-serif/SOURCE.txt)与 [SIL OFL 许可](assets/fonts/article-serif/LICENSE.txt)随字体保留。display.css 加载 part-0.woff2，并内嵌用 subset-font 2.9.0 提取的标题常用字，其余字由设备字体补充。
 - 本次未从资料站下载或外链图片。评论头像仍由 WordPress 原生设置控制。
 
 ## 街景生成提示词
