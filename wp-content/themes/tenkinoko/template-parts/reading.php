@@ -14,7 +14,7 @@ while ( have_posts() ) :
 	?>
 	<article id="post-<?php the_ID(); ?>" <?php post_class( 'tk-reading' ); ?>>
 		<?php if ( $is_post ) : ?>
-			<div class="tk-post-intro">
+			<div class="tk-post-intro tk-opening">
 		<?php endif; ?>
 		<header class="tk-reading-head">
 			<?php if ( $parent_id && is_post_publicly_viewable( $parent_id ) ) : ?>

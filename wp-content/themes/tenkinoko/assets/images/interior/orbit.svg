@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 204" fill="none">
+  <defs>
+    <linearGradient id="ring" x1="0" x2="1" y1=".4" y2=".2">
+      <stop stop-color="#4bfaff"/><stop offset=".2" stop-color="#fff"/><stop offset=".34" stop-color="#afeaff"/>
+      <stop offset=".61" stop-color="#ffe7ff"/><stop offset=".81" stop-color="#fff"/><stop offset="1" stop-color="#ff99ec"/>
+    </linearGradient>
+    <radialGradient id="spark">
+      <stop stop-color="white"/><stop offset=".08" stop-color="white"/>
+      <stop offset=".32" stop-color="#ffaee2" stop-opacity=".72"/><stop offset="1" stop-color="#ff73eb" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shine">
+      <stop stop-color="white"/><stop offset=".08" stop-color="white"/>
+      <stop offset=".32" stop-color="#70fcff" stop-opacity=".65"/><stop offset="1" stop-color="#13dcff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path stroke="url(#ring)" stroke-width="1" d="M117 124C-173 252 437 96 582 11"/>
+  <path fill="url(#ring)" d="M0 195C133 180 528 65 530 32Q530 25 481 31C557 18 552 34 488 61 383 106 117 184 0 195Z"/>
+  <path stroke="#fff" stroke-opacity=".85" stroke-width=".65" d="M139 181Q290 144 472 75M16 168 235 120M377 91 560 27"/>
+  <g transform="translate(490 59) rotate(12)">
+    <circle r="55" fill="url(#spark)"/><ellipse rx="108" ry="9" fill="url(#spark)"/>
+    <path fill="#fff" d="M0-48C2-4 2-3 34 0 2 3 2 4 0 48-2 4-2 3-34 0-2-3-2-4 0-48Z"/>
+  </g>
+  <g transform="translate(99 174) rotate(12)">
+    <circle r="31" fill="url(#shine)"/><ellipse rx="84" ry="4" fill="url(#shine)"/>
+    <path fill="#fff" d="M0-27C2-2 2-2 23 0 2 2 2 2 0 27-2 2-2 2-23 0-2-2-2-2 0-27Z"/>
+  </g>
+  <path fill="white" d="m530 81 2 10 8 2-8 2-2 10-2-10-8-2 8-2Zm-394-54 2 12 8 2-8 2-2 12-2-12-8-2 8-2Zm-66 73 1 7 5 1-5 1-1 7-1-7-5-1 5-1Z"/>
+</svg>

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="450" viewBox="0 0 1600 450" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="trail">
+      <stop stop-color="#fff"/>
+      <stop offset=".14" stop-color="#a5fbff"/>
+      <stop offset=".49" stop-color="#6ce6ff" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#80daff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pink">
+      <stop stop-color="#fff"/>
+      <stop offset=".13" stop-color="#ffe3fa"/>
+      <stop offset=".47" stop-color="#ff95d9" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#ffa7f7" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="haze" x1="0" y1="1" x2=".22" y2="0">
+      <stop stop-color="#76dfff" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#c9fcff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="bloom">
+      <stop stop-color="white"/>
+      <stop offset=".07" stop-color="#edffff" stop-opacity=".97"/>
+      <stop offset=".24" stop-color="#baffff" stop-opacity=".54"/>
+      <stop offset=".51" stop-color="#5ed5ff" stop-opacity=".27"/>
+      <stop offset="1" stop-color="#51c5ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet">
+      <stop stop-color="white"/>
+      <stop offset=".1" stop-color="#ffe6fa"/>
+      <stop offset=".32" stop-color="#ff9eda" stop-opacity=".54"/>
+      <stop offset="1" stop-color="#f54bff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="gleam" d="M0-17C1-2 2-2 11 0 2 1 1 2 0 17-1 2-2 1-11 0-2-2-1-2 0-17Z"/>
+    <g id="ice">
+      <path fill="#63cdff" d="M-8-6 16-27 4 22Z"/>
+      <path fill="#dcfcff" d="M-8-6 16-27 2-3Z"/>
+      <path fill="#968df9" d="M2-3 16-27 4 22Z"/>
+      <path fill="none" stroke="#c6ffff" stroke-width=".9" d="M-8-6 16-27 4 22Z"/>
+    </g>
+    <g id="dust" fill="white">
+      <path opacity=".7" stroke="white" stroke-linecap="round" stroke-width="1.6" d="M1 52h.3M41 1h.2M91 16h.2M103 45h.3M176 27h.2M85 108h.1M61 87h.1M198 93h.2M240 17h.3M280 102h.1M259 96h.2M325 52h.1M308 88h.3M33 22h.1M211 62h.2M365 23h.1M124 94h.3M271 21h.2M170 114h.2"/>
+      <circle cx="43" cy="38" r="1.7"/><circle cx="258" cy="61" r="1.35"/><circle cx="317" cy="11" r="1.2"/>
+    </g>
+    <pattern id="sky" width="734" height="260" patternUnits="userSpaceOnUse">
+      <use xlink:href="#dust" x="6" y="12"/>
+      <use xlink:href="#dust" transform="translate(743 103) rotate(176)" opacity=".57"/>
+      <use xlink:href="#dust" x="410" y="142" opacity=".82"/>
+      <use xlink:href="#dust" transform="translate(356 256) rotate(181)" opacity=".4"/>
+    </pattern>
+    <g id="fall">
+      <path fill="url(#trail)" d="M-3 0Q258-16 687-35L21 3Z"/>
+      <path fill="url(#pink)" d="M0 1Q249 1 556 11L74 5Z"/>
+      <path fill="url(#trail)" d="M2-1 735-5 33 1ZM55-8 446-33 108-10Z"/>
+      <path fill="white" d="M-30 0 143-3 298-2 8 1Z"/>
+      <ellipse fill="url(#bloom)" rx="128" ry="28" cx="37"/>
+      <circle r="36" fill="url(#bloom)"/>
+      <path fill="#fff" d="M-52 1 1-2 99-1 0 2Z"/>
+    </g>
+  </defs>
+  <path fill="url(#haze)" d="M-70 300 780 40 290 234 514 179-60 408Z"/>
+  <path fill="url(#haze)" opacity=".7" d="M900 419 1810-18 1710 173 661 481Z"/>
+  <path fill="#9fe5ff" fill-opacity=".065" d="M0 282 421 145 0 296ZM1600 10 1055 235 1600 43ZM1424 414 1600 324 1600 401Z"/>
+  <path fill="#b9e9ff" fill-opacity=".1" d="M62 450 587 265 83 450ZM1600 184 1385 259 1600 188ZM0 175 515 39 0 189Z"/>
+  <rect width="100%" height="100%" fill="url(#sky)"/>
+  <g fill="none" stroke="#b5ebff" stroke-width=".9">
+    <path opacity=".55" d="M-30 246 417 119M119 362 555 198M1151 309 1649 115M89 391 334 297"/>
+    <path opacity=".35" d="M1092 350 1504 206M0 406 285 306M911 157 1504-50M313 172 884-23M304 404 975 131"/>
+    <path opacity=".4" stroke-dasharray="3 10" d="M342 234 780 51M988 276 1351 133M28 391 453 243"/>
+  </g>
+  <use xlink:href="#fall" transform="translate(1012 127) rotate(-20) scale(.77)" opacity=".65"/>
+  <use xlink:href="#fall" transform="translate(215 287) rotate(-19) scale(1.13)"/>
+  <use xlink:href="#fall" transform="translate(1261 246) rotate(-22) scale(1.19)"/>
+  <use xlink:href="#fall" transform="translate(359 123) rotate(-17) scale(.42)" opacity=".85"/>
+  <use xlink:href="#fall" transform="translate(1145 331) rotate(-21) scale(.42)" opacity=".7"/>
+  <use xlink:href="#fall" transform="translate(28 155) rotate(-17) scale(.36)" opacity=".75"/>
+  <g fill="white">
+    <use xlink:href="#gleam" transform="translate(215 287) rotate(14) scale(1.7)"/>
+    <use xlink:href="#gleam" transform="translate(1261 246) rotate(12) scale(2.1)"/>
+    <use xlink:href="#gleam" transform="translate(359 123) rotate(8) scale(.68)"/>
+    <use xlink:href="#gleam" transform="translate(516 256) rotate(18) scale(.53)"/>
+    <use xlink:href="#gleam" transform="translate(1440 291) scale(.68)"/>
+    <use xlink:href="#gleam" transform="translate(1012 127) scale(.84)"/>
+    <use xlink:href="#gleam" transform="translate(1213 98) scale(.41)"/>
+    <use xlink:href="#gleam" transform="translate(129 201) scale(.51)"/>
+    <use xlink:href="#gleam" transform="translate(1114 194) scale(.37)"/>
+    <use xlink:href="#gleam" transform="translate(468 334) scale(.74)"/>
+    <use xlink:href="#gleam" transform="translate(671 61) scale(.55)"/>
+  </g>
+  <g opacity=".87">
+    <use xlink:href="#ice" transform="translate(67 325) rotate(68) scale(1.52)"/>
+    <use xlink:href="#ice" transform="translate(483 180) rotate(28) scale(.42)"/>
+    <use xlink:href="#ice" transform="translate(327 340) rotate(-130) scale(.6)"/>
+    <use xlink:href="#ice" transform="translate(1452 151) rotate(-134) scale(.74)"/>
+    <use xlink:href="#ice" transform="translate(1370 300) rotate(33) scale(.42)"/>
+    <use xlink:href="#ice" transform="translate(1557 237) rotate(-126) scale(2.1)"/>
+    <use xlink:href="#ice" transform="translate(1166 141) rotate(57) scale(.28)"/>
+  </g>
+  <g fill="#ffcff7">
+    <path d="m402 295 21-15-13 17ZM375 306l6-6-1 6ZM1311 153l27-18-11 13ZM1600 323l-106 15 106-41Z"/>
+    <circle cx="1308" cy="153" r="16" fill="url(#violet)"/>
+    <circle cx="402" cy="295" r="19" fill="url(#violet)"/>
+    <circle cx="1494" cy="338" r="38" fill="url(#violet)"/>
+  </g>
+</svg>

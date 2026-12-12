@@ -8,24 +8,22 @@
 .single-post .tk-reading { max-width: none; }
 
 .tk-post-intro {
+	--tk-shade: radial-gradient(ellipse 62% 58% at 50% 46%, #0d1c63c7 3%, #08195480 54%, transparent);
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 49%);
 	align-items: center;
-	border-bottom: 1px solid var(--tk-rule);
-	margin-bottom: clamp(34px, 4.4vw, 64px);
-}
-.tk-post-intro:not(:has(.tk-reading-cover))::after {
-	content: '';
-	align-self: end;
-	aspect-ratio: 680 / 320;
-	background: url('../images/interior/coast.svg') right bottom / contain no-repeat;
+	justify-items: center;
+	gap: 24px;
+	padding-block: clamp(26px, 3.6vw, 52px) calc(clamp(44px, 5vw, 76px) + var(--tk-cut));
+	margin-bottom: clamp(26px, 3.4vw, 50px);
 }
 .tk-post-intro .tk-reading-head {
+	width: min(100%, 940px);
 	max-width: none;
 	min-width: 0;
 	margin: 0;
-	padding-block: clamp(32px, 4.2vw, 60px) clamp(44px, 5.4vw, 76px);
+	padding: 0;
 	border: 0;
+	text-shadow: 0 2px 14px #0b185c80;
 }
 .tk-post-intro .tk-reading-head::after { content: none; }
 .tk-post-intro .tk-reading-head .tk-path { margin: 0; }
@@ -42,7 +40,7 @@
 	display: inline-block;
 	max-width: 100%;
 	padding-block: 10px;
-	color: var(--tk-blue);
+	color: #fff;
 	font: 600 13px/1.6 var(--tk-sans);
 	text-decoration: none;
 	letter-spacing: .08em;
@@ -51,21 +49,23 @@
 	content: '';
 	display: inline-block;
 	height: 13px;
-	border-left: 1px solid #afaead;
+	border-left: 1px solid #c1d6f6;
 	transform: skew(-20deg);
 	margin-inline: 14px 18px;
 	vertical-align: middle;
 }
 .tk-post-category a + a { margin-inline-start: 1em; }
 .tk-post-intro .tk-byline {
+	justify-content: center;
+	color: #eef6ff;
 	align-items: center;
 	gap: 6px 14px;
 	margin-top: clamp(18px, 2.1vw, 28px);
 	font-size: 14px;
 	font-variant-numeric: tabular-nums;
 }
-.tk-post-intro .tk-byline-author a { color: var(--tk-ink); text-decoration: none; }
-.tk-post-intro a:is(:hover, :focus-visible) { color: var(--tk-blue); text-decoration: underline; }
+.tk-post-intro .tk-byline-author a { color: #fff; text-decoration: none; }
+.tk-post-intro a:is(:hover, :focus-visible) { color: #affaff; text-decoration: underline; }
 .tk-post-intro .tk-byline > * + *::before {
 	content: '';
 	display: inline-block;
@@ -82,14 +82,27 @@
 	max-width: 100%;
 	width: 100%;
 	margin: 0;
-	padding-block: clamp(24px, 3.2vw, 46px);
+	padding-block: 0;
 }
-.tk-post-intro:has(.tk-reading-cover) { column-gap: var(--tk-gutter); }
+@media (min-width: 761px) {
+	.tk-post-intro:has(.tk-reading-cover) {
+		--tk-shade: linear-gradient(90deg, #081857ba 0%, #0d2366a8 40%, transparent 80%);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 49%);
+		column-gap: var(--tk-gutter);
+		text-align: start;
+	}
+	.tk-post-intro:has(.tk-reading-cover) .tk-byline { justify-content: start; }
+}
 .tk-post-intro .tk-reading-cover img {
 	max-height: clamp(280px, 30vw, 440px);
+	box-shadow: 0 8px 24px #09175138;
 	object-fit: contain;
 }
-.tk-post-intro figcaption { text-align: center; }
+.tk-post-intro .tk-reading-cover figcaption { text-align: center; color: #fff; text-shadow: 0 1px 5px #071d54; }
+@media (max-width: 760px) {
+	.tk-post-intro { --tk-shade: radial-gradient(ellipse 90% 70% at 50% 49%, #0d1c63a1 0%, #0b1a5d6b 60%, transparent); }
+	.tk-post-intro:has(.tk-reading-cover) { --tk-shade: linear-gradient(#0a18558c 40%, #0c227b4a 80%); }
+}
 
 /* Chapter index. The native disclosure stays usable at all sizes. */
 .single-post .tk-toc {
@@ -297,11 +310,9 @@
 
 @media (max-width: 760px) {
 	.tk-post-intro { grid-template-columns: minmax(0, 1fr); margin-bottom: 24px; }
-	.tk-post-intro .tk-reading-head { padding-block: 21px 0; }
 	.tk-post-intro .tk-reading-head h1 { margin-top: 9px; font-size: clamp(31px, 8vw, 43px); }
 	.tk-post-intro .tk-byline { font-size: 13px; gap: 6px 10px; }
 	.tk-post-intro .tk-byline > * + *::before { margin-inline-end: 10px; }
-	.tk-post-intro:not(:has(.tk-reading-cover))::after { width: min(100%, 440px); justify-self: end; }
 	.tk-post-intro .tk-reading-cover img { max-height: 68vh; }
 	.single-post .tk-reading-end .post-navigation .nav-links { grid-template-columns: minmax(0, 1fr); gap: 0; }
 	.single-post .post-navigation .nav-next { grid-column: 1; }

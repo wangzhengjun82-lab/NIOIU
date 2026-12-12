@@ -4,7 +4,6 @@ $news_url     = tenkinoko_news_permalink();
 $is_news      = is_home();
 $is_search    = is_search();
 $show_filter  = $is_news || is_category();
-$feature      = $is_news && ! is_paged();
 $result_count = $GLOBALS['wp_query']->found_posts;
 
 if ( $is_news ) {
@@ -16,29 +15,37 @@ if ( $is_news ) {
 } else {
 	$title = __( '站内内容', 'tenkinoko' );
 }
+$show_mark = $is_news && 'news' === strtolower( trim( wp_strip_all_tags( $title ) ) );
 ?>
 <section class="tk-collection<?php if ( $is_news ) { echo ' tk-collection-news'; } ?>">
-	<header class="tk-collection-head">
+	<header class="tk-collection-head tk-opening">
 		<div>
 			<?php if ( ! $is_news && $news_url ) : ?>
 				<a class="tk-path" href="<?php echo esc_url( $news_url ); ?>"><span aria-hidden="true">←</span> <?php esc_html_e( 'NEWS', 'tenkinoko' ); ?></a>
 			<?php endif; ?>
-			<h1><?php echo wp_kses_post( $title ); ?></h1>
+			<?php if ( $show_mark ) : ?>
+				<h1 class="tk-title-mark"><span>NEWS</span></h1>
+				<p class="tk-title-caption"><?php esc_html_e( '最新动态', 'tenkinoko' ); ?></p>
+			<?php else : ?>
+				<h1><?php echo wp_kses_post( $title ); ?></h1>
+			<?php endif; ?>
 			<?php if ( is_archive() ) : ?>
 				<?php the_archive_description( '<div class="tk-archive-description">', '</div>' ); ?>
 			<?php elseif ( $is_search && '' !== get_search_query( false ) ) : ?>
 				<p class="tk-query"><?php echo esc_html( sprintf( __( '关键词「%s」', 'tenkinoko' ), get_search_query( false ) ) ); ?></p>
 			<?php endif; ?>
 		</div>
+	</header>
+
+	<div class="tk-collection-toolbar">
+		<?php if ( $show_filter ) : ?>
+			<?php get_template_part( 'template-parts/category-filter' ); ?>
+		<?php endif; ?>
 		<p class="tk-collection-total">
 			<strong><?php echo esc_html( number_format_i18n( $result_count ) ); ?></strong>
 			<?php echo esc_html( $is_news ? __( '篇文章', 'tenkinoko' ) : __( '条结果', 'tenkinoko' ) ); ?>
 		</p>
-	</header>
-
-	<?php if ( $show_filter ) : ?>
-		<?php get_template_part( 'template-parts/category-filter' ); ?>
-	<?php endif; ?>
+	</div>
 	<?php if ( $is_search ) : ?>
 		<div class="tk-search-again"><?php get_search_form(); ?></div>
 	<?php endif; ?>
@@ -48,8 +55,7 @@ if ( $is_news ) {
 			<?php
 			while ( have_posts() ) {
 				the_post();
-				get_template_part( 'template-parts/content', 'list', array( 'lead' => $feature ) );
-				$feature = false;
+				get_template_part( 'template-parts/content', 'list' );
 			}
 			?>
 		</div>
