@@ -3,7 +3,9 @@ while ( have_posts() ) :
 	the_post();
 	$is_attachment = is_attachment();
 	$is_article    = is_single() && ! $is_attachment;
+	$is_post       = is_singular( 'post' );
 	$protected     = post_password_required();
+	$minutes       = $is_post && ! $protected ? tenkinoko_post_minutes() : 0;
 	$news_url      = tenkinoko_news_permalink();
 	$parent_id     = wp_get_post_parent_id( get_the_ID() );
 	$sidebar       = ! $protected && ! $is_attachment && is_active_sidebar( 'tenkinoko-reading' );
@@ -11,11 +13,17 @@ while ( have_posts() ) :
 	$same_day      = get_the_modified_date( 'Y-m-d' ) === get_the_date( 'Y-m-d' );
 	?>
 	<article id="post-<?php the_ID(); ?>" <?php post_class( 'tk-reading' ); ?>>
+		<?php if ( $is_post ) : ?>
+			<div class="tk-post-intro">
+		<?php endif; ?>
 		<header class="tk-reading-head">
 			<?php if ( $parent_id && is_post_publicly_viewable( $parent_id ) ) : ?>
 				<a class="tk-path" href="<?php echo esc_url( get_permalink( $parent_id ) ); ?>"><span aria-hidden="true">←</span> <?php echo esc_html( get_the_title( $parent_id ) ); ?></a>
 			<?php elseif ( $is_article && $news_url ) : ?>
 				<a class="tk-path" href="<?php echo esc_url( $news_url ); ?>"><span aria-hidden="true">←</span> <?php esc_html_e( 'NEWS', 'tenkinoko' ); ?></a>
+			<?php endif; ?>
+			<?php if ( $is_post && ! $protected ) : ?>
+				<span class="tk-post-category"><?php tenkinoko_entry_terms( 'category' ); ?></span>
 			<?php endif; ?>
 			<h1><?php echo esc_html( tenkinoko_entry_title() ); ?></h1>
 
@@ -25,13 +33,23 @@ while ( have_posts() ) :
 						<span class="tk-byline-author"><?php the_author_posts_link(); ?></span>
 					<?php endif; ?>
 					<time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
-					<?php if ( $modified ) : ?>
+					<?php if ( $minutes ) : ?>
+						<span class="tk-post-time">
+							<svg aria-hidden="true" width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35">
+								<circle cx="9" cy="9" r="7.25"/><path d="M9 4.5V9l3 2"/>
+							</svg>
+							<?php
+							/* translators: %s: estimated reading time in minutes. */
+							printf( esc_html__( '约 %s 分钟', 'tenkinoko' ), esc_html( number_format_i18n( $minutes ) ) );
+							?>
+						</span>
+					<?php elseif ( $modified && ( ! $is_post || $protected ) ) : ?>
 						<span><?php esc_html_e( '更新于', 'tenkinoko' ); ?> <time datetime="<?php echo esc_attr( get_the_modified_date( DATE_W3C ) ); ?>"><?php echo esc_html( $same_day ? get_the_modified_time() : get_the_modified_date() ); ?></time></span>
 					<?php endif; ?>
 				</div>
 			<?php endif; ?>
 
-			<?php if ( $is_article && ! $protected ) : ?>
+			<?php if ( $is_article && ! $is_post && ! $protected ) : ?>
 				<div class="tk-taxonomy">
 					<?php foreach ( tenkinoko_interior_taxonomies() as $taxonomy ) { tenkinoko_entry_terms( $taxonomy ); } ?>
 				</div>
@@ -40,10 +58,14 @@ while ( have_posts() ) :
 
 		<?php if ( ! $protected && ! $is_attachment && has_post_thumbnail() ) : ?>
 			<figure class="tk-reading-cover">
-				<?php the_post_thumbnail( 'large', array( 'sizes' => '(max-width: 960px) 90vw, 1024px' ) ); ?>
+				<?php the_post_thumbnail( 'large', array( 'sizes' => $is_post ? '(max-width: 760px) 90vw, (max-width: 1380px) 44vw, 600px' : '(max-width: 960px) 90vw, 1024px' ) ); ?>
 				<?php $caption = get_the_post_thumbnail_caption(); ?>
 				<?php if ( $caption ) : ?><figcaption><?php echo wp_kses_post( $caption ); ?></figcaption><?php endif; ?>
 			</figure>
+		<?php endif; ?>
+
+		<?php if ( $is_post ) : ?>
+			</div>
 		<?php endif; ?>
 
 		<div class="tk-reading-layout" <?php if ( ! $protected && ! $is_attachment ) { echo 'data-reading'; } ?>>
@@ -70,7 +92,19 @@ while ( have_posts() ) :
 				);
 				?>
 			</div>
+			<?php if ( $is_post && ! $protected ) : ?>
+				<?php get_template_part( 'template-parts/post-tools' ); ?>
+			<?php endif; ?>
 		</div>
+
+		<?php if ( $is_post && ! $protected ) : ?>
+			<footer class="tk-post-notes">
+				<div class="tk-taxonomy"><?php tenkinoko_entry_terms( 'post_tag' ); ?></div>
+				<?php if ( $modified ) : ?>
+					<span><?php esc_html_e( '更新于', 'tenkinoko' ); ?> <time datetime="<?php echo esc_attr( get_the_modified_date( DATE_W3C ) ); ?>"><?php echo esc_html( $same_day ? get_the_modified_time() : get_the_modified_date() ); ?></time></span>
+				<?php endif; ?>
+			</footer>
+		<?php endif; ?>
 		<?php edit_post_link( __( '编辑内容', 'tenkinoko' ), '<p class="tk-edit">', '</p>' ); ?>
 	</article>
 
