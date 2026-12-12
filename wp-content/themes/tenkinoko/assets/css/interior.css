@@ -474,7 +474,7 @@ body { --window: 100%; }
 .tk-interior .tk-comment-form textarea { background: linear-gradient(white, #f6fbfa); }
 .tk-interior .tk-comment-form :is(input,textarea) { border-color: #bdced3; }
 .tk-interior .tk-comment-form textarea:focus { border-color: var(--tk-blue); }
-.tk-comments h2::before, .journal h2:first-child::before { content: ""; display: inline-block; width: .45em; height: .45em; border-radius: 50%; background: #ffbd59; margin-right: .6em; vertical-align: .16em; }
+.tk-comments h2::before { content: ""; display: inline-block; width: .45em; height: .45em; border-radius: 50%; background: #ffbd59; margin-right: .6em; vertical-align: .16em; }
 .tk-interior .tk-reading-head h1 { letter-spacing: .03em; }
 .tk-reading-layout { grid-template-columns: minmax(0,1fr); }
 .tk-interior .tk-prose pre:not(.has-background) { background: #173347; color: #e5faff; border-color: #81d6cb; }

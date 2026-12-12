@@ -1,4 +1,4 @@
-<?php if ( ! is_front_page() ) : ?></main><?php endif; ?>
+</main>
 <footer class="tk-site-foot">
 	<div class="tk-frame tk-foot-inner">
 		<div class="tk-foot-sign">

@@ -25,7 +25,4 @@
 		populate();
 	});
 	reduced.addEventListener('change', populate);
-	if ('IntersectionObserver' in window) {
-		new IntersectionObserver(([entry]) => layer.classList.toggle('offscreen', !entry.isIntersecting)).observe(stage);
-	}
 })();

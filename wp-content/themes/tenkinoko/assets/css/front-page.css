@@ -4,7 +4,7 @@
 	display: flex;
 	flex-direction: column;
 	min-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px));
-	min-height: calc(100svh - var(--wp-admin--admin-bar--height, 0px));
+	min-height: calc(100dvh - var(--wp-admin--admin-bar--height, 0px));
 	background: #24445a;
 	color: white;
 }
@@ -39,7 +39,7 @@
 .sky-stage .tk-site-search summary { color: white; text-shadow: 0 1px 5px #18334788; }
 .tk-interior .sky-stage .tk-nav > ul > li > a:is([aria-current],:hover), .tk-interior .sky-stage .tk-site-search summary:hover, .tk-interior .sky-stage .tk-site-search[open] summary { color: white; text-decoration-color: var(--sun); }
 .sky-stage :focus-visible { outline-color: currentColor; }
-.sky-content { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.sky-content { flex: 1 0 auto; display: flex; flex-direction: column; }
 .sky-copy { padding: 5vh 0 6vh 4%; margin-block: auto; text-shadow: 0 2px 18px #13354a55; }
 .sky-copy h1 {
 	font: 560 clamp(60px,min(7.1vw,11vh),120px)/1.29 var(--tk-serif);
@@ -62,14 +62,24 @@
 }
 .sky-enter:focus-visible { outline: 3px solid var(--sun); outline-offset: 5px; }
 .sky-enter:hover { background: var(--sun); color: #162e40; }
-.sky-enter:hover svg { transform: translateX(6px); }
-.sky-foot, .sky-foot > * { display: flex; align-items: center; justify-content: space-between; }
-.sky-foot { padding-bottom: clamp(18px,4vh,56px); }
-.sky-foot > * { color: white; gap: 13px; font: 600 11px/1 var(--tk-sans); letter-spacing: .22em; min-height: 44px; }
-.sky-foot a:hover { color: var(--sun); }
-.sky-foot a span { width: 1px; height: 37px; background: currentColor; position: relative; }
-.sky-foot a span::after { content: ""; position: absolute; bottom: 0; left: 0; width: 1px; height: 9px; background: currentColor; transform: rotate(35deg); transform-origin: bottom; }
-.weather-switch { background: transparent; border: 0; font-size: 14px; padding: 0; }
+.sky-enter:is(:hover,:focus-visible) svg { transform: translateX(6px); }
+.weather-switch {
+	display: flex;
+	align-items: center;
+	align-self: flex-end;
+	gap: 13px;
+	min-height: 44px;
+	margin-bottom: max(clamp(18px,4vh,56px),env(safe-area-inset-bottom));
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: white;
+	font: 600 14px/1 var(--tk-sans);
+	letter-spacing: .22em;
+}
+@media (hover:hover) {
+	.weather-switch:hover { color: var(--sun); }
+}
 .weather-switch::after { content: ""; width: 32px; height: 18px; border-radius: 12px; border: 1px solid currentColor; background: radial-gradient(circle at 8px center, var(--sun) 5px,transparent 6px); }
 .weather-switch[aria-pressed=true]::after { background: radial-gradient(circle at 22px center, #c0f7ff 5px,transparent 6px); }
 .weather-switch .sun { color: var(--sun); }
@@ -93,15 +103,18 @@
 	.sky-enter svg { width: 32px; }
 	.sky-copy h1 { font-size: clamp(38px,11.5vw,60px); }
 }
-@media (max-height: 560px) and (orientation: landscape) {
-	.sky-copy { padding-block: 6px; }
-	.sky-copy h1 { font-size: 38px; }
+/* Keep the controls clear of the figure in narrow portrait crops. */
+@media (max-width: 600px) and (orientation: portrait) {
+	.weather-switch { align-self: flex-start; margin-left: 2%; }
+}
+@media (max-height: 560px) {
+	.sky-copy { margin-block: auto; padding-block: 6px; }
+	.sky-copy h1 { font-size: 38px; margin-block: .23em .53em; }
 	.sky-stage .tk-site-bar { min-height: 56px; }
-	.sky-enter { padding-block: 10px; }
-	.sky-foot { padding-bottom: 5px; }
+	.sky-enter { padding-block: 10px; min-height: 44px; }
+	.weather-switch { margin-bottom: max(5px,env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: no-preference) {
-	html:has(.sky-stage) { scroll-behavior: smooth; }
 	.sky-image, .weather { transition: filter 1.3s, background-color 1.3s; }
 	.sky-copy { animation: arrive .75s ease-out both; }
 	.sky-stage:not(.is-raining) .weather::before {
@@ -116,9 +129,11 @@
 		40% { opacity: .12; }
 		to { opacity: 0; }
 	}
-	.sky-enter, .sky-enter svg { transition: .3s ease; }
+	.sky-enter { transition: background-color .25s, transform .15s; }
+	.sky-enter svg { transition: transform .3s ease; }
+	.sky-enter:active { transform: translateY(2px); }
+	.weather-switch { transition: color .25s; }
 	.is-raining .weather i { animation: shower linear infinite; }
-	.weather.offscreen i { animation-play-state: paused; }
 	@keyframes arrive { from { transform: translateY(12px); opacity: .55; } }
 	@keyframes shower { to { transform: translate(-9vh,120vh) rotate(6deg); } }
 }
