@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 150" fill="none">
+  <defs>
+    <path id="cancel" d="M0 0c28-20 67 17 97-1"/>
+    <path id="tick" d="M0-41v6M0 35v6M-41 0h6M35 0h6"/>
+  </defs>
+  <!-- Perforated print -->
+  <g transform="translate(180 9) rotate(9 56 63)">
+    <rect x="4" y="4" width="106" height="124" fill="#2252a1" stroke="#f8f5ed" stroke-width="6" stroke-linecap="round" stroke-dasharray=".2 7.73"/>
+    <path d="M13 13h88v106H13z" fill="#fdf8e6"/>
+    <path d="M16 16h82v100H16z" fill="#92bdcf"/>
+    <circle cx="50" cy="56" r="25" fill="#ffb557"/>
+    <path d="M16 48h16l6-4h8l7 5h20v2H16zm50-14h32v-8H85l-8 5H66zm-1 22h33v2H65z" fill="#fff8e7"/>
+    <path d="m16 91 31-8 22-18 10 3 19-12v38H16Z" fill="#567fa9"/>
+    <path d="M16 90h82v26H16z" fill="#d0e3df"/>
+    <path d="M62 74h13l-2-34h-8z" fill="#fff9e6"/>
+    <path d="M65 48h9v6H64zm-1 13h11v6H63zM16 93l32-9 14-12h16l20 9v17L66 95l-6-3zM62 42h15v-3H62zm2-5h11v-7H64zm-2-8h15l-8-6zM32 72l6 1 6-5-6 9zm-9-7 4-4-4 7-6-5z" fill="#173e80"/>
+    <path d="M66 32h6v4h-6z" fill="#ffbf56"/>
+    <path d="M16 100h62m-14 4h34m-82 6h82m-39-2h16m-42-3h15" stroke="#537f9e" stroke-width="2"/>
+    <path d="M18 114h52m6-13h21" stroke="#f8f5ed" stroke-width="2"/>
+  </g>
+  <g transform="rotate(-10 161 83)" stroke="#183b79" opacity=".84" stroke-width="2.1">
+    <use href="#cancel" x="10" y="57"/><use href="#cancel" x="10" y="69"/>
+    <use href="#cancel" x="10" y="81"/><use href="#cancel" x="10" y="93"/>
+    <use href="#cancel" x="10" y="105"/>
+    <circle cx="162" cy="78" r="49"/><circle cx="162" cy="78" r="45" stroke-width="1"/>
+    <circle cx="162" cy="78" r="31"/>
+    <g transform="translate(162 78)">
+      <use href="#tick"/><use href="#tick" transform="rotate(15)"/>
+      <use href="#tick" transform="rotate(30)"/><use href="#tick" transform="rotate(45)"/>
+      <use href="#tick" transform="rotate(60)"/><use href="#tick" transform="rotate(75)"/>
+      <path d="M-13 3a13 13 0 0 1 26 0z" fill="#183b79"/>
+      <path d="M-21 3h42m-35 5h28m-22 5H8M0-16v-8M-11-12l-4-6M11-12l4-6M-17-5l-5-2m39 2 5-2"/>
+    </g>
+  </g>
+</svg>
