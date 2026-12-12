@@ -34,9 +34,17 @@
 .is-raining .sky-image { filter: saturate(.56) brightness(.66); }
 .is-raining .weather { background: #18577e45; }
 .sky-stage .tk-site-head { border: none; }
-.sky-stage .tk-site-bar { min-height: clamp(72px, 8vw, 110px); }
-.sky-stage .tk-wordmark, .sky-stage .tk-nav > ul > li > :is(a,button),
-.sky-stage .tk-site-search summary { color: white; text-shadow: 0 1px 5px #18334788; }
+.sky-stage .tk-site-bar {
+	justify-content: flex-end;
+	gap: clamp(18px, 2.6vw, 38px);
+	min-height: clamp(72px, 8vw, 110px);
+}
+.sky-stage .tk-nav > ul {
+	justify-content: flex-end;
+	column-gap: clamp(18px, 2.2vw, 32px);
+}
+.sky-stage .tk-nav > ul > li > :is(a,button),
+.sky-stage .tk-site-search summary { color: white; text-shadow: 0 1px 5px #102f48bf; }
 .tk-interior .sky-stage .tk-nav > ul > li > a:is([aria-current],:hover), .tk-interior .sky-stage .tk-site-search summary:hover, .tk-interior .sky-stage .tk-site-search[open] summary { color: white; text-decoration-color: var(--sun); }
 .sky-stage :focus-visible { outline-color: currentColor; }
 .sky-content { flex: 1 0 auto; display: flex; flex-direction: column; }

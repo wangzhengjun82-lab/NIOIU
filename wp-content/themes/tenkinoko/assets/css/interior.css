@@ -87,7 +87,6 @@ body { --window: 100%; }
 	background: #efa13b;
 	mask: url(../images/interior/daybreak.svg) center/contain no-repeat;
 }
-.sky-stage .tk-sunmark { background: var(--sun); }
 .tk-interior .custom-logo-link { display: block; }
 .tk-interior .custom-logo { display: block; width: auto; height: auto; max-height: 50px; max-width: min(180px, 38vw); }
 .tk-interior .tk-nav { min-width: 0; }

@@ -1,19 +1,18 @@
-<?php
-$site_name = get_bloginfo( 'name' ) ?: __( '个人站', 'tenkinoko' );
-?>
 <a class="tk-skip" href="#content"><?php esc_html_e( '跳到主要内容', 'tenkinoko' ); ?></a>
 <header class="tk-site-head" data-search-progress="<?php esc_attr_e( '搜索中…', 'tenkinoko' ); ?>">
 	<div class="tk-frame tk-site-bar">
-		<div class="tk-site-identity">
-			<?php if ( has_custom_logo() ) : ?>
-				<?php the_custom_logo(); ?>
-			<?php else : ?>
-				<a class="tk-wordmark" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-					<span class="tk-sunmark" aria-hidden="true"></span>
-					<span><?php echo esc_html( $site_name ); ?></span>
-				</a>
-			<?php endif; ?>
-		</div>
+		<?php if ( ! is_front_page() ) : ?>
+			<div class="tk-site-identity">
+				<?php if ( has_custom_logo() ) : ?>
+					<?php the_custom_logo(); ?>
+				<?php else : ?>
+					<a class="tk-wordmark" href="<?php echo esc_url( home_url( '/' ) ); ?>">
+						<span class="tk-sunmark" aria-hidden="true"></span>
+						<span><?php echo esc_html( get_bloginfo( 'name' ) ?: __( '个人站', 'tenkinoko' ) ); ?></span>
+					</a>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
 		<nav class="tk-nav" aria-label="<?php esc_attr_e( '主导航', 'tenkinoko' ); ?>"
 			data-submenu-label="<?php esc_attr_e( '子菜单', 'tenkinoko' ); ?>">
 			<?php
