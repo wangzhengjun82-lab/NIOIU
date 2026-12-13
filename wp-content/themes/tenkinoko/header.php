@@ -3,6 +3,8 @@
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<?php // Opt in before the first render, even when external styles are still loading. ?>
+	<style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class( 'tk-interior' ); ?> id="top">

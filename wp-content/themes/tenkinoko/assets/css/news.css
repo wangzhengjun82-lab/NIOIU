@@ -27,6 +27,7 @@
 	text-shadow: 0 2px 10px #09335866;
 }
 .tk-news-sky {
+	--sky-focus: 66% 70%;
 	position: absolute;
 	z-index: -2;
 	left: calc((100% - var(--window)) / 2);
@@ -34,8 +35,9 @@
 	width: var(--window);
 	height: 100%;
 	object-fit: cover;
-	object-position: 66% 70%;
-	background: var(--tk-deep);
+	object-position: var(--sky-focus);
+	/* A 36 × 12 preview of the same sky keeps the light steady until the WebP decodes. */
+	background: var(--tk-deep) url("data:image/webp;base64,UklGRuQAAABXRUJQVlA4INgAAACwBQCdASokAAwAPqlKnksmJCKhqqgAwBUJbACdMxx0l5W458z/vrwunpn3jfJkfJfoxYGyogAA/vQyxk6ZQ+aFw9j8Hk1/Ki1Xr5d5ggbkeTZCyRZlCzPDpXeCca3Ap4XlzxwqY5Qt/+NzuNX88KkXnV/+QSY0ZAubIrqck5UAjCsUkcgjd2LoPqNx5XN2LVmX4BcghWoU8VUafnt4lFlhrISkENAazCrxo27hR0iaO/qSItaWUdhTj4Iz5ppYe4FMRc9ffrky3VSPs0IRinv6RZMY2gqeKAA=") var(--sky-focus) / cover;
 }
 .tk-collection-news .tk-collection-head::before {
 	background: linear-gradient(90deg,#0a315955 10%,#0a315981 34%,transparent 54%);
@@ -57,7 +59,20 @@
 	}
 }
 @media (min-width: 2600px) {
-	.tk-news-sky { object-position: center 50%; }
+	.tk-news-sky { --sky-focus: center 50%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+	/* Keep NEWS opaque underneath the outgoing rooftop instead of fading both pages. */
+	::view-transition-group(tk-rooftop) { z-index: 1; }
+	::view-transition-new(root):only-child { animation: none; }
+	::view-transition-old(tk-rooftop) {
+		mix-blend-mode: normal;
+		mask: linear-gradient(96deg, transparent 47%, black 53%) right / 258% 100%;
+		animation: tk-open-sky .38s cubic-bezier(.26,.22,.58,.86) both;
+	}
+	@keyframes tk-open-sky {
+		to { mask-position: left; }
+	}
 }
 .tk-archive-description { max-width: 44ch; }
 .tk-archive-description p { margin: 12px 0 0; }

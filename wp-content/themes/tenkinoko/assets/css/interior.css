@@ -498,7 +498,6 @@ body { --window: 100%; }
 	.tk-interior .tk-site-search summary { min-width: 42px; justify-content: center; font-size: 0; gap: 4px; }
 }
 @media (prefers-reduced-motion:no-preference) {
-	@view-transition { navigation: auto; }
 	::view-transition-group(root) { animation-duration: .22s; }
 }
 

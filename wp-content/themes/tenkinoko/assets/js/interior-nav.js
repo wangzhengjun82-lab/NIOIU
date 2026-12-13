@@ -3,6 +3,18 @@
 	const search = document.querySelector('.tk-interior .tk-site-search');
 	const toggles = [];
 
+	// Give only the departing homepage its own layer. Let the link navigate normally.
+	const news = document.querySelector('.sky-stage .sky-enter');
+	if (news) {
+		window.addEventListener('pageswap', ({ activation, viewTransition }) => {
+			if (!viewTransition || activation?.entry?.url !== news.href || activation.navigationType === 'traverse') return;
+
+			const root = document.documentElement;
+			root.style.viewTransitionName = 'tk-rooftop';
+			viewTransition.finished.then(() => root.style.removeProperty('view-transition-name'));
+		});
+	}
+
 	function closeMenus(except) {
 		for (const { button, menu } of toggles) {
 			if (button !== except && !menu.contains(except)) {

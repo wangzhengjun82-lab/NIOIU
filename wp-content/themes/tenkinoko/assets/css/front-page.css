@@ -75,6 +75,7 @@
 	font: 650 15px/1.4 var(--tk-sans);
 	letter-spacing: .15em;
 	text-shadow: none;
+	-webkit-tap-highlight-color: #ffda8540;
 }
 .sky-enter:focus-visible { outline: 3px solid var(--sun); outline-offset: 5px; }
 .sky-enter:hover { background: var(--sun); color: #162e40; }
