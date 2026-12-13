@@ -16,7 +16,14 @@
 	pointer-events: none;
 	z-index: -1;
 }
-.sky-image { object-fit: cover; object-position: 48% 65%; filter: saturate(1.18); }
+.sky-image {
+	--roof-focus: 48% 65%;
+	object-fit: cover;
+	object-position: var(--roof-focus);
+	filter: saturate(1.18);
+	/* Match the rooftop while the original JPEG decodes on an uncached return. */
+	background: url("data:image/webp;base64,UklGRsoBAABXRUJQVlA4IL4BAADQCQCdASowABsAPqlKoUsmJCMhqrgKAMAVCWMAnSDyyUbjBWDmghTg7CcNLF+8j+IGCvNQHSQuO3x432dOizsqym70GgdC3e7L7IZNCaBRrLWAMrSG58gA/kVb3rNgA5FZjmI1nttRPSPqOcCisu1YKQ3x1LVrnsD3rEvvvlmqr/1ol8orerQzATFjvva8OB9LfsUyBU7KUK3/K9j0+jC1a0I8wH/Z8E2PZS5w/qXqi+6TZzrtnpcdaGHjPYgEA+ZSggV3aMcoggE6kdNo4JPPLiORaQDMCgEfRA46Pb3SUrDXvtxpvDntTjItgRJCUWkZbCpb1KDuidlHbESlTq4w7b6EJiC1Wbnl97Q4XwawRQ3KsY1pCduwoZ3Bh8BCPC6Y+SJckTGbxbmBJuJ1SXU2yJJefPWWltI1SOtCiv5Y84744M8rSYmpZpGaHPhMp/lkDdX+1e+SOGZAok5g/kW1E5DgV/SWgzHb6Qlt8YRemOJXWO5V/cbydfFXELpUzycnffv297vWtD3FIvd3FnkBF6vEOxomZ/HDhGlNZqXG737JBjhLUkrA6UWz6rrIWNqVRdsHQGQk0OghjknAAA==") var(--roof-focus) / cover;
+}
 .sky-stage::after {
 	content: "";
 	background: linear-gradient(180deg,#09283ed4,transparent 22%,transparent 70%,#061d32b8),
@@ -102,16 +109,16 @@
 .weather-switch .sun { color: var(--sun); }
 .weather-switch[aria-pressed=false] .rain, .weather-switch[aria-pressed=true] .sun { display: none; }
 @media (min-aspect-ratio: 21/9) {
-	.sky-image { object-position: center 40%; }
+	.sky-image { --roof-focus: center 40%; }
 }
 @media (max-aspect-ratio: 1/1) {
-	.sky-image { object-position: 48% 50%; }
+	.sky-image { --roof-focus: 48% 50%; }
 	.sky-copy { margin-block: 12svh auto; padding: 0 0 60px 2%; }
 	.sky-copy h1 { font-size: clamp(40px,10vw,75px); margin-block: .45em .8em; }
 	.sky-stage::after { background: linear-gradient(#0a283db0,transparent 22%,transparent 73%,#061d32bd),linear-gradient(90deg,#092e49ad,transparent 78%); }
 }
 @media (max-width: 600px) {
-	.sky-image { object-position: 51% 50%; }
+	.sky-image { --roof-focus: 51% 50%; }
 	.sky-copy { margin-top: 9svh; }
 	.sky-stage::after { background: linear-gradient(#0a283db0,transparent 22%,transparent 73%,#061d32bd),linear-gradient(90deg,#092e49bd, #092e494a 50%,transparent 76%); }
 	.sky-copy .kicker { font-size: 9px; letter-spacing: .17em; text-shadow: 0 1px 5px #123249; }

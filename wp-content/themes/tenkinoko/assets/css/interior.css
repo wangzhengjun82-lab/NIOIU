@@ -499,6 +499,43 @@ body { --window: 100%; }
 }
 @media (prefers-reduced-motion:no-preference) {
 	::view-transition-group(root) { animation-duration: .22s; }
+
+	/* Reveal the destination beneath the outgoing page, reversing the edge on return. */
+	::view-transition-group(tk-rooftop),
+	::view-transition-group(tk-news) { z-index: 1; }
+	::view-transition-new(root):only-child { animation: none; }
+	::view-transition-old(tk-rooftop),
+	::view-transition-old(tk-news) {
+		mix-blend-mode: normal;
+		mask: linear-gradient(var(--sweep-angle, 96deg), transparent 47%, black 53%) right / 258% 100%;
+		animation: tk-open-sky .38s cubic-bezier(.26,.22,.58,.86) both;
+	}
+	::view-transition-old(tk-news) {
+		--sweep-angle: 264deg;
+		animation-direction: reverse;
+	}
+	@keyframes tk-open-sky {
+		from { mask-position: right; }
+		to { mask-position: left; }
+	}
+
+	/* On a cache hit, move a shaft of light across the restored scene without replaying the old page. */
+	:root:active-view-transition-type(tk-restored)::view-transition-old(tk-news),
+	:root:active-view-transition-type(tk-restored)::view-transition-old(tk-rooftop) {
+		display: none;
+	}
+	:root:active-view-transition-type(tk-restored)::view-transition-group(tk-news),
+	:root:active-view-transition-type(tk-restored)::view-transition-group(tk-rooftop) {
+		background: linear-gradient(98deg, transparent 32%, #b3e7ff12 40%, #fff3cf33 48%, #fff7db10 55%, transparent 68%);
+		animation: tk-passing-light .58s cubic-bezier(.22,.19,.66,.9) both;
+	}
+	:root:active-view-transition-type(tk-restored)::view-transition-group(tk-news) {
+		animation-direction: reverse;
+	}
+	@keyframes tk-passing-light {
+		from { transform: translateX(-90%); }
+		to { transform: translateX(90%); }
+	}
 }
 
 .tk-interior:is(.page:not(.home),.attachment) .tk-reading > .tk-reading-head {

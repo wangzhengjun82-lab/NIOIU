@@ -3,15 +3,23 @@
 	const search = document.querySelector('.tk-interior .tk-site-search');
 	const toggles = [];
 
-	// Give only the departing homepage its own layer. Let the link navigate normally.
-	const news = document.querySelector('.sky-stage .sky-enter');
-	if (news) {
+	// Use WordPress permalinks for both regular links and browser history traversal.
+	const destination = document.querySelector('.sky-stage .sky-enter, .blog .tk-foot-return a[rel="home"]');
+	if (destination) {
 		window.addEventListener('pageswap', ({ activation, viewTransition }) => {
-			if (!viewTransition || activation?.entry?.url !== news.href || activation.navigationType === 'traverse') return;
+			if (!viewTransition || activation?.entry?.url?.split('#')[0] !== destination.href.split('#')[0]) return;
 
 			const root = document.documentElement;
-			root.style.viewTransitionName = 'tk-rooftop';
+			root.style.viewTransitionName = destination.relList.contains('home') ? 'tk-news' : 'tk-rooftop';
 			viewTransition.finished.then(() => root.style.removeProperty('view-transition-name'));
+		});
+
+		// A cached page may already be visible before the first transition frame.
+		window.addEventListener('pageshow', (event) => {
+			if (!event.persisted) return;
+			window.addEventListener('pagereveal', ({ viewTransition }) => {
+				viewTransition?.types?.add('tk-restored');
+			}, { once: true });
 		});
 	}
 

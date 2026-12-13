@@ -61,19 +61,6 @@
 @media (min-width: 2600px) {
 	.tk-news-sky { --sky-focus: center 50%; }
 }
-@media (prefers-reduced-motion: no-preference) {
-	/* Keep NEWS opaque underneath the outgoing rooftop instead of fading both pages. */
-	::view-transition-group(tk-rooftop) { z-index: 1; }
-	::view-transition-new(root):only-child { animation: none; }
-	::view-transition-old(tk-rooftop) {
-		mix-blend-mode: normal;
-		mask: linear-gradient(96deg, transparent 47%, black 53%) right / 258% 100%;
-		animation: tk-open-sky .38s cubic-bezier(.26,.22,.58,.86) both;
-	}
-	@keyframes tk-open-sky {
-		to { mask-position: left; }
-	}
-}
 .tk-archive-description { max-width: 44ch; }
 .tk-archive-description p { margin: 12px 0 0; }
 .tag .tk-collection-head::before { background: linear-gradient(90deg,#fbfafa 28%,#fbfafaa8 70%),url(../images/interior/news-sunbreak.webp) center/cover; }

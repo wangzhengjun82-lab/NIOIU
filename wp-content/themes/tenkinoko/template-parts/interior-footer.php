@@ -9,7 +9,7 @@
 				<?php if ( ! is_home() && $news_url ) : ?>
 					<a href="<?php echo esc_url( $news_url ); ?>"><?php esc_html_e( 'NEWS', 'tenkinoko' ); ?></a>
 				<?php endif; ?>
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( '返回首页', 'tenkinoko' ); ?></a>
+				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php esc_html_e( '返回首页', 'tenkinoko' ); ?></a>
 			</div>
 		<?php endif; ?>
 	</nav>
