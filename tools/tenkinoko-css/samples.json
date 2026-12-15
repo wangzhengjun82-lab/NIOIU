@@ -1,0 +1,3084 @@
+{
+  "chrome": "160.0.8195.19",
+  "lighthouse": "13.8.0",
+  "files": {
+    "report": {
+      "css/404.e0ab18415409ddb2.min.css": [
+        1144,
+        562,
+        11
+      ],
+      "css/cover.d9531e6e1bea3979.min.css": [
+        4366,
+        1441,
+        40
+      ],
+      "css/cover.138acfe772a2a804.min.css": [
+        1577,
+        647,
+        21
+      ],
+      "css/front-page.919ff90718f4df2f.min.css": [
+        6398,
+        2602,
+        42
+      ],
+      "css/interior.9caaa72673cbf409.min.css": [
+        10067,
+        2893,
+        69
+      ],
+      "css/news.24baa7f7615ab22f.min.css": [
+        9693,
+        2776,
+        75
+      ],
+      "css/news.6ed49eafec214d5c.min.css": [
+        7773,
+        2337,
+        59
+      ],
+      "css/news.c65862f25aabcb05.min.css": [
+        5937,
+        1861,
+        50
+      ],
+      "css/post.d10696601130d082.min.css": [
+        10520,
+        3007,
+        84
+      ],
+      "css/reading.c2f43d5b19b21cbe.min.css": [
+        11946,
+        3065,
+        128
+      ],
+      "css/reading.d11099b85ed191bc.min.css": [
+        10803,
+        2828,
+        124
+      ],
+      "css/search.3cfb9a85691c5023.min.css": [
+        4664,
+        1526,
+        40
+      ],
+      "fonts/article-serif/display.81ee026b8fa66121.min.css": [
+        24141,
+        15751,
+        23
+      ]
+    },
+    "invalid": [],
+    "declarations": 1436
+  },
+  "before": {
+    "home": {
+      "css": [
+        [
+          "display.css?ver=1797241054",
+          24918,
+          24918,
+          25218
+        ],
+        [
+          "interior.css?ver=1797241827",
+          11337,
+          11337,
+          11637
+        ],
+        [
+          "front-page.css?ver=1797241599",
+          7268,
+          7268,
+          7568
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        8.7,
+        6.3,
+        9.2,
+        5.4,
+        6.4
+      ],
+      "fcp": [
+        1376,
+        240,
+        252,
+        216,
+        244
+      ],
+      "parse": [
+        1.371,
+        1.156,
+        0.914,
+        1.071,
+        0.997
+      ],
+      "style": [
+        12.981,
+        53.491,
+        62.091,
+        55.054,
+        55.451
+      ],
+      "styles": [
+        11,
+        67,
+        70,
+        68,
+        68
+      ],
+      "layout": [
+        45.31,
+        38.108,
+        42.294,
+        34.242,
+        34.027
+      ],
+      "layouts": [
+        5,
+        6,
+        6,
+        6,
+        6
+      ],
+      "paint": [
+        6.02,
+        8.05,
+        8.755,
+        4.936,
+        4.933
+      ],
+      "fps": [
+        3.9339,
+        55.9869,
+        59.994,
+        58.9941,
+        58.9941
+      ],
+      "cssOnlyThrottledMs": [
+        348.4,
+        336.2,
+        334.2,
+        336.4,
+        333.7
+      ],
+      "coverage": [
+        [
+          "front-page.css",
+          7268,
+          5875
+        ],
+        [
+          "display.css",
+          24918,
+          0
+        ],
+        [
+          "interior.css",
+          11337,
+          5524
+        ]
+      ],
+      "lighthouse": [
+        {
+          "score": 0.74,
+          "first-contentful-paint": 1206.1556,
+          "largest-contentful-paint": 1206.1556,
+          "speed-index": 1602.7000860140824,
+          "total-blocking-time": 1449.4222,
+          "cumulative-layout-shift": 0.001961588499383651,
+          "interactive": 2705.6278,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 442
+        },
+        {
+          "score": 1,
+          "first-contentful-paint": 1208.1193,
+          "largest-contentful-paint": 1208.1193,
+          "speed-index": 1208.1193,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.001961588499383651,
+          "interactive": 1208.1193,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 370
+        },
+        {
+          "score": 1,
+          "first-contentful-paint": 1205.3849,
+          "largest-contentful-paint": 1205.3849,
+          "speed-index": 2589.038530015371,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0,
+          "interactive": 1205.3849,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 445
+        }
+      ],
+      "parseSheetMs": [
+        1.28,
+        1.1333,
+        1.1933,
+        1.2667,
+        1.2333,
+        1.5367,
+        1.2,
+        1.1333,
+        1.1267
+      ],
+      "toggleStyleMs": [
+        7.332,
+        5.841,
+        5.08,
+        5.18,
+        5.039,
+        5.237,
+        5.171,
+        5.311,
+        5.277
+      ],
+      "toggleLayoutMs": [
+        7.153,
+        5.79,
+        4.853,
+        4.884,
+        5.102,
+        4.951,
+        4.856,
+        5.062,
+        5.242
+      ]
+    },
+    "news": {
+      "css": [
+        [
+          "display.css?ver=1797241054",
+          24918,
+          24918,
+          25218
+        ],
+        [
+          "interior.css?ver=1797241827",
+          11337,
+          11337,
+          11637
+        ],
+        [
+          "news.css?ver=1797241604",
+          11063,
+          11063,
+          11363
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        5.3,
+        5.3,
+        5.7,
+        7.9,
+        5.5
+      ],
+      "fcp": [
+        852,
+        284,
+        248,
+        284,
+        268
+      ],
+      "parse": [
+        0.949,
+        1.257,
+        1,
+        1.172,
+        1.424
+      ],
+      "style": [
+        11.481,
+        11.584,
+        9.067,
+        6.242,
+        6.977
+      ],
+      "styles": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "layout": [
+        114.51,
+        99.435,
+        102.844,
+        97.646,
+        109.163
+      ],
+      "layouts": [
+        5,
+        5,
+        5,
+        4,
+        4
+      ],
+      "paint": [
+        4.619,
+        5.591,
+        3.771,
+        4.774,
+        5.284
+      ],
+      "fps": [
+        59.988,
+        59.988,
+        59.9897,
+        59.994,
+        59.988
+      ],
+      "cssOnlyThrottledMs": [
+        349.9,
+        352.8,
+        356.9,
+        351.8,
+        350
+      ],
+      "coverage": [
+        [
+          "display.css",
+          24918,
+          0
+        ],
+        [
+          "news.css",
+          11063,
+          8068
+        ],
+        [
+          "interior.css",
+          11337,
+          6982
+        ]
+      ],
+      "lighthouse": [
+        {
+          "score": 0.95,
+          "first-contentful-paint": 1357.302270400688,
+          "largest-contentful-paint": 2862.7789732012043,
+          "speed-index": 1476.8824681655824,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.001004846463809223,
+          "interactive": 2952.9615299612215,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 540
+        },
+        {
+          "score": 0.94,
+          "first-contentful-paint": 1357.2594987734988,
+          "largest-contentful-paint": 3010.8892481602484,
+          "speed-index": 1357.2594987734988,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.001004846463809223,
+          "interactive": 3115.8892481602484,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 560
+        },
+        {
+          "score": 0.98,
+          "first-contentful-paint": 1355.284,
+          "largest-contentful-paint": 2407.9260000000004,
+          "speed-index": 1355.284,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.001004846463809223,
+          "interactive": 2452.9260000000004,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 498
+        }
+      ],
+      "parseSheetMs": [
+        1.1933,
+        1.22,
+        1.18,
+        1.2233,
+        1.24,
+        1.27,
+        1.3533,
+        1.34,
+        1.2933
+      ],
+      "toggleStyleMs": [
+        97.962,
+        84.097,
+        86.706,
+        86.121,
+        83.923,
+        84.814,
+        85.449,
+        91.883,
+        87.387
+      ],
+      "toggleLayoutMs": [
+        3.416,
+        2.835,
+        3.09,
+        3.041,
+        2.849,
+        2.858,
+        2.929,
+        3.092,
+        3.015
+      ]
+    },
+    "category": {
+      "css": [
+        [
+          "display.css?ver=1797241054",
+          24918,
+          24918,
+          25218
+        ],
+        [
+          "interior.css?ver=1797241827",
+          11337,
+          11337,
+          11637
+        ],
+        [
+          "news.css?ver=1797241604",
+          11063,
+          11063,
+          11363
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        4.5,
+        7.8,
+        6.2,
+        5.9,
+        6
+      ],
+      "fcp": [
+        220,
+        212,
+        204,
+        192,
+        204
+      ],
+      "parse": [
+        0.85,
+        1.088,
+        1.034,
+        1.374,
+        0.959
+      ],
+      "style": [
+        6.736,
+        6.607,
+        6.363,
+        5.784,
+        5.034
+      ],
+      "styles": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "layout": [
+        65.681,
+        61.002,
+        56.42,
+        54.646,
+        56.685
+      ],
+      "layouts": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "paint": [
+        2.635,
+        3.332,
+        4.188,
+        2.788,
+        2.848
+      ],
+      "fps": [
+        59.982,
+        58.9823,
+        59.988,
+        59.994,
+        59.988
+      ],
+      "cssOnlyThrottledMs": [
+        352.6,
+        352.8,
+        364.7,
+        351,
+        349.8
+      ],
+      "coverage": [
+        [
+          "display.css",
+          24918,
+          0
+        ],
+        [
+          "interior.css",
+          11337,
+          6308
+        ],
+        [
+          "news.css",
+          11063,
+          3773
+        ]
+      ],
+      "lighthouse": [
+        {
+          "score": 0.98,
+          "first-contentful-paint": 1356.1269,
+          "largest-contentful-paint": 2409.19035,
+          "speed-index": 1356.1269,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.0007116402266945548,
+          "interactive": 2454.19035,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 526
+        },
+        {
+          "score": 0.98,
+          "first-contentful-paint": 1354.416,
+          "largest-contentful-paint": 2256.624,
+          "speed-index": 1354.416,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.0007116402266945548,
+          "interactive": 2286.624,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 539
+        },
+        {
+          "score": 0.98,
+          "first-contentful-paint": 1356.5943329699567,
+          "largest-contentful-paint": 2409.891499454935,
+          "speed-index": 1356.5943329699567,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.0007116402266945548,
+          "interactive": 2454.891499454935,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 389
+        }
+      ],
+      "parseSheetMs": [
+        1.5767,
+        1.4933,
+        1.5833,
+        1.4167,
+        1.29,
+        1.7533,
+        1.3233,
+        1.64,
+        1.32
+      ],
+      "toggleStyleMs": [
+        2.96,
+        3.413,
+        3.342,
+        4.27,
+        2.995,
+        2.824,
+        3.081,
+        3.03,
+        2.888
+      ],
+      "toggleLayoutMs": [
+        2.097,
+        2.371,
+        2.428,
+        3.106,
+        2.058,
+        1.972,
+        2.127,
+        2.072,
+        2.062
+      ]
+    },
+    "post": {
+      "css": [
+        [
+          "display.css?ver=1797241054",
+          24918,
+          24918,
+          25218
+        ],
+        [
+          "interior.css?ver=1797241827",
+          11337,
+          11337,
+          11637
+        ],
+        [
+          "reading.css?ver=1797240972",
+          13189,
+          13189,
+          13489
+        ],
+        [
+          "post.css?ver=1797240973",
+          12243,
+          12243,
+          12543
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "wp-block-heading-inline-css",
+          1252
+        ],
+        [
+          "wp-block-list-inline-css",
+          179
+        ],
+        [
+          "wp-block-paragraph-inline-css",
+          744
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        8.7,
+        7.2,
+        7,
+        7.9,
+        6.7
+      ],
+      "fcp": [
+        332,
+        368,
+        280,
+        316,
+        256
+      ],
+      "parse": [
+        1.856,
+        1.48,
+        1.665,
+        1.844,
+        1.828
+      ],
+      "style": [
+        12.569,
+        16.824,
+        17.302,
+        21.715,
+        17.703
+      ],
+      "styles": [
+        49,
+        63,
+        63,
+        63,
+        63
+      ],
+      "layout": [
+        131.987,
+        112.237,
+        130.493,
+        126.933,
+        109.005
+      ],
+      "layouts": [
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "paint": [
+        4.247,
+        4.044,
+        3.748,
+        4.381,
+        4.684
+      ],
+      "fps": [
+        47.9952,
+        59.9856,
+        59.994,
+        59.988,
+        59.988
+      ],
+      "cssOnlyThrottledMs": [
+        426.8,
+        424.8,
+        427.6,
+        432.1,
+        447.5
+      ],
+      "coverage": [
+        [
+          "post.css",
+          12241,
+          7845
+        ],
+        [
+          "interior.css",
+          11337,
+          6209
+        ],
+        [
+          "reading.css",
+          13189,
+          5313
+        ],
+        [
+          "display.css",
+          24918,
+          0
+        ]
+      ],
+      "lighthouse": [
+        {
+          "score": 0.98,
+          "first-contentful-paint": 1509.5486,
+          "largest-contentful-paint": 2264.3229,
+          "speed-index": 1509.5486,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.004413649376368946,
+          "interactive": 2309.3229,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 691
+        },
+        {
+          "score": 0.99,
+          "first-contentful-paint": 1506.4031999999997,
+          "largest-contentful-paint": 1959.6047999999996,
+          "speed-index": 1506.4031999999997,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.004408757947246442,
+          "interactive": 1974.6047999999996,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 694
+        },
+        {
+          "score": 0.98,
+          "first-contentful-paint": 1511.9785320405576,
+          "largest-contentful-paint": 2192.9677980608367,
+          "speed-index": 1511.9785320405576,
+          "total-blocking-time": 5,
+          "cumulative-layout-shift": 0,
+          "interactive": 2328.1081374790883,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 133
+        }
+      ],
+      "parseSheetMs": [
+        2.1467,
+        1.9967,
+        2.0567,
+        1.9833,
+        1.99,
+        1.96,
+        1.9733,
+        1.9167,
+        2.0033
+      ],
+      "toggleStyleMs": [
+        11.467,
+        14.196,
+        11.461,
+        13.148,
+        11.978,
+        11.607,
+        12.13,
+        11.923,
+        11.919
+      ],
+      "toggleLayoutMs": [
+        2.605,
+        3.21,
+        2.561,
+        2.899,
+        2.62,
+        2.603,
+        2.85,
+        2.604,
+        2.725
+      ]
+    },
+    "cover": {
+      "css": [
+        [
+          "display.css?ver=1797241054",
+          24918,
+          24918,
+          25218
+        ],
+        [
+          "interior.css?ver=1797241827",
+          11337,
+          11337,
+          11637
+        ],
+        [
+          "reading.css?ver=1797240972",
+          13189,
+          13189,
+          13489
+        ],
+        [
+          "post.css?ver=1797240973",
+          12243,
+          12243,
+          12543
+        ],
+        [
+          "cover.css?ver=1797241601",
+          4993,
+          4993,
+          5293
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "wp-block-heading-inline-css",
+          1252
+        ],
+        [
+          "wp-block-list-inline-css",
+          179
+        ],
+        [
+          "wp-block-paragraph-inline-css",
+          744
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        8.4,
+        6.3,
+        7.1,
+        6.5,
+        9
+      ],
+      "fcp": [
+        404,
+        256,
+        288,
+        336,
+        272
+      ],
+      "parse": [
+        1.95,
+        1.355,
+        1.662,
+        1.767,
+        1.758
+      ],
+      "style": [
+        24.671,
+        17.317,
+        12.448,
+        16.26,
+        16.718
+      ],
+      "styles": [
+        64,
+        64,
+        62,
+        64,
+        64
+      ],
+      "layout": [
+        125.938,
+        111.178,
+        113.886,
+        107.95,
+        112.204
+      ],
+      "layouts": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "paint": [
+        6.127,
+        5.443,
+        3.911,
+        4.257,
+        4.458
+      ],
+      "fps": [
+        59.994,
+        59.994,
+        59.994,
+        59.994,
+        59.994
+      ],
+      "cssOnlyThrottledMs": [
+        472,
+        472.3,
+        473.1,
+        461.1,
+        455.4
+      ],
+      "coverage": [
+        [
+          "cover.css",
+          4993,
+          1272
+        ],
+        [
+          "post.css",
+          12241,
+          7989
+        ],
+        [
+          "reading.css",
+          13189,
+          5649
+        ],
+        [
+          "interior.css",
+          11337,
+          6264
+        ],
+        [
+          "display.css",
+          24918,
+          0
+        ]
+      ],
+      "lighthouse": [],
+      "parseSheetMs": [
+        2.5167,
+        2.48,
+        2.5867,
+        2.7133,
+        2.2933,
+        2.6767,
+        3.0133,
+        2.3533,
+        2.5133
+      ],
+      "toggleStyleMs": [
+        15.418,
+        14.37,
+        16.581,
+        14.473,
+        16.625,
+        16.825,
+        15.275,
+        17.175,
+        15.76
+      ],
+      "toggleLayoutMs": [
+        3.046,
+        2.944,
+        3.289,
+        2.964,
+        3.343,
+        3.282,
+        3.272,
+        3.733,
+        3.378
+      ]
+    },
+    "search": {
+      "css": [
+        [
+          "display.css?ver=1797241054",
+          24918,
+          24918,
+          25218
+        ],
+        [
+          "interior.css?ver=1797241827",
+          11337,
+          11337,
+          11637
+        ],
+        [
+          "search.css?ver=1797240970",
+          5295,
+          5295,
+          5595
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        7.5,
+        7,
+        6.6,
+        6.4,
+        7
+      ],
+      "fcp": [
+        232,
+        204,
+        204,
+        232,
+        200
+      ],
+      "parse": [
+        1.123,
+        1.048,
+        1.014,
+        1.102,
+        1.046
+      ],
+      "style": [
+        6.016,
+        6.374,
+        6.553,
+        4.841,
+        7.625
+      ],
+      "styles": [
+        7,
+        7,
+        7,
+        6,
+        7
+      ],
+      "layout": [
+        58.494,
+        54.227,
+        54.519,
+        57.364,
+        53.643
+      ],
+      "layouts": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "paint": [
+        2.307,
+        2.291,
+        2.244,
+        1.782,
+        1.996
+      ],
+      "fps": [
+        59.988,
+        59.988,
+        59.982,
+        59.994,
+        59.988
+      ],
+      "cssOnlyThrottledMs": [
+        319.6,
+        346,
+        320.2,
+        319.8,
+        320
+      ],
+      "coverage": [
+        [
+          "search.css",
+          5295,
+          4874
+        ],
+        [
+          "interior.css",
+          11337,
+          5994
+        ],
+        [
+          "display.css",
+          24918,
+          0
+        ]
+      ],
+      "lighthouse": [
+        {
+          "score": 1,
+          "first-contentful-paint": 1210.3028,
+          "largest-contentful-paint": 1210.3028,
+          "speed-index": 1210.3028,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.001399525666830077,
+          "interactive": 1210.3028,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 443
+        },
+        {
+          "score": 1,
+          "first-contentful-paint": 1213.8702,
+          "largest-contentful-paint": 1213.8702,
+          "speed-index": 1213.8702,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.001399425329822436,
+          "interactive": 1213.8702000000003,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 294
+        },
+        {
+          "score": 1,
+          "first-contentful-paint": 1206.0683,
+          "largest-contentful-paint": 1206.0683,
+          "speed-index": 1206.0683,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0,
+          "interactive": 1206.0683,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 443
+        }
+      ],
+      "parseSheetMs": [
+        1.0133,
+        0.9633,
+        1.1033,
+        1.1667,
+        1.2,
+        1.06,
+        1.0333,
+        0.9867,
+        0.9633
+      ],
+      "toggleStyleMs": [
+        21.921,
+        22.004,
+        22.114,
+        22.243,
+        21.732,
+        22.617,
+        21.274,
+        21.271,
+        21.934
+      ],
+      "toggleLayoutMs": [
+        2.549,
+        2.346,
+        2.296,
+        2.491,
+        2.218,
+        2.456,
+        2.223,
+        2.403,
+        2.322
+      ]
+    },
+    "missing": {
+      "css": [
+        [
+          "display.css?ver=1797241054",
+          24918,
+          24918,
+          25218
+        ],
+        [
+          "interior.css?ver=1797241827",
+          11337,
+          11337,
+          11637
+        ],
+        [
+          "404.css?ver=1797241602",
+          1265,
+          1265,
+          1565
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        6.1,
+        6,
+        5.4,
+        5.6,
+        5.5
+      ],
+      "fcp": [
+        396,
+        204,
+        196,
+        172,
+        172
+      ],
+      "parse": [
+        0.846,
+        0.84,
+        1.046,
+        0.712,
+        0.803
+      ],
+      "style": [
+        3.756,
+        3.346,
+        4.124,
+        3.537,
+        3.962
+      ],
+      "styles": [
+        5,
+        6,
+        6,
+        6,
+        6
+      ],
+      "layout": [
+        40.706,
+        35.03,
+        38.729,
+        37.344,
+        36.5
+      ],
+      "layouts": [
+        3,
+        4,
+        4,
+        4,
+        4
+      ],
+      "paint": [
+        4.809,
+        3.563,
+        3.264,
+        2.883,
+        2.879
+      ],
+      "fps": [
+        57.9884,
+        59.982,
+        59.994,
+        59.994,
+        59.994
+      ],
+      "cssOnlyThrottledMs": [
+        317.3,
+        307.5,
+        303.8,
+        303.7,
+        305.1
+      ],
+      "coverage": [
+        [
+          "display.css",
+          24918,
+          0
+        ],
+        [
+          "404.css",
+          1265,
+          1239
+        ],
+        [
+          "interior.css",
+          11337,
+          6214
+        ]
+      ],
+      "lighthouse": [
+        "ERRORED_DOCUMENT_REQUEST",
+        "ERRORED_DOCUMENT_REQUEST",
+        "ERRORED_DOCUMENT_REQUEST"
+      ],
+      "parseSheetMs": [
+        1.0233,
+        0.84,
+        0.91,
+        0.8867,
+        0.8767,
+        0.8933,
+        0.8667,
+        0.82,
+        0.89
+      ],
+      "toggleStyleMs": [
+        2.656,
+        2.687,
+        2.636,
+        2.846,
+        2.629,
+        2.5,
+        2.697,
+        2.571,
+        2.621
+      ],
+      "toggleLayoutMs": [
+        2.129,
+        2.084,
+        2.113,
+        2.238,
+        2.102,
+        1.993,
+        2.095,
+        2.042,
+        2.193
+      ]
+    }
+  },
+  "after": {
+    "home": {
+      "css": [
+        [
+          "display.81ee026b8fa66121.min.css?ver=1797241054",
+          24141,
+          15751,
+          16051
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css?ver=1797307869",
+          10067,
+          2893,
+          3193
+        ],
+        [
+          "front-page.919ff90718f4df2f.min.css?ver=1797241599",
+          6398,
+          2602,
+          2902
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        10.1,
+        7.3,
+        8.2,
+        10.1,
+        7.2
+      ],
+      "fcp": [
+        728,
+        220,
+        240,
+        216,
+        204
+      ],
+      "parse": [
+        0.79,
+        1.074,
+        0.877,
+        0.82,
+        0.761
+      ],
+      "style": [
+        25.824,
+        65.66,
+        53.298,
+        52.903,
+        54.685
+      ],
+      "styles": [
+        28,
+        69,
+        68,
+        68,
+        69
+      ],
+      "layout": [
+        39.329,
+        35.368,
+        34.719,
+        34.016,
+        33.651
+      ],
+      "layouts": [
+        5,
+        6,
+        6,
+        6,
+        6
+      ],
+      "paint": [
+        4.78,
+        7.775,
+        4.951,
+        5.488,
+        4.962
+      ],
+      "fps": [
+        18.9975,
+        58.994,
+        58.9941,
+        58.9941,
+        59.9939
+      ],
+      "cssOnlyThrottledMs": [
+        234.7,
+        226.7,
+        226.3,
+        229.4,
+        226.8
+      ],
+      "coverage": [
+        [
+          "display.81ee026b8fa66121.min.css",
+          24141,
+          0
+        ],
+        [
+          "front-page.919ff90718f4df2f.min.css",
+          6398,
+          5325
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css",
+          10067,
+          5013
+        ]
+      ],
+      "lighthouse": [
+        {
+          "score": 0.73,
+          "first-contentful-paint": 1059.4863,
+          "largest-contentful-paint": 1059.4863,
+          "speed-index": 1567.4756739838313,
+          "total-blocking-time": 1655.7568499999998,
+          "cumulative-layout-shift": 0.001961588499383651,
+          "interactive": 2765.29315,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 292
+        },
+        {
+          "score": 1,
+          "first-contentful-paint": 1058.6975,
+          "largest-contentful-paint": 1058.6975,
+          "speed-index": 1058.6975,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.001961588499383651,
+          "interactive": 1058.6975,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 224
+        },
+        {
+          "score": 1,
+          "first-contentful-paint": 1059.0047,
+          "largest-contentful-paint": 1059.0047,
+          "speed-index": 1059.0047,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.001961588499383651,
+          "interactive": 1059.0047,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 295
+        }
+      ],
+      "parseSheetMs": [
+        1.2633,
+        1.1133,
+        1.1067,
+        1.0733,
+        1,
+        1.4733,
+        1.1167,
+        1.15,
+        1.0667
+      ],
+      "toggleStyleMs": [
+        6.954,
+        5.193,
+        5.527,
+        5.236,
+        5.112,
+        5.493,
+        5.316,
+        5.197,
+        5.28
+      ],
+      "toggleLayoutMs": [
+        6.384,
+        5.078,
+        5.22,
+        4.947,
+        4.952,
+        5.377,
+        5.057,
+        4.936,
+        5.091
+      ],
+      "revisitTransfer": [
+        0,
+        0,
+        0
+      ]
+    },
+    "news": {
+      "css": [
+        [
+          "display.81ee026b8fa66121.min.css?ver=1797241054",
+          24141,
+          15751,
+          16051
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css?ver=1797307869",
+          10067,
+          2893,
+          3193
+        ],
+        [
+          "news.6ed49eafec214d5c.min.css?ver=1797307870",
+          7773,
+          2337,
+          2637
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        5.6,
+        5.7,
+        7.8,
+        5.7,
+        5.9
+      ],
+      "fcp": [
+        872,
+        260,
+        272,
+        256,
+        248
+      ],
+      "parse": [
+        0.883,
+        0.928,
+        0.887,
+        0.874,
+        1.118
+      ],
+      "style": [
+        18.83,
+        9.601,
+        9.433,
+        10.905,
+        9.783
+      ],
+      "styles": [
+        6,
+        7,
+        7,
+        7,
+        7
+      ],
+      "layout": [
+        140.302,
+        103.5,
+        98.274,
+        100.02,
+        98.371
+      ],
+      "layouts": [
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "paint": [
+        4.191,
+        3.822,
+        3.614,
+        4.031,
+        4.113
+      ],
+      "fps": [
+        59.994,
+        59.988,
+        59.994,
+        59.988,
+        59.994
+      ],
+      "cssOnlyThrottledMs": [
+        225.1,
+        230.3,
+        226.8,
+        228.7,
+        225.8
+      ],
+      "coverage": [
+        [
+          "news.6ed49eafec214d5c.min.css",
+          7773,
+          7199
+        ],
+        [
+          "display.81ee026b8fa66121.min.css",
+          24141,
+          0
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css",
+          10067,
+          6334
+        ]
+      ],
+      "lighthouse": [
+        {
+          "score": 0.95,
+          "first-contentful-paint": 1208.1758438433126,
+          "largest-contentful-paint": 2937.263765764969,
+          "speed-index": 1244.5235855409865,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.001004846463809223,
+          "interactive": 3034.763765764969,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 175
+        },
+        {
+          "score": 0.96,
+          "first-contentful-paint": 1207.0108,
+          "largest-contentful-paint": 2710.5162,
+          "speed-index": 1207.0108,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.001004846463809223,
+          "interactive": 2785.5162,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 324
+        },
+        {
+          "score": 0.95,
+          "first-contentful-paint": 1206.5948120184266,
+          "largest-contentful-paint": 2859.89221802764,
+          "speed-index": 1206.5948120184266,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.001004846463809223,
+          "interactive": 2949.89221802764,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 185
+        }
+      ],
+      "parseSheetMs": [
+        1.1067,
+        1.1067,
+        1.13,
+        1.04,
+        1.2833,
+        1.24,
+        1.2233,
+        1.1767,
+        1.2367
+      ],
+      "toggleStyleMs": [
+        93.83,
+        88.461,
+        88.149,
+        86.971,
+        86.179,
+        86.137,
+        87.027,
+        83.266,
+        85.427
+      ],
+      "toggleLayoutMs": [
+        3.27,
+        3.181,
+        3.211,
+        3.089,
+        2.868,
+        2.755,
+        2.738,
+        2.855,
+        2.852
+      ],
+      "revisitTransfer": [
+        0,
+        0,
+        0
+      ]
+    },
+    "category": {
+      "css": [
+        [
+          "display.81ee026b8fa66121.min.css?ver=1797241054",
+          24141,
+          15751,
+          16051
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css?ver=1797307869",
+          10067,
+          2893,
+          3193
+        ],
+        [
+          "news.c65862f25aabcb05.min.css?ver=1797307870",
+          5937,
+          1861,
+          2161
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        5.7,
+        6.2,
+        6.5,
+        4.7,
+        4.6
+      ],
+      "fcp": [
+        284,
+        184,
+        204,
+        236,
+        204
+      ],
+      "parse": [
+        0.71,
+        0.768,
+        0.736,
+        0.656,
+        0.812
+      ],
+      "style": [
+        7.238,
+        5.177,
+        5.954,
+        4.484,
+        5.575
+      ],
+      "styles": [
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "layout": [
+        56.743,
+        55.4,
+        56.896,
+        54.069,
+        54.945
+      ],
+      "layouts": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "paint": [
+        2.845,
+        2.816,
+        2.777,
+        2.881,
+        3.361
+      ],
+      "fps": [
+        59.9958,
+        59.9958,
+        59.994,
+        59.994,
+        59.988
+      ],
+      "cssOnlyThrottledMs": [
+        225.1,
+        243.5,
+        225.8,
+        224.9,
+        224.4
+      ],
+      "coverage": [
+        [
+          "news.c65862f25aabcb05.min.css",
+          5937,
+          3409
+        ],
+        [
+          "display.81ee026b8fa66121.min.css",
+          24141,
+          0
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css",
+          10067,
+          5709
+        ]
+      ],
+      "lighthouse": [
+        {
+          "score": 0.99,
+          "first-contentful-paint": 1098.1899,
+          "largest-contentful-paint": 2107.78485,
+          "speed-index": 1098.1899,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.0007116402266945548,
+          "interactive": 2137.78485,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 278
+        },
+        {
+          "score": 0.98,
+          "first-contentful-paint": 1099.3453,
+          "largest-contentful-paint": 2258.01795,
+          "speed-index": 1099.3453,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.0007116402266945548,
+          "interactive": 2303.0179500000004,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 163
+        },
+        {
+          "score": 0.98,
+          "first-contentful-paint": 1113.8441,
+          "largest-contentful-paint": 2258.76615,
+          "speed-index": 1113.8441,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.0007116402266945548,
+          "interactive": 2303.76615,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 279
+        }
+      ],
+      "parseSheetMs": [
+        1.39,
+        1.5667,
+        1.3133,
+        1.0967,
+        1.1833,
+        1.24,
+        1.38,
+        1.14,
+        1.03
+      ],
+      "toggleStyleMs": [
+        4.342,
+        2.964,
+        3.336,
+        2.828,
+        3.215,
+        2.988,
+        3.21,
+        2.906,
+        2.776
+      ],
+      "toggleLayoutMs": [
+        2.943,
+        2.09,
+        2.235,
+        1.994,
+        2.145,
+        2.04,
+        2.296,
+        1.992,
+        1.972
+      ],
+      "revisitTransfer": [
+        0,
+        0,
+        0
+      ]
+    },
+    "post": {
+      "css": [
+        [
+          "display.81ee026b8fa66121.min.css?ver=1797241054",
+          24141,
+          15751,
+          16051
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css?ver=1797307869",
+          10067,
+          2893,
+          3193
+        ],
+        [
+          "reading.d11099b85ed191bc.min.css?ver=1797240972",
+          10803,
+          2828,
+          3128
+        ],
+        [
+          "post.d10696601130d082.min.css?ver=1797307870",
+          10520,
+          3007,
+          3307
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "wp-block-heading-inline-css",
+          1252
+        ],
+        [
+          "wp-block-list-inline-css",
+          179
+        ],
+        [
+          "wp-block-paragraph-inline-css",
+          744
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        14.8,
+        6.7,
+        7,
+        7.1,
+        7.5
+      ],
+      "fcp": [
+        356,
+        272,
+        280,
+        272,
+        292
+      ],
+      "parse": [
+        3.154,
+        1.664,
+        1.365,
+        1.39,
+        1.411
+      ],
+      "style": [
+        29.008,
+        15.242,
+        16.799,
+        16.546,
+        16.027
+      ],
+      "styles": [
+        53,
+        63,
+        63,
+        63,
+        63
+      ],
+      "layout": [
+        133.882,
+        112.678,
+        108.137,
+        111.123,
+        113.82
+      ],
+      "layouts": [
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "paint": [
+        6.94,
+        4.229,
+        3.639,
+        3.979,
+        4.561
+      ],
+      "fps": [
+        50.9949,
+        59.994,
+        60,
+        59.988,
+        59.994
+      ],
+      "cssOnlyThrottledMs": [
+        256.9,
+        257.2,
+        257.5,
+        263.1,
+        255.4
+      ],
+      "coverage": [
+        [
+          "reading.d11099b85ed191bc.min.css",
+          10803,
+          4864
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css",
+          10067,
+          5615
+        ],
+        [
+          "post.d10696601130d082.min.css",
+          10518,
+          7009
+        ],
+        [
+          "display.81ee026b8fa66121.min.css",
+          24141,
+          0
+        ]
+      ],
+      "lighthouse": [
+        {
+          "score": 1,
+          "first-contentful-paint": 1357.48,
+          "largest-contentful-paint": 1661.22,
+          "speed-index": 1357.48,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.004408757947246442,
+          "interactive": 1676.22,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 541
+        },
+        {
+          "score": 0.99,
+          "first-contentful-paint": 1358.3574,
+          "largest-contentful-paint": 1962.5360999999998,
+          "speed-index": 1358.3574,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.004408757947246442,
+          "interactive": 2007.5361,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 547
+        },
+        {
+          "score": 1,
+          "first-contentful-paint": 1358.245,
+          "largest-contentful-paint": 1662.3674999999998,
+          "speed-index": 1358.245,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.004408757947246442,
+          "interactive": 1677.3674999999998,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 536
+        }
+      ],
+      "parseSheetMs": [
+        2.4933,
+        2.45,
+        1.8833,
+        1.75,
+        1.87,
+        1.8033,
+        1.99,
+        1.75,
+        1.8
+      ],
+      "toggleStyleMs": [
+        11.718,
+        13.318,
+        12.09,
+        11.521,
+        11.509,
+        12.252,
+        13.397,
+        12.063,
+        11.537
+      ],
+      "toggleLayoutMs": [
+        2.765,
+        3.067,
+        2.931,
+        2.727,
+        2.818,
+        2.88,
+        2.967,
+        2.772,
+        2.781
+      ],
+      "revisitTransfer": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "cover": {
+      "css": [
+        [
+          "display.81ee026b8fa66121.min.css?ver=1797241054",
+          24141,
+          15751,
+          16051
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css?ver=1797307869",
+          10067,
+          2893,
+          3193
+        ],
+        [
+          "reading.d11099b85ed191bc.min.css?ver=1797240972",
+          10803,
+          2828,
+          3128
+        ],
+        [
+          "post.d10696601130d082.min.css?ver=1797307870",
+          10520,
+          3007,
+          3307
+        ],
+        [
+          "cover.138acfe772a2a804.min.css?ver=1797307869",
+          1577,
+          647,
+          947
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "wp-block-heading-inline-css",
+          1252
+        ],
+        [
+          "wp-block-list-inline-css",
+          179
+        ],
+        [
+          "wp-block-paragraph-inline-css",
+          744
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        7.9,
+        10.3,
+        10.1,
+        10.1,
+        7.2
+      ],
+      "fcp": [
+        340,
+        316,
+        332,
+        300,
+        284
+      ],
+      "parse": [
+        1.864,
+        1.547,
+        1.898,
+        1.721,
+        1.745
+      ],
+      "style": [
+        13.367,
+        14.535,
+        16.645,
+        15.609,
+        16.902
+      ],
+      "styles": [
+        62,
+        62,
+        62,
+        62,
+        64
+      ],
+      "layout": [
+        125.23,
+        115.845,
+        118.04,
+        112.933,
+        114.303
+      ],
+      "layouts": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "paint": [
+        4.344,
+        3.643,
+        3.73,
+        3.589,
+        4.089
+      ],
+      "fps": [
+        59.988,
+        59.982,
+        59.988,
+        60,
+        59.988
+      ],
+      "cssOnlyThrottledMs": [
+        257.2,
+        272.9,
+        286.8,
+        257.5,
+        271.8
+      ],
+      "coverage": [
+        [
+          "post.d10696601130d082.min.css",
+          10518,
+          7141
+        ],
+        [
+          "display.81ee026b8fa66121.min.css",
+          24141,
+          0
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css",
+          10067,
+          5665
+        ],
+        [
+          "cover.138acfe772a2a804.min.css",
+          1577,
+          1111
+        ],
+        [
+          "reading.d11099b85ed191bc.min.css",
+          10803,
+          5173
+        ]
+      ],
+      "lighthouse": [],
+      "parseSheetMs": [
+        2.0333,
+        1.9933,
+        2.1133,
+        1.9167,
+        1.9567,
+        1.9233,
+        1.8933,
+        1.9633,
+        1.97
+      ],
+      "toggleStyleMs": [
+        17.842,
+        13.482,
+        13.453,
+        13.513,
+        17.478,
+        13.798,
+        13.562,
+        13.141,
+        13.329
+      ],
+      "toggleLayoutMs": [
+        3.678,
+        2.751,
+        2.926,
+        2.692,
+        3.637,
+        2.723,
+        2.817,
+        2.794,
+        2.687
+      ],
+      "revisitTransfer": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "search": {
+      "css": [
+        [
+          "display.81ee026b8fa66121.min.css?ver=1797241054",
+          24141,
+          15751,
+          16051
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css?ver=1797307869",
+          10067,
+          2893,
+          3193
+        ],
+        [
+          "search.3cfb9a85691c5023.min.css?ver=1797240970",
+          4664,
+          1526,
+          1826
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        6.4,
+        11.4,
+        8.7,
+        7.7,
+        10.2
+      ],
+      "fcp": [
+        248,
+        236,
+        264,
+        300,
+        260
+      ],
+      "parse": [
+        1.145,
+        0.946,
+        1.204,
+        0.897,
+        1.115
+      ],
+      "style": [
+        6.841,
+        3.798,
+        4.214,
+        5.916,
+        4.683
+      ],
+      "styles": [
+        7,
+        6,
+        6,
+        7,
+        6
+      ],
+      "layout": [
+        59.059,
+        55.555,
+        62.328,
+        55.993,
+        88.947
+      ],
+      "layouts": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "paint": [
+        5.112,
+        2.148,
+        2.397,
+        1.855,
+        2.318
+      ],
+      "fps": [
+        59.982,
+        59.994,
+        59.988,
+        59.988,
+        59.994
+      ],
+      "cssOnlyThrottledMs": [
+        241.3,
+        225.8,
+        225.5,
+        224.1,
+        227.7
+      ],
+      "coverage": [
+        [
+          "display.81ee026b8fa66121.min.css",
+          24141,
+          0
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css",
+          10067,
+          5410
+        ],
+        [
+          "search.3cfb9a85691c5023.min.css",
+          4664,
+          4345
+        ]
+      ],
+      "lighthouse": [
+        {
+          "score": 1,
+          "first-contentful-paint": 1057.6378,
+          "largest-contentful-paint": 1057.6378,
+          "speed-index": 1057.6378,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.001399425329822436,
+          "interactive": 1057.6378,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 295
+        },
+        {
+          "score": 1,
+          "first-contentful-paint": 1055.6533,
+          "largest-contentful-paint": 1055.6533,
+          "speed-index": 1055.6533,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0.001399425329822436,
+          "interactive": 1055.6533,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 293
+        },
+        {
+          "score": 1,
+          "first-contentful-paint": 1058.4496647994872,
+          "largest-contentful-paint": 1058.4496647994872,
+          "speed-index": 1058.4496647994872,
+          "total-blocking-time": 0,
+          "cumulative-layout-shift": 0,
+          "interactive": 1058.4496647994874,
+          "unused-css-rules": 0,
+          "render-blocking-insight": 292
+        }
+      ],
+      "parseSheetMs": [
+        1.0133,
+        1.0467,
+        1.0533,
+        1.5267,
+        1.1033,
+        1.0033,
+        1.0767,
+        0.9767,
+        0.9367
+      ],
+      "toggleStyleMs": [
+        25.086,
+        22.046,
+        23.352,
+        22.909,
+        30.006,
+        28.676,
+        21.93,
+        24.998,
+        26.253
+      ],
+      "toggleLayoutMs": [
+        2.75,
+        2.269,
+        2.571,
+        2.366,
+        3.261,
+        3.045,
+        2.272,
+        2.698,
+        3.178
+      ],
+      "revisitTransfer": [
+        0,
+        0,
+        0
+      ]
+    },
+    "missing": {
+      "css": [
+        [
+          "display.81ee026b8fa66121.min.css?ver=1797241054",
+          24141,
+          15751,
+          16051
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css?ver=1797307869",
+          10067,
+          2893,
+          3193
+        ],
+        [
+          "404.e0ab18415409ddb2.min.css?ver=1797241602",
+          1144,
+          562,
+          862
+        ]
+      ],
+      "inline": [
+        [
+          "",
+          38
+        ],
+        [
+          "wp-img-auto-sizes-contain-inline-css",
+          135
+        ],
+        [
+          "wp-emoji-styles-inline-css",
+          340
+        ],
+        [
+          "wp-block-library-inline-css",
+          4274
+        ],
+        [
+          "classic-theme-styles-inline-css",
+          350
+        ],
+        [
+          "global-styles-inline-css",
+          9335
+        ]
+      ],
+      "loadMs": [
+        10.6,
+        5.4,
+        4.5,
+        8,
+        7.1
+      ],
+      "fcp": [
+        324,
+        176,
+        172,
+        176,
+        164
+      ],
+      "parse": [
+        0.936,
+        0.909,
+        1.052,
+        0.763,
+        0.873
+      ],
+      "style": [
+        5.67,
+        3.763,
+        3.485,
+        5.64,
+        4.193
+      ],
+      "styles": [
+        6,
+        6,
+        6,
+        6,
+        5
+      ],
+      "layout": [
+        42.507,
+        44.305,
+        36.609,
+        37.577,
+        36.361
+      ],
+      "layouts": [
+        4,
+        4,
+        4,
+        4,
+        3
+      ],
+      "paint": [
+        5.333,
+        3.41,
+        3.324,
+        3.362,
+        3.02
+      ],
+      "fps": [
+        59,
+        59.9958,
+        59.994,
+        59.994,
+        59.994
+      ],
+      "cssOnlyThrottledMs": [
+        225.1,
+        236.5,
+        212.4,
+        227.6,
+        228.9
+      ],
+      "coverage": [
+        [
+          "display.81ee026b8fa66121.min.css",
+          24141,
+          0
+        ],
+        [
+          "404.e0ab18415409ddb2.min.css",
+          1144,
+          1137
+        ],
+        [
+          "interior.9caaa72673cbf409.min.css",
+          10067,
+          5629
+        ]
+      ],
+      "lighthouse": [
+        "ERRORED_DOCUMENT_REQUEST",
+        "ERRORED_DOCUMENT_REQUEST",
+        "ERRORED_DOCUMENT_REQUEST"
+      ],
+      "parseSheetMs": [
+        1.5,
+        0.9267,
+        0.8533,
+        0.9433,
+        0.8467,
+        1.0133,
+        0.8667,
+        0.82,
+        1.1467
+      ],
+      "toggleStyleMs": [
+        3.122,
+        2.77,
+        2.86,
+        3.233,
+        3.333,
+        2.736,
+        2.8,
+        3.882,
+        2.983
+      ],
+      "toggleLayoutMs": [
+        2.435,
+        2.116,
+        2.231,
+        2.497,
+        2.64,
+        2.166,
+        2.251,
+        3.179,
+        2.461
+      ],
+      "revisitTransfer": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "visual": {
+    "cover": {
+      "states": 63,
+      "shots": 27,
+      "styleDifferences": 0,
+      "pixelDifferences": [
+        [
+          "cover-1440-focus",
+          34,
+          1
+        ]
+      ]
+    },
+    "home": {
+      "states": 61,
+      "shots": 25,
+      "styleDifferences": 0,
+      "pixelDifferences": []
+    },
+    "news": {
+      "states": 61,
+      "shots": 25,
+      "styleDifferences": 0,
+      "pixelDifferences": []
+    },
+    "category": {
+      "states": 48,
+      "shots": 12,
+      "styleDifferences": 0,
+      "pixelDifferences": []
+    },
+    "tag": {
+      "states": 48,
+      "shots": 12,
+      "styleDifferences": 0,
+      "pixelDifferences": []
+    },
+    "author": {
+      "states": 48,
+      "shots": 12,
+      "styleDifferences": 0,
+      "pixelDifferences": []
+    },
+    "date": {
+      "states": 48,
+      "shots": 12,
+      "styleDifferences": 0,
+      "pixelDifferences": []
+    },
+    "post": {
+      "states": 45,
+      "shots": 9,
+      "styleDifferences": 0,
+      "pixelDifferences": [
+        [
+          "post-1440-focus",
+          22,
+          1
+        ]
+      ]
+    },
+    "missing": {
+      "states": 48,
+      "shots": 12,
+      "styleDifferences": 0,
+      "pixelDifferences": []
+    },
+    "search": {
+      "states": 60,
+      "shots": 24,
+      "styleDifferences": 0,
+      "pixelDifferences": []
+    },
+    "empty": {
+      "states": 48,
+      "shots": 12,
+      "styleDifferences": 0,
+      "pixelDifferences": []
+    },
+    "second": {
+      "states": 48,
+      "shots": 12,
+      "styleDifferences": 0,
+      "pixelDifferences": []
+    },
+    "plan": {
+      "states": 6,
+      "shots": 6,
+      "styleDifferences": 0,
+      "pixelDifferences": []
+    }
+  },
+  "sources": {
+    "css/404.css": {
+      "bytes": 1265,
+      "before": "177f4479da45d378de473c85a50ea61d8ea2788ee9d49c55a295d8492237dcf2",
+      "after": "177f4479da45d378de473c85a50ea61d8ea2788ee9d49c55a295d8492237dcf2"
+    },
+    "css/cover.css": {
+      "bytes": 4993,
+      "before": "45f0621bff6777a9d615b9341b80ea3601150b5f6ad761a595fea6e0e11de557",
+      "after": "e37ad91913065fc4e035a43bdbc4f66700868265c21d230338e664d387afd91d"
+    },
+    "css/front-page.css": {
+      "bytes": 7268,
+      "before": "7033df1dca3b768f05ba579e067a82ccd737991ee88e7bb1d85c612470175f99",
+      "after": "7033df1dca3b768f05ba579e067a82ccd737991ee88e7bb1d85c612470175f99"
+    },
+    "css/interior.css": {
+      "bytes": 11337,
+      "before": "fd9a42eab4347d3e772eb3b3f98e050ac1c61528fb2a80cde8d98ef1abbf2d09",
+      "after": "2590828c8dfe0a5ef142c855028f01cf960c2ec15d0de6218487a636e1e09a2c"
+    },
+    "css/news.css": {
+      "bytes": 11063,
+      "before": "4af69a94b23132599e3e1aa5ab2f586b97d72aa5a4e2d2b2b598c0c53d106229",
+      "after": "95ff81bc9f434cd52ce1d959d346cb8adfe3a73bc0fc1a5610079b7acf2f1186"
+    },
+    "css/post.css": {
+      "bytes": 12243,
+      "before": "f44835659214e7d43a1a2604e31cd2d7d2a1bd73c88fd88975d5c79eee39d613",
+      "after": "05f263cafdf899c96cef8098b76aeb737bbc5ab9deaef361cfe29685de1e3fc9"
+    },
+    "css/reading.css": {
+      "bytes": 13189,
+      "before": "14131bbaa8aec00d7b86c24bdaeee9acd5a927b230df95832a9078424c77fa25",
+      "after": "14131bbaa8aec00d7b86c24bdaeee9acd5a927b230df95832a9078424c77fa25"
+    },
+    "css/search.css": {
+      "bytes": 5295,
+      "before": "5801733da2d7aebeac0ad0e095df08b20c6a97ca80629ca950d4804ddd1a8bda",
+      "after": "5801733da2d7aebeac0ad0e095df08b20c6a97ca80629ca950d4804ddd1a8bda"
+    },
+    "fonts/article-serif/display.css": {
+      "bytes": 24918,
+      "before": "907750768fde48a377513ee274a6da9efcbb1ed7a717f9aae4779cae303f3501",
+      "after": "907750768fde48a377513ee274a6da9efcbb1ed7a717f9aae4779cae303f3501"
+    }
+  }
+}
