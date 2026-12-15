@@ -188,9 +188,9 @@
 .single-post .post-navigation .nav-links a { padding: 24px 0; border-bottom: 0; }
 .single-post .post-navigation strong { font-size: clamp(18px, 1.6vw, 22px); margin-top: 10px; }
 .single-post .post-navigation a:is(:hover, :focus-visible) { background: none; }
-.single-post .post-navigation a:is(:hover, :focus-visible) strong { color: var(--tk-blue); }
 .single-post .tk-related { margin-top: 18px; padding-top: 32px; }
 .single-post .tk-related a { padding-block: 16px; color: var(--tk-ink); text-decoration: none; }
+.single-post .post-navigation a:is(:hover, :focus-visible) strong,
 .single-post .tk-related a:is(:hover, :focus-visible) { color: var(--tk-blue); }
 .single-post .tk-related a span::after { content: ' ↗'; color: var(--tk-blue); }
 

@@ -147,6 +147,15 @@
 .tk-thumb-upright img, .tk-thumb-compact img { max-height: 150px; }
 :is(.date,.search) .tk-entry-thumb { width: min(20vw,160px); }
 :is(.date,.search) .tk-entry-thumb img { max-height: 100px; }
+.tk-excerpt { margin: 8px 0 0; font-size: 15px; line-height: 1.9; color: var(--tk-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tk-entry:is(:hover,:focus-within) h2 a { color: var(--tk-blue); }
+.tk-entry:is(:hover,:focus-within) .tk-entry-arrow { transform: translateX(7px); }
+.tk-entry::before { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: linear-gradient(90deg,#eca448,#aadee6); transform: scaleX(0); transform-origin: left; }
+.tk-entry:is(:hover,:focus-within)::before { transform: scaleX(1); }
+@media (prefers-reduced-motion:no-preference) {
+	.tk-entry::before, .tk-entry-arrow { transition: transform .38s ease; }
+}
+
 @media (max-width: 680px) {
 	:is(.search,.date) .tk-entry .tk-entry-thumb { width: 100%; }
 	.tk-entry-thumb img { max-height: 28vw; }
@@ -172,18 +181,6 @@
 		justify-items: start;
 	}
 	.tk-entry-thumb:is(.tk-thumb-landscape,.tk-thumb-panorama) img { max-height: none; }
-}
-
-.tk-excerpt { margin: 8px 0 0; font-size: 15px; line-height: 1.9; color: var(--tk-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tk-entry:is(:hover,:focus-within) h2 a { color: var(--tk-blue); }
-.tk-entry:is(:hover,:focus-within) .tk-entry-arrow { transform: translateX(7px); }
-.tk-entry::before { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: linear-gradient(90deg,#eca448,#aadee6); transform: scaleX(0); transform-origin: left; }
-.tk-entry:is(:hover,:focus-within)::before { transform: scaleX(1); }
-@media (prefers-reduced-motion:no-preference) {
-	.tk-entry::before, .tk-entry-arrow { transition: transform .38s ease; }
-}
-
-@media (max-width: 680px) {
 	.tk-collection-news .tk-collection-head { min-height: clamp(216px,59vw,244px); }
 	.tk-collection-news .tk-collection-head::before {
 		background: linear-gradient(90deg,#082e55a6 6%,#082e5599 40%,transparent 71%);

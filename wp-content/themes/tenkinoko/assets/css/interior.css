@@ -30,7 +30,7 @@ body { --window: 100%; }
 	overflow-wrap: anywhere;
 }
 
-.tk-interior *, .tk-interior *::before, .tk-interior *::after { box-sizing: border-box; }
+.tk-interior *, .tk-interior ::before, .tk-interior ::after { box-sizing: border-box; }
 .tk-interior [hidden] { display: none !important; }
 .tk-interior :where(a) { color: var(--tk-blue); text-underline-offset: .22em; }
 .tk-interior :where(a:hover) { color: var(--tk-deep); }
