@@ -1,0 +1,23 @@
+# Only content-addressed CSS gets a one-year immutable cache lifetime.
+<IfModule mod_headers.c>
+    <FilesMatch "\.[0-9a-f]{16}\.min\.css(\.gz)?$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+        Header merge Vary Accept-Encoding
+    </FilesMatch>
+    <IfModule mod_rewrite.c>
+        RewriteEngine On
+        # A bare gzip token is sufficient. Leave weighted offers to the server.
+        RewriteCond %{HTTP:Accept-Encoding} "(^|,)[[:space:]]*gzip[[:space:]]*(,|$)" [NC]
+        RewriteCond %{REQUEST_FILENAME}.gz -f
+        RewriteRule ^((?:css|fonts/article-serif)/[\w-]+\.[0-9a-f]{16}\.min\.css)$ $1.gz [L]
+
+        <FilesMatch "\.[0-9a-f]{16}\.min\.css\.gz$">
+            ForceType text/css
+            Header set Content-Encoding gzip
+            <IfModule mod_env.c>
+                SetEnv no-gzip 1
+                SetEnv no-brotli 1
+            </IfModule>
+        </FilesMatch>
+    </IfModule>
+</IfModule>

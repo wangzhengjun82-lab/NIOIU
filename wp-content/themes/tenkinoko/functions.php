@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once get_template_directory() . '/inc/styles.php';
 require_once get_template_directory() . '/inc/interior.php';
 
 if ( ! defined( 'TENKINOKO_VERSION' ) ) {
