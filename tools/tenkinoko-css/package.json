@@ -1,0 +1,13 @@
+{
+  "name": "tenkinoko-css",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "postcss": "8.5.35"
+  }
+}

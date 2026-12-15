@@ -1,0 +1,8 @@
+/css-manifest.json
+/css-manifest.json.tmp
+*.min.css.tmp
+*.min.css.gz.tmp
+/css/*.*.min.css
+/css/*.*.min.css.gz
+/fonts/article-serif/display.*.min.css
+/fonts/article-serif/display.*.min.css.gz
