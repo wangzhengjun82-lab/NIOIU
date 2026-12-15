@@ -21,7 +21,7 @@ function tenkinoko_built_style_url( $src, $handle ) {
 	}
 
 	$path = explode( '?', substr( $src, strlen( $base ) ), 2 )[0];
-	if ( ! preg_match( '~^(css/[\w-]+|fonts/article-serif/display)\.css$~D', $path ) ) {
+	if ( ! preg_match( '~^css/[\w-]+\.css$~D', $path ) ) {
 		return $src;
 	}
 

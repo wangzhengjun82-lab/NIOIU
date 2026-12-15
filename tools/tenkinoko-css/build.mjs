@@ -18,7 +18,6 @@ const reading = readFileSync(new URL('template-parts/reading.php', theme));
 const sources = readdirSync(new URL('css/', assets))
   .filter(name => /^[\w-]+\.css$/.test(name))
   .map(name => 'css/' + name);
-sources.push('fonts/article-serif/display.css');
 
 for (const path of sources) {
   const source = readFileSync(new URL(path, assets));

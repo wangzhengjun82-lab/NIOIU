@@ -1,5 +1,7 @@
 # Tenkinoko CSS 性能审计
 
+> 此报告记录系统字体切换前的优化。当前站点已取消字体样式表和字体请求，参见[后续系统字体复测](README.md#系统字体切换复测)。
+
 2026-12-15 · 分支 `perf/tenkinoko-css` · [逐轮数据](samples.json) · [构建、部署和回退](README.md)
 
 ## 结论

@@ -14,7 +14,7 @@ body { --window: 100%; }
 	--tk-rule: #d5e1e2;
 	--tk-canvas: 1440px;
 	--tk-margin: clamp(18px, 5vw, 80px);
-	--tk-serif: 'TK Song', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', SimSun, Georgia, serif;
+	--tk-serif: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', SimSun, Georgia, serif;
 	--tk-sans: system-ui, 'Microsoft YaHei', sans-serif;
 	--tk-mono: ui-monospace, 'Cascadia Mono', monospace;
 	--tk-fast: 160ms ease;

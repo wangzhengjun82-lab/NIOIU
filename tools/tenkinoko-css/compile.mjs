@@ -34,9 +34,6 @@ export function compile(source, variant = 'full') {
     node.raws.before = '';
     if (node.type === 'decl') {
       node.raws.between = ':';
-      if (node.prop === 'unicode-range' && /^[Uu+0-9a-fA-F?,\s-]+$/.test(node.value)) {
-        node.value = node.value.replace(/,\s+/g, ',');
-      }
     } else if (node.nodes) {
       node.raws.between = '';
       node.raws.after = '';

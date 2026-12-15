@@ -117,6 +117,7 @@
 
 /* Reading measure and block rhythm. */
 .single-post .tk-prose {
+	font-family: Georgia, 'Songti SC', SimSun, 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
 	--tk-measure: var(--tk-column);
 	font-size: clamp(17px, 1.5vw, 19px);
 	line-height: 1.95;

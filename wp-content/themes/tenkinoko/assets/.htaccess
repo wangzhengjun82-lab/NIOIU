@@ -9,7 +9,7 @@
         # A bare gzip token is sufficient. Leave weighted offers to the server.
         RewriteCond %{HTTP:Accept-Encoding} "(^|,)[[:space:]]*gzip[[:space:]]*(,|$)" [NC]
         RewriteCond %{REQUEST_FILENAME}.gz -f
-        RewriteRule ^((?:css|fonts/article-serif)/[\w-]+\.[0-9a-f]{16}\.min\.css)$ $1.gz [L]
+        RewriteRule ^(css/[\w-]+\.[0-9a-f]{16}\.min\.css)$ $1.gz [L]
 
         <FilesMatch "\.[0-9a-f]{16}\.min\.css\.gz$">
             ForceType text/css

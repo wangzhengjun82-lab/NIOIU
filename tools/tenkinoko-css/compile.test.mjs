@@ -7,7 +7,6 @@ import { compile } from './compile.mjs';
 const assets = new URL('../../wp-content/themes/tenkinoko/assets/', import.meta.url);
 const files = readdirSync(new URL('css/', assets))
   .filter(name => /^[\w-]+\.css$/.test(name)).map(name => 'css/' + name);
-files.push('fonts/article-serif/display.css');
 
 function tokens(css) {
   const result = [];
@@ -15,8 +14,7 @@ function tokens(css) {
     if (node.type === 'rule') result.push(node.selectors);
     if (node.type === 'atrule') result.push([node.name, node.params]);
     if (node.type === 'decl') {
-      const value = node.prop === 'unicode-range' ? node.value.replace(/,\s+/g, ',') : node.value;
-      result.push([node.prop, value, Boolean(node.important)]);
+      result.push([node.prop, node.value, Boolean(node.important)]);
     }
   });
   return result;
@@ -25,6 +23,7 @@ function tokens(css) {
 for (const file of files) {
   test(file + ' preserves ordered selectors, at-rules, values and priorities', () => {
     const source = readFileSync(new URL(file, assets), 'utf8');
+    assert.doesNotMatch(source, /@font-face\b|url\([^)]*\.woff2?\b/i);
     const { css, skipped } = compile(source);
     assert.equal(skipped, 0);
     assert.deepEqual(tokens(css), tokens(source));

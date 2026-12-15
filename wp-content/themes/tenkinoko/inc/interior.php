@@ -13,8 +13,7 @@ function tenkinoko_enqueue_interior_assets() {
 	$assets = get_template_directory_uri() . '/assets';
 	$path   = get_template_directory() . '/assets';
 
-	wp_enqueue_style( 'tenkinoko-article-serif', $assets . '/fonts/article-serif/display.css', array(), TENKINOKO_VERSION );
-	wp_enqueue_style( 'tenkinoko-interior', $assets . '/css/interior.css', array( 'tenkinoko-article-serif' ), (string) filemtime( $path . '/css/interior.css' ) );
+	wp_enqueue_style( 'tenkinoko-interior', $assets . '/css/interior.css', array(), (string) filemtime( $path . '/css/interior.css' ) );
 	wp_enqueue_script( 'tenkinoko-interior-nav', $assets . '/js/interior-nav.js', array(), (string) filemtime( $path . '/js/interior-nav.js' ), true );
 
 	if ( ! is_front_page() && ( is_home() || is_archive() || is_search() ) ) {
