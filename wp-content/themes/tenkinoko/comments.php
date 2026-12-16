@@ -37,15 +37,20 @@ if ( post_password_required() || ( ! comments_open() && ! have_comments() ) ) {
 
 	<?php if ( comments_open() ) : ?>
 		<?php
-		comment_form(
-			array(
-				'class_form'         => 'tk-comment-form',
-				'title_reply'        => __( '留下评论', 'tenkinoko' ),
-				'title_reply_before' => '<h3 id="reply-title" class="comment-reply-title">',
-				'title_reply_after'  => '</h3>',
-				'label_submit'       => __( '提交评论', 'tenkinoko' ),
-			)
+		$args = array(
+			'class_form'         => 'tk-comment-form',
+			'title_reply'        => __( '留下评论', 'tenkinoko' ),
+			'title_reply_before' => '<h3 id="reply-title" class="comment-reply-title">',
+			'title_reply_after'  => '</h3>',
+			'label_submit'       => __( '提交评论', 'tenkinoko' ),
 		);
+		if ( is_singular( 'post' ) && ! is_user_logged_in() && ! get_option( 'comment_registration' ) ) {
+			if ( isset( $_GET['tk_received'] ) && is_string( $_GET['tk_received'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['tk_received'] ) ), 'tk_received_' . get_the_ID() ) ) {
+				echo '<p id="tk-received" role="status">' . esc_html__( '已收到你的评论，审核通过后会在这里显示。', 'tenkinoko' ) . '</p>';
+			}
+			$args = tenkinoko_guest_form( $args );
+		}
+		comment_form( $args );
 		?>
 	<?php else : ?>
 		<p class="tk-comments-closed"><?php esc_html_e( '评论已关闭。', 'tenkinoko' ); ?></p>

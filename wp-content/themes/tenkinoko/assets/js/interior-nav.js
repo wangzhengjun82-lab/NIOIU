@@ -3,6 +3,14 @@
 	const search = document.querySelector('.tk-interior .tk-site-search');
 	const toggles = [];
 
+	// Keep the article from cross-fading into a rooftop image that may still be decoding.
+	const articleHome = document.querySelector('.single-post .tk-foot-return a[rel="home"]');
+	if (articleHome) {
+		window.addEventListener('pageswap', ({ activation, viewTransition }) => {
+			if (activation?.entry?.url?.split('#')[0] === articleHome.href) viewTransition?.skipTransition();
+		});
+	}
+
 	// Use WordPress permalinks for both regular links and browser history traversal.
 	const destination = document.querySelector('.sky-stage .sky-enter, .blog .tk-foot-return a[rel="home"]');
 	if (destination) {

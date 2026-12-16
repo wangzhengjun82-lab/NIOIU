@@ -6,7 +6,7 @@ while ( have_posts() ) :
 	$is_post       = is_singular( 'post' );
 	$protected     = post_password_required();
 	$cover         = '';
-	if ( ! $protected && ! $is_attachment && has_post_thumbnail() ) {
+	if ( tenkinoko_show_reading_cover() ) {
 		$shape = tenkinoko_cover_shape();
 		$sizes = array(
 			'landscape' => '(max-width: 760px) 100vw, (max-width: 1600px) 56vw, 896px',
@@ -18,7 +18,7 @@ while ( have_posts() ) :
 			get_the_ID(),
 			'full',
 			array(
-				'sizes'         => $sizes[ $shape ],
+				'sizes'         => $is_post ? '(max-width: 760px) 90vw, 700px' : $sizes[ $shape ],
 				'fetchpriority' => 'high',
 				'loading'       => 'eager',
 			)
@@ -31,10 +31,10 @@ while ( have_posts() ) :
 	$same_day      = get_the_modified_date( 'Y-m-d' ) === get_the_date( 'Y-m-d' );
 	?>
 	<article id="post-<?php the_ID(); ?>" <?php post_class( 'tk-reading' ); ?>>
-		<?php if ( $cover ) : ?>
-			<div class="tk-illustrated tk-cover-<?php echo esc_attr( $shape ); ?>">
-		<?php elseif ( $is_post ) : ?>
+		<?php if ( $is_post ) : ?>
 			<div class="tk-post-intro tk-opening">
+		<?php elseif ( $cover ) : ?>
+			<div class="tk-illustrated tk-cover-<?php echo esc_attr( $shape ); ?>">
 		<?php endif; ?>
 		<header class="tk-reading-head">
 			<?php if ( $parent_id && is_post_publicly_viewable( $parent_id ) ) : ?>
@@ -76,11 +76,13 @@ while ( have_posts() ) :
 			<?php endif; ?>
 		</header>
 
+		<?php if ( $is_post ) : ?>
+			</div>
+		<?php endif; ?>
 		<?php if ( $cover ) : ?>
 			<?php get_template_part( 'template-parts/cover', null, array( 'image' => $cover ) ); ?>
 		<?php endif; ?>
-
-		<?php if ( $is_post || $cover ) : ?>
+		<?php if ( $cover && ! $is_post ) : ?>
 			</div>
 		<?php endif; ?>
 

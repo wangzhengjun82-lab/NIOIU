@@ -16,20 +16,47 @@ function tenkinoko_enqueue_interior_assets() {
 	wp_enqueue_style( 'tenkinoko-interior', $assets . '/css/interior.css', array(), (string) filemtime( $path . '/css/interior.css' ) );
 	wp_enqueue_script( 'tenkinoko-interior-nav', $assets . '/js/interior-nav.js', array(), (string) filemtime( $path . '/js/interior-nav.js' ), true );
 
-	if ( ! is_front_page() && ( is_home() || is_archive() || is_search() ) ) {
+	if ( ! is_front_page() && ( is_home() || is_archive() ) ) {
 		wp_enqueue_style( 'tenkinoko-news', $assets . '/css/news.css', array( 'tenkinoko-interior' ), (string) filemtime( $path . '/css/news.css' ) );
 	}
+	if ( ! is_front_page() && ( is_home() || is_category() ) ) {
+		wp_enqueue_script( 'tenkinoko-category-filter', $assets . '/js/category-filter.js', array(), (string) filemtime( $path . '/js/category-filter.js' ), true );
+	}
+	if ( is_search() ) {
+		wp_enqueue_style( 'tenkinoko-search', $assets . '/css/search.css', array( 'tenkinoko-interior' ), (string) filemtime( $path . '/css/search.css' ) );
+	}
 
-	if ( is_singular( 'post' ) ) {
-		wp_enqueue_style( 'tenkinoko-post', $assets . '/css/post.css', array( 'tenkinoko-interior' ), (string) filemtime( $path . '/css/post.css' ) );
+	if ( ! is_front_page() && is_singular() ) {
+		wp_enqueue_style( 'tenkinoko-reading-style', $assets . '/css/reading.css', array( 'tenkinoko-interior' ), (string) filemtime( $path . '/css/reading.css' ) );
+	}
+	if ( is_singular( 'post' ) && ! is_front_page() ) {
+		wp_enqueue_style( 'tenkinoko-post', $assets . '/css/post.css', array( 'tenkinoko-reading-style' ), (string) filemtime( $path . '/css/post.css' ) );
 	}
 
 	if ( ! is_front_page() && is_singular() && ! is_attachment() && ! post_password_required() ) {
-		if ( has_post_thumbnail() ) {
-			wp_enqueue_style( 'tenkinoko-cover', $assets . '/css/cover.css', array( 'tenkinoko-interior' ), (string) filemtime( $path . '/css/cover.css' ) );
+		if ( tenkinoko_show_reading_cover() ) {
+			wp_enqueue_style( 'tenkinoko-cover', $assets . '/css/cover.css', array( 'tenkinoko-reading-style' ), (string) filemtime( $path . '/css/cover.css' ) );
 		}
 		wp_enqueue_script( 'tenkinoko-reading', $assets . '/js/reading.js', array(), (string) filemtime( $path . '/js/reading.js' ), true );
 	}
+}
+
+/** Keep the author's in-text placement when a post reuses its NEWS thumbnail. */
+function tenkinoko_show_reading_cover() {
+	$id = (int) get_post_thumbnail_id();
+	if ( ! $id || is_attachment() || post_password_required() ) {
+		return false;
+	}
+	if ( ! is_singular( 'post' ) ) {
+		return true;
+	}
+
+	$content = get_post_field( 'post_content', get_the_ID(), 'raw' );
+	if ( has_block( 'core/post-featured-image', $content ) ) {
+		return false;
+	}
+	// The attachment class is stable across WordPress image sizes and CDNs.
+	return ! preg_match( '/<img\b[^>]*\bwp-image-' . $id . '\b/i', $content );
 }
 
 function tenkinoko_register_interior_sidebar() {

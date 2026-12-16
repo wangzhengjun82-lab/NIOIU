@@ -1,3 +1,18 @@
+// Keep the draft in place when a guest needs to correct a field.
+(() => {
+	const form = document.querySelector('.tk-guest-form');
+	if (!form) return;
+	const { comment, author } = form.elements;
+	comment.addEventListener('input', () => {
+		const links = comment.value.match(/https?:\/\/(?:www\.)?|www\./gi);
+		const error = comment.value.trim() ? '' : comment.dataset.emptyError;
+		comment.setCustomValidity(links?.length > 1 ? comment.dataset.linkError : error);
+	});
+	author.addEventListener('input', () => {
+		author.setCustomValidity(/https?:\/\/|www\./i.test(author.value) ? author.dataset.linkError : '');
+	});
+})();
+
 (() => {
 	const reading = document.querySelector('.tk-interior [data-reading]');
 	const body = reading?.querySelector('[data-reading-body]');

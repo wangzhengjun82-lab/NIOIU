@@ -8,14 +8,21 @@ if ( ! $protected && has_post_thumbnail() ) {
 	$sizes = '(max-width: 680px) calc(90vw - 70px), (max-width: 1100px) 24vw, 264px';
 	if ( in_array( $shape, array( 'upright', 'compact' ), true ) ) {
 		$sizes = '(max-width: 680px) 18vw, (max-width: 1000px) 16vw, 160px';
-	} elseif ( is_search() || is_date() ) {
+	} elseif ( is_date() ) {
 		$sizes = '(max-width: 680px) calc(90vw - 70px), 160px';
 	}
-	$thumbnail = get_the_post_thumbnail( get_the_ID(), 'medium_large', array( 'alt' => '', 'sizes' => $sizes ) );
+	$attributes = array( 'alt' => '', 'sizes' => $sizes );
+	if ( $is_news ) {
+		// The masthead takes priority over images in the scrolling list.
+		$attributes['loading']       = 'lazy';
+		$attributes['fetchpriority'] = 'low';
+	}
+	$thumbnail = get_the_post_thumbnail( get_the_ID(), 'medium_large', $attributes );
 }
 $excerpt = $protected ? '' : html_entity_decode( wp_strip_all_tags( get_the_excerpt(), true ), ENT_QUOTES, get_bloginfo( 'charset' ) );
+$entry_class = 'tk-entry tk-entry-row' . ( $thumbnail ? ' tk-entry-' . $shape : '' );
 ?>
-<article id="post-<?php the_ID(); ?>" <?php post_class( 'tk-entry tk-entry-row' ); ?>>
+<article id="post-<?php the_ID(); ?>" <?php post_class( $entry_class ); ?>>
 	<div class="tk-entry-date">
 		<time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>">
 			<span><?php echo esc_html( get_the_date( 'Y' ) ); ?></span>

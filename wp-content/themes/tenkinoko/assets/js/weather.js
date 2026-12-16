@@ -1,12 +1,17 @@
 (() => {
-	const stage = document.querySelector('.sky-stage');
-	const switcher = stage?.querySelector('.weather-switch');
-	if (!switcher) return;
-	const layer = stage.querySelector('.weather');
+	const stage = document.body;
+	const switcher = stage.querySelector('.sky-stage .weather-switch');
+	const reset = stage.querySelector('.sky-stage .weather-auto');
+	const layer = stage.querySelector('.sky-stage .weather');
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	const morning = Number(stage.dataset.morning);
+	const evening = Number(stage.dataset.evening);
+	const key = stage.dataset.weatherKey;
+	let timer;
+
 	function populate() {
-		if (reduced.matches || layer.childElementCount || !stage.classList.contains('is-raining')) return;
-		const limit = Math.min(76, Math.ceil(innerWidth / 17), navigator.hardwareConcurrency <= 4 ? 24 : 76);
+		if (!layer || reduced.matches || layer.childElementCount || !stage.classList.contains('is-raining')) return;
+		const limit = Math.min(Math.ceil(innerWidth / 22), navigator.hardwareConcurrency <= 4 ? 16 : 48);
 		for (let i = 0; i < limit; i++) {
 			const drop = document.createElement('i');
 			drop.style.left = Math.random() * 110 + '%';
@@ -16,13 +21,79 @@
 			layer.append(drop);
 		}
 	}
-	switcher.hidden = false;
-	switcher.addEventListener('click', () => {
-		const raining = stage.classList.toggle('is-raining');
+
+	function setWeather(raining) {
+		stage.classList.toggle('is-raining', raining);
+		if (!switcher) return;
 		switcher.setAttribute('aria-pressed', String(raining));
 		switcher.querySelector('span').textContent = raining ? '雨天' : '晴天';
-		stage.querySelector('h1 b').textContent = raining ? '下雨了' : '天晴了';
 		populate();
+	}
+
+	function syncClock() {
+		clearTimeout(timer);
+		const choice = stage.dataset.weatherChoice;
+		if (reset) reset.hidden = !choice;
+		if (choice) {
+			setWeather(choice === 'rain');
+			return;
+		}
+
+		const now = new Date();
+		const hour = now.getHours();
+		const raining = hour < morning || hour >= evening;
+		setWeather(raining);
+
+		// Schedule the next local boundary, including days when the UTC offset changes.
+		const next = new Date(now);
+		if (hour >= evening) next.setDate(next.getDate() + 1);
+		next.setHours(raining ? morning : evening, 0, 0, 0);
+		timer = setTimeout(syncClock, next - now);
+	}
+
+	function applyChoice(value) {
+		if (value === 'sun' || value === 'rain') stage.dataset.weatherChoice = value;
+		else delete stage.dataset.weatherChoice;
+		syncClock();
+	}
+
+	function saveChoice(value) {
+		applyChoice(value);
+		try {
+			if (value) localStorage.setItem(key, value);
+			else localStorage.removeItem(key);
+		} catch { /* Keep the choice on this page only. */ }
+	}
+
+	// Re-read the latest value when restoring a cached page or syncing tabs.
+	function restoreChoice() {
+		try {
+			applyChoice(localStorage.getItem(key));
+		} catch { syncClock(); }
+	}
+
+	restoreChoice();
+	if (switcher) switcher.hidden = false;
+	switcher?.addEventListener('click', () => {
+		saveChoice(stage.classList.contains('is-raining') ? 'sun' : 'rain');
 	});
-	reduced.addEventListener('change', populate);
+	reset?.addEventListener('click', () => {
+		saveChoice(null);
+		switcher.focus({ preventScroll: true });
+	});
+	window.addEventListener('storage', event => {
+		if (event.key === key || event.key === null) restoreChoice();
+	});
+	window.addEventListener('pageshow', event => {
+		if (event.persisted) restoreChoice();
+	});
+	document.addEventListener('visibilitychange', () => {
+		if (!document.hidden) syncClock();
+	});
+	// Recheck the device clock after a time or time zone change in another window.
+	window.addEventListener('focus', syncClock);
+	reduced.addEventListener('change', () => {
+		if (reduced.matches) layer?.replaceChildren();
+		else populate();
+	});
 })();

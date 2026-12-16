@@ -7,40 +7,126 @@
 }
 .single-post .tk-reading { max-width: none; }
 
-.tk-post-intro {
-	position: relative;
-	isolation: isolate;
-	display: grid;
-	align-items: center;
-	min-height: clamp(245px,24vw,400px);
-	margin-bottom: clamp(35px,5vw,74px);
-	padding-block: 40px;
+/* Paint the sky behind both regions. Only the controls need to sit above the article. */
+.tk-interior.single-post { isolation: isolate; }
+.tk-interior.single-post .tk-site-head {
+	border-bottom: 0;
+	z-index: auto;
 }
-.tk-post-intro::before {
+.single-post .tk-site-bar { z-index: 3; }
+.single-post .tk-site-head::before {
+	--post-sky: url(../images/interior/post-clouds.webp);
 	content: "";
 	position: absolute;
-	inset: 0 calc((100% - var(--window)) / 2);
+	inset: 0 0 auto;
+	height: clamp(200px, calc(14vw + 90px), 290px);
 	z-index: -1;
-	background: linear-gradient(90deg,#fffcf5 2%,#fffbf0e6 29%,#fffdf6a3 46%,transparent 68%), var(--hill) center 57%/cover;
+	pointer-events: none;
+	background:
+		linear-gradient(#fffefa80, transparent 35%, transparent 64%, var(--tk-paper)),
+		var(--post-sky) center 42% / cover no-repeat;
+}
+.single-post.is-raining .tk-site-head::before {
+	--post-sky: url(../images/interior/post-raindrops.webp);
+	/* Keep the hanging drop above the fade and the title clear of the wires. */
+	background-image:
+		linear-gradient(#f1f7fbad, transparent 37%, transparent 62%, var(--tk-paper)),
+		radial-gradient(ellipse 40% 80% at 50% 63%, #eef6fbaa, transparent),
+		var(--post-sky);
+	background-position: center, center, center 52%;
+	background-size: cover;
+	background-repeat: no-repeat;
+}
+.single-post.is-raining .tk-site-head,
+.single-post.is-raining .tk-post-intro { --tk-blue: #104964; }
+@media (max-width: 960px) {
+	.single-post .tk-site-head::before {
+		--post-sky: url(../images/interior/post-clouds-small.webp);
+	}
+	.single-post.is-raining .tk-site-head::before {
+		--post-sky: url(../images/interior/post-raindrops-small.webp);
+	}
+}
+@media (max-width: 600px) {
+	.tk-interior.single-post .tk-site-head::before {
+		height: min(46vw, 200px);
+		background-size: 100% 100%;
+	}
+}
+
+.tk-post-intro {
+	padding-block: clamp(36px,5vw,72px) clamp(28px,3.5vw,48px);
+	margin-bottom: clamp(28px,3vw,44px);
 }
 .tk-interior .tk-post-intro .tk-reading-head {
-	max-width: min(54%,770px);
-	margin: 0 0 0 6%;
+	max-width: 840px;
+	margin: auto;
 	padding: 0;
 	border: 0;
+	text-align: center;
 }
 .tk-post-intro .tk-reading-head::after { content: none; }
-.tk-post-intro .tk-reading-head h1 { font-size: clamp(32px,4vw,62px); text-wrap: balance; line-height: 1.4; }
-.tk-post-category a { margin-right: 16px; }
-.tk-post-category a { font-size: 14px; }
-.tk-post-time svg { vertical-align: -.16em; }
-.tk-post-intro .tk-byline { color: #344f5c; }
-.tk-byline-author a { text-decoration: none; font-size: 15px; }
-@media(max-width:760px) {
-	.tk-post-intro { gap: 20px; padding-block: 16px 30px; min-height: 230px; }
-	.tk-post-intro::before { background: linear-gradient(90deg,#fffaf0eb,#fffaf0b8 58%,#fffaf054),var(--hill) 65% 50%/cover; }
-	.tk-interior .tk-post-intro .tk-reading-head { max-width: 96%; margin: 0; }
+.tk-post-intro .tk-reading-head h1 {
+	font-size: clamp(30px,3.5vw,48px);
+	line-height: 1.4;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
 }
+.tk-post-category:empty { display: none; }
+.tk-post-category a { display: inline-block; margin: 0 8px 10px; font-size: 14px; }
+.tk-post-time svg { vertical-align: -.16em; }
+.tk-post-intro .tk-byline {
+	justify-content: center;
+	gap: 6px 16px;
+	color: #435e6a;
+	margin-top: 15px;
+}
+.tk-byline-author a { text-decoration: none; font-size: 14px; }
+.tk-interior.single-post .tk-reading-cover {
+	max-width: var(--tk-column);
+	margin: 0 auto clamp(24px,3vw,40px);
+	text-align: center;
+}
+.single-post .tk-reading-cover img { max-height: min(40svh,360px); }
+/* Guest composer, including the form moved into a threaded reply. */
+.tk-interior .tk-comments .tk-guest-reply {
+	padding: clamp(16px, 3vw, 26px);
+	background: linear-gradient(120deg, #fff9ed, #f0f7f8);
+	border: 1px solid var(--tk-rule);
+	border-radius: 12px;
+}
+.tk-interior .tk-guest-reply .comment-reply-title { font-size: 20px; }
+.tk-interior .tk-guest-form {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	margin-top: 6px;
+}
+.tk-interior .tk-guest-form > p { margin: 0; grid-column: 1 / -1; }
+.tk-interior .tk-guest-form .comment-form-comment { margin-top: 0; }
+.tk-guest-reply .screen-reader-text + .tk-guest-form { margin-top: 0; }
+.tk-interior .tk-guest-form .comment-form-author { grid-column: 1; max-width: 320px; }
+.tk-interior .tk-guest-form .form-submit { grid-column: 2; }
+.tk-interior .tk-guest-form :is(textarea, input[type=text]) {
+	background: #ffffffeb;
+	border-radius: 6px;
+}
+.tk-interior .tk-guest-form textarea { display: block; height: 7em; min-height: 6em; }
+.tk-guest-form ::placeholder { color: #536c76; opacity: 1; }
+.tk-interior .tk-guest-form .submit { border-radius: 6px; padding-inline: 24px; }
+#tk-received {
+	scroll-margin-block: 32px;
+	padding: 14px 18px;
+	border-inline-start: 3px solid var(--tk-blue);
+	background: var(--tk-faint);
+}
+@media (max-width: 520px) {
+	.tk-interior .tk-guest-form .comment-form-author,
+	.tk-interior .tk-guest-form .form-submit { grid-column: 1 / -1; max-width: none; }
+	.tk-interior .tk-guest-form .submit { width: 100%; }
+}
+
 /* Chapter index. The native disclosure stays usable at all sizes. */
 .single-post .tk-toc {
 	border: 0;
@@ -119,12 +205,12 @@
 .single-post .tk-prose {
 	font-family: Georgia, 'Songti SC', SimSun, 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
 	--tk-measure: var(--tk-column);
+	--tk-heading-offset: var(--tk-pin);
 	font-size: clamp(17px, 1.5vw, 19px);
 	line-height: 1.95;
 	letter-spacing: .018em;
 	line-break: strict;
 }
-.single-post .tk-prose :where(h2, h3, h4) { scroll-margin-block-start: var(--tk-pin); }
 .single-post .tk-prose h2 {
 	font-size: clamp(25px, 2.3vw, 32px);
 	line-height: 1.45;
@@ -197,12 +283,11 @@
 
 @media (min-width: 1000px) {
 	.single-post .tk-main { --tk-column: min(56vw, 700px); }
-	.tk-interior.single-post .tk-reading .tk-reading-layout {
+	.tk-interior.single-post .tk-reading-layout {
 		grid-template-columns: minmax(0, 1fr) var(--tk-column) minmax(0, 1fr);
 		gap: var(--tk-gutter);
 	}
 	.single-post .tk-reading-layout > .tk-reading-side { grid-area: 1 / 1; }
-	.single-post .tk-reading-side > .tk-toc:only-child { top: var(--tk-pin); }
 	.single-post .tk-reading-layout > .tk-prose { grid-area: 1 / 2; }
 	.single-post .tk-prose > :is(.alignwide, .alignfull) {
 		margin-inline: calc(-.6 * var(--tk-gutter));
@@ -235,7 +320,6 @@
 }
 
 @media (max-width: 999px) {
-	.single-post .tk-reading-layout { grid-template-columns: minmax(0, 1fr); }
 	.single-post .tk-reading-side, .tk-post-tools {
 		width: 100%;
 		max-width: var(--tk-column);
@@ -247,9 +331,8 @@
 }
 
 @media (max-width: 760px) {
-	.tk-post-intro { grid-template-columns: minmax(0, 1fr); margin-bottom: 24px; }
-	.tk-post-intro .tk-reading-head h1 { margin-top: 9px; font-size: clamp(31px, 8vw, 43px); }
-	.tk-post-intro .tk-byline { font-size: 13px; gap: 6px 10px; }
+	.tk-post-intro { margin-bottom: 24px; }
+	.tk-post-intro .tk-byline { margin-top: 12px; gap: 6px 10px; }
 	.single-post .tk-reading-end .post-navigation .nav-links { grid-template-columns: minmax(0, 1fr); gap: 0; }
 	.single-post .post-navigation .nav-next { grid-column: 1; }
 	.single-post .post-navigation .nav-links a { padding-block: 17px; }

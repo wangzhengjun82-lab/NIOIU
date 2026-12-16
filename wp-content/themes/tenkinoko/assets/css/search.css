@@ -1,0 +1,271 @@
+.tk-interior.search {
+	--search-art: url(../images/search/search-light.webp);
+	--shore: #16465a;
+}
+.tk-interior.search.is-raining {
+	--shore: #19394f;
+}
+.tk-interior.search .tk-main {
+	max-width: 1080px;
+	padding-block: 0 clamp(52px, 7vw, 96px);
+}
+
+/* The slant follows the direction of the rain. */
+.tk-search-hero {
+	position: relative;
+	isolation: isolate;
+	padding-block: clamp(54px, 5.1vw, 80px);
+}
+.tk-search-hero::before,
+.tk-search-landscape {
+	position: absolute;
+	z-index: -1;
+	inset: 0 calc((100% - min(var(--window), 1920px)) / 2);
+}
+.tk-search-hero::before {
+	content: "";
+	background: var(--shore);
+}
+.tk-search-landscape {
+	left: 45%;
+	background: var(--search-art) center 20% / cover;
+	clip-path: polygon(104px 0, 100% 0, 100% 100%, 0 100%);
+}
+.tk-search-landscape::before {
+	content: "";
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: 126px;
+	background: #fffefaad;
+	clip-path: polygon(124px 0, 125px 0, 21px 100%, 20px 100%);
+}
+.tk-search-intro { width: 43%; }
+.tk-search-intro h1 {
+	margin: 0 0 32px;
+	color: white;
+	font: 560 clamp(42px, 4.55vw, 68px)/1.2 var(--tk-serif);
+	letter-spacing: .08em;
+}
+.tk-search-intro h1::after {
+	content: "";
+	display: inline-block;
+	width: .24em;
+	height: .24em;
+	border: .066em solid var(--sun);
+	border-radius: 50%;
+}
+.tk-search-hero .site-search {
+	gap: 0;
+	background: white;
+}
+.tk-search-hero .site-search input {
+	height: 100%;
+	min-height: 56px;
+	border: 0;
+	padding-inline: 20px 12px;
+	font-size: 18px;
+	scroll-margin-top: 100px;
+}
+.tk-search-hero .site-search input::placeholder { color: var(--tk-muted); }
+.tk-search-hero .site-search button {
+	min-width: 108px;
+	border: none;
+	background: var(--sun);
+	color: var(--tk-ink);
+	letter-spacing: .1em;
+}
+.tk-search-hero .site-search button:hover { background: #ffe9b7; }
+.tk-search-hero .site-search button:active { background: #f6bc57; }
+.tk-search-hero .site-search :focus {
+	outline: 3px solid var(--tk-blue);
+	outline-offset: -4px;
+}
+.tk-search-hero button::after,
+.tk-search-arrow {
+	content: "";
+	display: block;
+	width: 26px;
+	height: 8px;
+	border-bottom: 1px solid;
+}
+.tk-search-hero button::after,
+.tk-search-arrow::after {
+	content: "";
+	border-right: 1px solid;
+	transform: skewX(45deg);
+	transform-origin: bottom;
+}
+.tk-search-hero .site-search[aria-busy] button::after { display: none; }
+.tk-search-arrow::after { display: block; height: 100%; }
+
+.tk-search-summary {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 10px 24px;
+	padding: clamp(36px, 4vw, 60px) 0 21px;
+	border-bottom: 1px solid var(--tk-ink);
+}
+.tk-search-summary h2 {
+	margin: 0;
+	font: 600 clamp(21px, 2vw, 28px)/1.55 var(--tk-serif);
+	letter-spacing: .045em;
+}
+.tk-search-query { margin-left: -.48em; color: var(--tk-blue); }
+.tk-search-query bdi {
+	background: linear-gradient(transparent 76%, #ffe6aa 76%);
+}
+.tk-search-summary p {
+	display: flex;
+	flex: none;
+	align-items: baseline;
+	margin: 0;
+	color: var(--tk-muted);
+	font-size: 14px;
+}
+.tk-search-summary strong {
+	color: var(--tk-blue);
+	font: 400 26px/1 Georgia, serif;
+}
+.tk-search-summary p span + span {
+	margin-left: 18px;
+	padding-left: 18px;
+	border-left: 1px solid var(--tk-rule);
+}
+.tk-search-card {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: clamp(20px, 3vw, 44px);
+	padding-block: clamp(28px, 2.6vw, 40px);
+	border-bottom: 1px solid var(--tk-rule);
+}
+.tk-search-meta {
+	flex: 0 0 max(110px, 13%);
+	align-self: flex-start;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px 12px;
+	font-size: 13px;
+	color: var(--tk-blue);
+}
+.tk-search-meta time {
+	width: 100%;
+	white-space: nowrap;
+	font: 400 17px/2 Georgia, serif;
+	color: var(--tk-muted);
+	letter-spacing: .045em;
+}
+.tk-search-meta a {
+	position: relative;
+	z-index: 1;
+	min-height: 26px;
+	font-weight: 600;
+	text-decoration: none;
+}
+.tk-search-meta a:hover { text-decoration: underline; }
+.tk-search-copy { flex: 1; min-width: 0; }
+.tk-search-copy h3 {
+	margin: 0;
+	font: 600 clamp(21px, 1.85vw, 26px)/1.52 var(--tk-serif);
+	letter-spacing: .035em;
+	text-wrap: balance;
+}
+.tk-search-copy a { color: inherit; text-decoration: none; }
+.tk-search-copy a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+.tk-search-copy a:focus-visible { outline: none; }
+.tk-search-copy a:focus-visible::after {
+	outline: 2px solid var(--tk-blue);
+	outline-offset: 3px;
+}
+.tk-search-copy p {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	margin: 10px 0 0;
+	font-size: 15px;
+	line-height: 1.9;
+	color: var(--tk-muted);
+}
+.tk-search-copy mark {
+	background: #ffedbc;
+	color: var(--tk-ink);
+}
+.tk-search-thumb {
+	flex: 0 0 min(18vw, 184px);
+	aspect-ratio: 8 / 5;
+	background: var(--tk-faint);
+}
+.tk-search-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tk-search-arrow { flex: none; color: var(--tk-blue); margin-right: 6px; }
+.tk-search-card:is(:hover, :focus-within) h3 { color: var(--tk-blue); }
+.tk-search-card:is(:hover, :focus-within) .tk-search-arrow { transform: translateX(6px); }
+.tk-search-card:active { background: var(--tk-faint); }
+
+.tk-search-results .pagination .nav-links { justify-content: center; margin-top: 42px; }
+.tk-search-results .pagination .page-numbers { border: none; }
+.tk-search-results .pagination .current { background: var(--tk-ink); box-shadow: inset 0 -3px var(--sun); }
+.tk-search-results .pagination a:active { background: var(--tk-rule); }
+.tk-search-empty {
+	padding: clamp(44px, 6vw, 84px) 0;
+	text-align: center;
+	text-wrap: balance;
+}
+.tk-search-empty h3 { font: 600 24px/1.5 var(--tk-serif); margin: 0; }
+.tk-search-empty p { margin: 12px 0 20px; color: var(--tk-muted); }
+.tk-search-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+.tk-search-actions a { padding-block: 10px; font-weight: 600; font-size: 14px; }
+.tk-search-actions span { margin-left: 8px; }
+
+@media (prefers-reduced-motion: no-preference) {
+	.tk-search-arrow { transition: transform var(--tk-fast); }
+	.tk-search-copy h3 { transition: color var(--tk-fast); }
+	.tk-search-hero button { transition: background-color var(--tk-fast); }
+}
+@media (max-width: 920px) {
+	.tk-search-intro { width: 49%; }
+	.tk-search-landscape { left: 50%; }
+	.tk-search-card { gap: 20px; }
+	.tk-search-arrow { display: none; }
+}
+@media (max-width: 700px) {
+	.tk-search-hero { padding-block: 62px 0; }
+	.tk-search-hero::before { bottom: 26px; }
+	.tk-search-landscape {
+		inset: 0 calc((100% - min(var(--window), 1920px)) / 2) 26px;
+		clip-path: none;
+		background: linear-gradient(90deg, var(--shore) 37%, transparent 65%),
+			var(--search-art) max(26vw, 100vw - 448px) 18% / clamp(300px, 88vw, 448px) auto no-repeat;
+	}
+	.tk-search-landscape::before { display: none; }
+	.tk-search-intro { width: auto; }
+	.tk-search-intro h1 { font-size: clamp(34px, 9vw, 46px); margin-bottom: 34px; }
+	.tk-search-hero .site-search { box-shadow: 0 3px 10px #16344714; }
+	.tk-search-hero .site-search input { min-height: 52px; padding-left: 14px; font-size: 16px; }
+	.tk-search-hero .site-search button { min-width: 92px; padding: 8px; gap: 10px; }
+	.tk-search-summary { flex-direction: column; padding-block: 32px 16px; gap: 6px; }
+	.tk-search-summary p { font-size: 13px; }
+	.tk-search-summary strong { font-size: 20px; }
+	.tk-search-card {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 6px 0;
+		padding-block: 24px;
+	}
+	.tk-search-meta { grid-column: 1 / -1; align-items: center; }
+	.tk-search-meta time { width: auto; font-size: 14px; line-height: 26px; }
+	.tk-search-meta a { line-height: 26px; }
+	.tk-search-copy h3 { font-size: 20px; }
+	.tk-search-copy p { font-size: 14px; line-height: 1.75; margin-top: 7px; }
+	.tk-search-thumb { width: min(26vw, 134px); aspect-ratio: 1; margin-left: 16px; align-self: start; }
+	.tk-search-results .pagination .nav-links { gap: 4px; margin-top: 26px; }
+	.tk-search-results .pagination :is(.next, .prev) { font-size: 0; padding: 0; }
+	.tk-search-results .prev::before { content: "←"; font-size: 18px; }
+	.tk-search-results .next::before { content: "→"; font-size: 18px; }
+	.tk-interior.search { --search-art: url(../images/search/search-light-small.webp); }
+}

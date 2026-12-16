@@ -3,8 +3,7 @@
 	position: relative;
 	isolation: isolate;
 	width: min(var(--window),1600px);
-	left: 50%;
-	transform: translateX(-50%);
+	margin-inline: calc((100% - min(var(--window),1600px)) / 2);
 	display: grid;
 	grid-template-columns: minmax(0,44fr) minmax(0,56fr);
 	align-items: center;

@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once get_template_directory() . '/inc/styles.php';
 require_once get_template_directory() . '/inc/interior.php';
+require_once get_template_directory() . '/inc/guest-comments.php';
 
 if ( ! defined( 'TENKINOKO_VERSION' ) ) {
 	define( 'TENKINOKO_VERSION', '2.0.0' );
@@ -65,6 +66,8 @@ function tenkinoko_enqueue_assets() {
 	tenkinoko_enqueue_interior_assets();
 	if ( is_front_page() ) {
 		wp_enqueue_style( 'tenkinoko-front', get_theme_file_uri( 'assets/css/front-page.css' ), array( 'tenkinoko-interior' ), filemtime( get_theme_file_path( 'assets/css/front-page.css' ) ) );
+	}
+	if ( is_front_page() || is_home() || is_search() || is_singular( 'post' ) ) {
 		wp_enqueue_script( 'tenkinoko-weather', get_theme_file_uri( 'assets/js/weather.js' ), array(), filemtime( get_theme_file_path( 'assets/js/weather.js' ) ), true );
 	}
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
