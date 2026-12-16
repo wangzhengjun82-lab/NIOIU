@@ -15,10 +15,16 @@
 			const body = document.body;
 			const key = 'tenkinoko:weather:' + <?php echo wp_json_encode( home_url( '/' ) ); ?>;
 			body.dataset.weatherKey = key;
+			<?php if ( tenkinoko_studio_preview() ) : ?>
+			<?php if ( defined( 'TENKINOKO_PREVIEW_WEATHER' ) ) : ?>
+			body.dataset.weatherChoice = <?php echo wp_json_encode( TENKINOKO_PREVIEW_WEATHER ); ?>;
+			<?php endif; ?>
+			<?php else : ?>
 			try {
 				const choice = localStorage.getItem(key);
 				if (choice === 'rain' || choice === 'sun') body.dataset.weatherChoice = choice;
 			} catch { /* Storage can be disabled. The local clock still works. */ }
+			<?php endif; ?>
 			const hour = new Date().getHours();
 			const { weatherChoice, morning, evening } = body.dataset;
 			body.classList.toggle('is-raining', weatherChoice ? weatherChoice === 'rain' : hour < morning || hour >= evening);

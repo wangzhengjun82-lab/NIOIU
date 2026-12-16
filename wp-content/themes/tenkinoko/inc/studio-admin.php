@@ -151,6 +151,7 @@ function tenkinoko_studio_import( $config ) {
 		'values'  => $values + tenkinoko_defaults(),
 		'media'   => tenkinoko_studio_media_list( $values ),
 		'skipped' => $skipped,
+		'migrated' => TENKINOKO_STUDIO_VERSION !== $config['version'],
 	);
 }
 

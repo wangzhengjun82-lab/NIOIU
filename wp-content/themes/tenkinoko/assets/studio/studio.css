@@ -98,8 +98,6 @@
 #tk-studio input[type=number] { width:77px; text-align:center; font-size:13px; font-variant-numeric:tabular-nums; padding-inline:3px }
 #tk-studio .ts-box small { min-width:21px; font-size:11px; color:var(--muted) }
 #tk-studio .ts-thumb { flex:none; width:112px; height:80px; object-fit:cover; border-radius:8px; background:#eef3f4 }
-#tk-studio .ts-figure { object-fit:contain }
-#tk-studio .ts-figure.is-default { object-fit:cover; object-position:60% center }
 #tk-studio .ts-auto { color:var(--brand); background:var(--tint); border-radius:4px; margin-left:7px; padding:2px 4px; font-size:11px }
 #tk-studio :is(.ts-image,.ts-font) .ts-box { justify-content:flex-start; flex-wrap:wrap }
 #tk-studio .ts-upload { display:grid; justify-items:start; gap:6px; min-width:0 }

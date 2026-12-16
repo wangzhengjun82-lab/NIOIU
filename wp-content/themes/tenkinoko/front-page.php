@@ -8,7 +8,7 @@
 $hero_image  = tenkinoko_scene( 'desk' )['image'];
 $site_name   = trim( get_bloginfo( 'name' ) ) ?: '个人站';
 $description = tenkinoko_setting( 'description' ) ?: get_bloginfo( 'description' ) ?: __( '这里是我的个人网站，欢迎浏览最近发布的文章。', 'tenkinoko' );
-$hero_alt    = tenkinoko_setting( 'alt' ) ?: ( tenkinoko_scene( 'desk' )['split'] ? tenkinoko_scene_alt( 'desk' ) : __( '天野阳菜背对镜头站在天台上，望向穿过云层的阳光。', 'tenkinoko' ) );
+$hero_alt    = tenkinoko_scene_alt( true );
 $news_url    = tenkinoko_news_permalink();
 
 add_filter(
@@ -44,7 +44,7 @@ add_action(
 	<meta property="og:title" content="<?php echo esc_attr( $site_name ); ?>">
 	<meta property="og:description" content="<?php echo esc_attr( $description ); ?>">
 	<meta property="og:image" content="<?php echo esc_url( $hero_image ); ?>">
-	<?php if ( ! tenkinoko_scene( 'desk' )['split'] ) : ?>
+	<?php if ( ! tenkinoko_scene( 'desk' )['id'] ) : ?>
 	<meta property="og:image:width" content="1920">
 	<meta property="og:image:height" content="1080">
 	<?php endif; ?>

@@ -7,10 +7,10 @@
 	const defaults = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.default]));
 	const keys = Object.keys(fields);
 	const tabs = {
-		home: [__('首页设置', 'tenkinoko'), 'admin-home', __('按设备调整天台画面与台词。移动端适用于宽度不超过 600 px 的屏幕。', 'tenkinoko')],
+		home: [__('首页设置', 'tenkinoko'), 'admin-home', __('按设备调整主图取景、晴雨色调与标题。移动端适用于宽度不超过 600 px 的屏幕。', 'tenkinoko')],
 		colors: [__('全局配色', 'tenkinoko'), 'art', __('用颜色选择器或六位 HEX 值编辑全站用色。', 'tenkinoko')],
 		fonts: [__('字体排版', 'tenkinoko'), 'editor-textcolor', __('设置阅读层次与中英日文字体回退。首页台词可在首页设置中单独调整。', 'tenkinoko')],
-		motion: [__('动画效果', 'tenkinoko'), 'controls-play', __('控制入场、页面过渡和互动效果。时间单位为毫秒。', 'tenkinoko')],
+		motion: [__('动画效果', 'tenkinoko'), 'controls-play', __('控制雨滴、阅读进度、页面过渡和交互反馈。', 'tenkinoko')],
 		pages: [__('页面设置', 'tenkinoko'), 'admin-page', __('调整 NEWS、文章、搜索与 404 页的内容。', 'tenkinoko')],
 		advanced: [__('高级设置', 'tenkinoko'), 'admin-settings', __('选择自动天气的时段和分享时展示的内容。', 'tenkinoko')],
 		config: [__('配置管理', 'tenkinoko'), 'database', __('导出备份，或从已保存的 JSON 文件恢复设置。', 'tenkinoko')]
@@ -154,6 +154,11 @@
 		for (const [key, link] of links) link.classList.toggle('has-change', tabKeys(key).some(k => draft[k] !== saved[k]));
 		for (const [key, control] of controls) {
 			control.restore.disabled = draft[key] === defaults[key];
+			if (/_(sun|rain)_text$/.test(key)) control.row.hidden = !draft[key.replace(/(sun|rain)_text$/, 'title')].includes('{weather}');
+			if (/_focus_[xy]$/.test(key)) control.row.hidden = draft[key.replace(/focus_[xy]$/, 'fit')] === 'fill';
+			if (key === 'speed') control.row.hidden = !draft.minutes;
+			if (key === 'page_duration' || key === 'history_duration') control.row.hidden = !draft.page_on;
+			if (key === 'hover_duration') control.row.hidden = !draft.hover_on;
 			if (fields[key].type === 'font') control.row.hidden = draft[key.replace(/file$/, 'family')] !== 'upload';
 		}
 	}
@@ -225,8 +230,7 @@
 			const name = el('span', 'ts-filename');
 			if (f.type === 'image') {
 				let dialog;
-				const figure = key.endsWith('_figure');
-				pic.classList.toggle('ts-figure', figure);
+
 				node = button(__('选择图片', 'tenkinoko'), () => {
 					if (dialog) { dialog.open(); return; }
 					dialog = wp.media({title:f.label, multiple:false, library:{type:['image/jpeg','image/png','image/webp','image/avif']}});
@@ -267,7 +271,7 @@
 				name.textContent = media[value]?.name || (f.type === 'font' ? __('仅上传已获授权的字体', 'tenkinoko') : __('主题原图', 'tenkinoko'));
 				if (f.type === 'image') {
 					pic.src = media[value]?.url || tkStudio.original;
-					pic.classList.toggle('is-default', !value);
+
 				}
 			};
 		} else if (f.type === 'range') {
@@ -409,13 +413,14 @@
 			if (item.size > 65536) throw Error(__('文件超过 64 KB。', 'tenkinoko'));
 			const data = await request('import', await item.text());
 			const skip = data.skipped.length ? __('以下媒体无法核验，将使用默认值，请重新选择。', 'tenkinoko') + '\n' + data.skipped.join(', ') + '\n' : '';
-			if (!confirm(skip + __('将导入的配置载入草稿并替换未保存的修改？', 'tenkinoko'))) return;
+			const info = data.migrated ? __('旧配置已按当前字段转换，不适用的选项将被忽略。', 'tenkinoko') + '\n' : '';
+			if (!confirm(info + skip + __('将导入的配置载入草稿并替换未保存的修改？', 'tenkinoko'))) return;
 			Object.assign(media, data.media);
 			replace(data.values);
 			notice(__('已载入配置，保存后才对访客生效。', 'tenkinoko'));
 		});
 		panel.append(file);
-		block(__('导入配置', 'tenkinoko'), __('支持 v1 和 v2 文件。跨站或已失效的媒体将回退到默认素材。', 'tenkinoko'), button(__('选择 JSON', 'tenkinoko'), () => file.click(), 'upload'));
+		block(__('导入配置', 'tenkinoko'), __('支持 v1 至 v3。旧配置只保留当前主题支持的设置，跨站或失效媒体回退到默认素材。', 'tenkinoko'), button(__('选择 JSON', 'tenkinoko'), () => file.click(), 'upload'));
 		block(__('恢复出厂设置', 'tenkinoko'), __('会重置所有分类。媒体库文件将保留，保存前可以撤销。', 'tenkinoko'), button(__('恢复全部默认', 'tenkinoko'), () => reset(keys), 'image-rotate', 'ts-danger'));
 		return panel;
 	}
@@ -472,7 +477,7 @@
 			form.method = 'post';
 			form.action = url.href;
 			form.target = frame.name;
-			for (const [key, value] of Object.entries({tk_nonce:nonce, tk_draft:JSON.stringify(draft)})) {
+			for (const [key, value] of Object.entries({tk_nonce:nonce, tk_draft:JSON.stringify(draft), tk_weather:current?.contentDocument?.body?.dataset.weatherChoice || ''})) {
 				const node = input('hidden', key);
 				node.name = key;
 				node.value = value;
@@ -504,7 +509,7 @@
 			device = next;
 			if (active === 'home') {
 				openTab('home');
-				for (const part of ['_figure','_scene','_quote']) {
+				for (const part of ['_scene','_weather','_quote']) {
 					cards.get(next + part).open = cards.get(previous + part).open;
 				}
 			}

@@ -6,7 +6,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-const TENKINOKO_STUDIO_VERSION = 2;
+const TENKINOKO_STUDIO_VERSION = 3;
+
 function tenkinoko_studio_schema() {
 	require_once __DIR__ . '/studio-schema.php';
 	return tenkinoko_build_studio_schema();
@@ -18,11 +19,7 @@ function tenkinoko_template_defaults() {
 	if ( ! isset( $defaults ) ) {
 		$defaults = array(
 			'motion'         => true,
-			'play'           => 'always',
 			'page_on'        => true,
-			'page_trigger'   => 'all',
-			'reveal_trigger' => 'once',
-			'actor_on'       => false,
 			'rain'           => true,
 			'morning'        => 6,
 			'evening'        => 18,
@@ -40,12 +37,11 @@ function tenkinoko_template_defaults() {
 			'alt'            => '',
 		);
 		foreach ( array( 'desk_', 'phone_' ) as $p ) {
-			$defaults[ $p . 'visible' ]    = true;
-			$defaults[ $p . 'figure' ]     = 0;
 			$defaults[ $p . 'background' ] = 0;
 			$defaults[ $p . 'show_quote' ] = true;
 			$defaults[ $p . 'title' ]      = __( "此刻，\n{weather}。", 'tenkinoko' );
-			$defaults[ $p . 'subtitle' ]   = '';
+			$defaults[ $p . 'sun_text' ]   = __( '天晴了', 'tenkinoko' );
+			$defaults[ $p . 'rain_text' ]  = __( '下雨了', 'tenkinoko' );
 		}
 	}
 	return $defaults;
@@ -107,14 +103,21 @@ function tenkinoko_studio_media( $id, $type ) {
 	return $cache[ $key ];
 }
 
-/** Migrate the sparse v1 format without expanding defaults into permanent overrides. */
+/** Only current fields may cross the legacy import boundary. */
 function tenkinoko_migrate_studio( $config ) {
 	if ( ! is_array( $config ) || ! is_array( $config['values'] ?? null ) ) {
 		return tenkinoko_studio_error( __( '配置格式', 'tenkinoko' ) );
 	}
-	$values = $config['values'];
-	if ( 1 === ( $config['version'] ?? null ) ) {
-		foreach ( array( 'background_id' => 'background', 'character_id' => 'figure', 'headline' => 'title' ) as $old => $suffix ) {
+	$version = $config['version'] ?? null;
+	$values  = $config['values'];
+	if ( TENKINOKO_STUDIO_VERSION === $version ) {
+		return $values;
+	}
+	if ( ! in_array( $version, array( 1, 2 ), true ) ) {
+		return tenkinoko_studio_error( __( '配置版本', 'tenkinoko' ) );
+	}
+	if ( 1 === $version ) {
+		foreach ( array( 'background_id' => 'background', 'headline' => 'title' ) as $old => $suffix ) {
 			if ( array_key_exists( $old, $values ) ) {
 				$values[ 'desk_' . $suffix ]  = $values[ $old ];
 				$values[ 'phone_' . $suffix ] = $values[ $old ];
@@ -125,8 +128,13 @@ function tenkinoko_migrate_studio( $config ) {
 			$values['color_primary'] = $values['primary_color'];
 			unset( $values['primary_color'] );
 		}
-	} elseif ( TENKINOKO_STUDIO_VERSION !== ( $config['version'] ?? null ) ) {
-		return tenkinoko_studio_error( __( '配置版本', 'tenkinoko' ) );
+	}
+	$fields = tenkinoko_studio_schema()['fields'];
+	$values = array_intersect_key( $values, $fields );
+	foreach ( $values as $key => $value ) {
+		if ( str_ends_with( $key, '_family' ) && is_string( $value ) && ! isset( $fields[ $key ]['choices'][ $value ] ) ) {
+			unset( $values[ $key ] );
+		}
 	}
 	return $values;
 }
@@ -239,6 +247,9 @@ function tenkinoko_preview_request() {
 		wp_die( esc_html( $data->get_error_message() ), '', array( 'response' => 400 ) );
 	}
 	define( 'TENKINOKO_STUDIO_PREVIEW', true );
+	if ( isset( $_POST['tk_weather'] ) && in_array( $_POST['tk_weather'], array( 'sun', 'rain' ), true ) ) {
+		define( 'TENKINOKO_PREVIEW_WEATHER', sanitize_key( wp_unslash( $_POST['tk_weather'] ) ) );
+	}
 	add_filter( 'pre_option_tenkinoko_studio', static function () use ( $data ) {
 		return array( 'version' => TENKINOKO_STUDIO_VERSION, 'values' => $data );
 	} );
@@ -258,8 +269,22 @@ add_action( 'init', 'tenkinoko_preview_request', 1 );
 
 /** Seed an autoloaded record on activation and when upgrading an active theme. */
 function tenkinoko_studio_install() {
-	if ( current_user_can( 'edit_theme_options' ) && false === get_option( 'tenkinoko_studio' ) ) {
+	if ( ! current_user_can( 'edit_theme_options' ) ) {
+		return;
+	}
+	$stored = get_option( 'tenkinoko_studio' );
+	if ( false === $stored ) {
 		add_option( 'tenkinoko_studio', array( 'version' => TENKINOKO_STUDIO_VERSION, 'values' => array() ), '', true );
+		return;
+	}
+	if ( ! is_array( $stored ) || ! in_array( $stored['version'] ?? null, array( 1, 2 ), true ) ) {
+		return;
+	}
+	$values = tenkinoko_migrate_studio( $stored );
+	if ( ! is_wp_error( $values ) ) {
+		// Preserve valid preferences. Never delete the attachments they referenced.
+		$values = tenkinoko_validate_studio( $values, false );
+		update_option( 'tenkinoko_studio', array( 'version' => TENKINOKO_STUDIO_VERSION, 'values' => $values ), true );
 	}
 }
 add_action( 'after_switch_theme', 'tenkinoko_studio_install' );

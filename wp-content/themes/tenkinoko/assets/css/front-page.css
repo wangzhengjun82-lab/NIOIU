@@ -88,6 +88,7 @@ body:not(.is-raining) .sky-copy .rain { display: none; }
 }
 .sky-enter:focus-visible { outline: 3px solid var(--sun); outline-offset: 5px; }
 .sky-enter:hover { background: var(--sun); color: #162e40; }
+.sky-enter:is(:hover,:focus-visible) svg { transform: translateX(6px); }
 .weather-controls {
 	display: flex;
 	align-items: center;
@@ -168,7 +169,6 @@ body:not(.is-raining) .sky-copy .rain { display: none; }
 		to { opacity: 0; }
 	}
 	.sky-enter { transition: background-color .25s, transform .15s; }
-	.sky-enter:is(:hover,:focus-visible) svg { transform: translateX(6px); }
 	.sky-enter svg { transition: transform .3s ease; }
 	.sky-enter:active { transform: translateY(2px); }
 	.weather-controls button { transition: color .25s; }

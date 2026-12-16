@@ -5,7 +5,7 @@
 	padding: 50px 0 clamp(160px,24vh,450px) 5%;
 }
 .tk-interior.error404 {
-	background: linear-gradient(110deg,var(--lost-top,#f3fafcf5) 8%,var(--lost-base,#f3fafc99) 38%,transparent 68%),url(../images/interior/lost-waterfront-wide.webp) center bottom/cover;
+	background: linear-gradient(110deg,#f3fafcf5 8%,#f3fafc99 38%,transparent 68%),url(../images/interior/lost-waterfront-wide.webp) center bottom/cover;
 }
 .tk-interior.error404 .tk-site-head { border: 0; }
 .tk-interior.error404 .tk-site-foot {
@@ -21,7 +21,7 @@
 .tk-lost-news { font-weight: 600; }
 .tk-lost-actions .site-search { margin-top: 22px; }
 @media(max-width:760px) {
-	.tk-interior.error404 { background: linear-gradient(var(--lost-top,#f4fdffed) 10%,var(--lost-base,#f4fdff9c) 52%,transparent 74%),url(../images/interior/lost-waterfront.webp) center bottom/cover; }
+	.tk-interior.error404 { background: linear-gradient(#f4fdffed 10%,#f4fdff9c 52%,transparent 74%),url(../images/interior/lost-waterfront.webp) center bottom/cover; }
 	.tk-interior.error404 .tk-main { padding: 28px 0 36svh; }
 	.tk-lost-actions nav { gap: 16px; }
 }

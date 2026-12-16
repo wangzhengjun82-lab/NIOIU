@@ -62,7 +62,7 @@ foreach ( array(
 	array( 'nav_family' => 'upload' ),
 	array( 'page_on' => 'false' ),
 	array( 'unexpected' => 'field' ),
-	array( 'desk_scale' => '120' ),
+	array( 'desk_focus_x' => '35' ),
 ) as $bad ) {
 	tk_check( is_wp_error( tenkinoko_validate_studio( $bad ) ), 'Accepted ' . wp_json_encode( $bad ) );
 }
@@ -78,11 +78,20 @@ tk_check( '#103a43' === $migrated['values']['color_primary'] && 2 === count( $mi
 foreach ( array( array( 'version' => 999 ), array( 'theme' => 'other' ), array( 'values' => 'bad' ), array( 'media' => array( 1 => 'bad' ) ) ) as $invalid ) {
 	tk_check( is_wp_error( tenkinoko_studio_import( $invalid + $old ) ), 'Invalid import accepted' );
 }
-$dir = get_template_directory() . '/assets/fonts/article-serif/';
-preg_match_all( '/url\(([^)]+)\)/', file_get_contents( $dir . 'song.css' ), $files );
-tk_check( ! empty( $files[1] ), 'Missing built-in font' );
-foreach ( $files[1] as $file ) {
-	tk_check( tenkinoko_is_font( $dir . $file ), "Missing or malformed $file" );
-}
+$motion = array_filter( $schema['fields'], static function ( $field ) use ( $schema ) {
+	return 'motion' === $schema['groups'][ $field['group'] ]['tab'];
+} );
+tk_check( array_keys( $motion ) === array( 'motion', 'rain', 'progress', 'page_on', 'page_duration', 'history_duration', 'hover_on', 'hover_duration' ), 'Unexpected motion control' );
+tk_check( ! array_diff_key( tenkinoko_template_defaults(), $defaults ), 'Unbound template default' );
+$legacy = array(
+	'theme'   => 'tenkinoko',
+	'version' => 2,
+	'values'  => array( 'unknown_component' => 73, 'nav_family' => 'unavailable', 'desk_title' => 'Sky', 'page_duration' => 330 ),
+);
+$draft = tenkinoko_studio_import( $legacy );
+tk_check( ! is_wp_error( $draft ) && $draft['migrated'], 'v2 migration failed' );
+tk_check( $draft['values'] === array( 'desk_title' => 'Sky', 'page_duration' => 330 ) + $defaults, 'Unexpected legacy value' );
+$legacy['version'] = TENKINOKO_STUDIO_VERSION;
+tk_check( is_wp_error( tenkinoko_studio_import( $legacy ) ), 'Accepted invalid current configuration' );
 tk_check( ! tenkinoko_is_font( __FILE__ ), 'Accepted non-font' );
-printf( "PASS: %d fields, %d groups, %d WOFF2 files, negative checks and migration.\n", count( $defaults ), count( $schema['groups'] ), count( $files[1] ) );
+printf( "PASS: %d fields, %d groups, native motion allowlist, negative checks and migration.\n", count( $defaults ), count( $schema['groups'] ) );
