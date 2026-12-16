@@ -1,0 +1,170 @@
+/* All rules are scoped to the Appearance screen's mount point. */
+#tk-studio {
+	--ink:#1a333b;
+	--muted:#586e76;
+	--line:#dce4e6;
+	--brand:#09695f;
+	--tint:#e2f2ed;
+	--offset:32px;
+	container:studio / inline-size;
+	color:var(--ink);
+	font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;
+	margin:18px auto 60px;
+	max-width:1720px;
+	scroll-margin-top:var(--offset);
+}
+#tk-studio * { box-sizing:border-box }
+#tk-studio [hidden] { display:none!important }
+#tk-studio :is(h2,h3,p) { color:inherit; font:inherit; margin:0; padding:0 }
+#tk-studio h2 { font-size:23px; font-weight:680; letter-spacing:.015em }
+#tk-studio h3 { font-size:16px; font-weight:650 }
+#tk-studio p { color:var(--muted); line-height:1.75; font-size:13px }
+#tk-studio :is(button,select,input,textarea) { font:inherit; margin:0; color:inherit; box-shadow:none; min-width:0; max-width:100% }
+#tk-studio :is(button,select,input:not([type=range],[type=checkbox]),textarea) {
+	border:1px solid #cbd7da; border-radius:8px; min-height:36px; background-color:white;
+}
+#tk-studio :is(input:not([type=checkbox],[type=range],[type=color]),textarea) { padding:6px 10px }
+#tk-studio select { padding:4px 30px 4px 11px; line-height:1.45 }
+#tk-studio button {
+	padding:7px 13px; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+	font-size:13px; line-height:1.4; font-weight:550; cursor:pointer; white-space:nowrap;
+}
+#tk-studio .dashicons { font-size:17px; width:17px; height:17px; line-height:1 }
+#tk-studio button:disabled { opacity:.42; cursor:default }
+#tk-studio :is(button,select):not(:disabled):hover { border-color:var(--brand); color:var(--brand) }
+#tk-studio :is(button,input,select,textarea,summary):focus-visible { outline:3px solid #40aa9a80; outline-offset:2px }
+#tk-studio :is(.ts-top,.ts-heading,.ts-tools,.ts-meta,.ts-brand,.ts-actions,.ts-segment,.ts-box) { display:flex; align-items:center; gap:10px }
+#tk-studio .ts-top {
+	position:sticky; top:var(--offset); z-index:4; background:white; border:1px solid var(--line);
+	padding:15px 19px; border-radius:14px; margin-bottom:26px;
+}
+#tk-studio .ts-brand { margin-right:auto; font-size:19px; letter-spacing:-.035em }
+#tk-studio .ts-edition { font-size:13px; color:var(--muted); letter-spacing:.03em; padding-left:12px; border-left:1px solid var(--line); margin-left:4px }
+#tk-studio .ts-mark {
+	display:block; width:34px; height:34px; background:var(--brand); border-radius:10px; position:relative; overflow:hidden;
+}
+#tk-studio .ts-mark::before,#tk-studio .ts-mark::after { position:absolute; content:""; border-radius:50% }
+#tk-studio .ts-mark::before { width:11px; height:11px; left:12px; top:6px; background:#ffdb8e }
+#tk-studio .ts-mark::after { width:48px; height:20px; border:2px solid white; top:19px; left:-9px; transform:rotate(-12deg) }
+#tk-studio .ts-status { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); margin-right:5px }
+#tk-studio .ts-status::before,#tk-studio .has-change::after { content:""; width:7px; height:7px; border-radius:50%; background:#369983 }
+#tk-studio .has-change::after { margin-left:auto }
+#tk-studio .is-dirty::before,#tk-studio .has-change::after { background:#cc8428 }
+#tk-studio button.ts-primary { background:var(--brand); border-color:var(--brand); color:white; padding-inline:17px }
+#tk-studio button.ts-primary:enabled:hover { background:#09574f; color:white }
+#tk-studio button.ts-primary:disabled { opacity:.68 }
+#tk-studio button.ts-danger { color:#a43432; border-color:#dfbdbb }
+#tk-studio button:is(.ts-plain,.ts-small,.ts-restore) { background:none; border-color:transparent; color:var(--muted); padding:5px }
+#tk-studio button:is(.ts-small,.ts-restore) { min-height:30px; width:30px }
+#tk-studio button.ts-restore:disabled { opacity:.23 }
+#tk-studio button.ts-restore .dashicons { font-size:15px }
+#tk-studio .ts-preview-button[aria-pressed=true] { color:var(--brand); border-color:#95c4b8; background:#f4fbf9 }
+#tk-studio .ts-layout { display:grid; grid-template-columns:188px minmax(0,900px); gap:28px; align-items:start; justify-content:center }
+#tk-studio .ts-layout.with-preview { grid-template-columns:174px minmax(425px,1fr) minmax(36%,1.2fr); gap:22px }
+#tk-studio :is(.ts-nav,.ts-preview) { position:sticky; top:calc(var(--offset) + 92px) }
+#tk-studio .ts-nav { display:grid; gap:5px }
+#tk-studio .ts-nav button {
+	justify-content:flex-start; gap:12px; border:1px solid transparent; padding:13px 16px; background:none; color:var(--muted); font-size:14px;
+}
+#tk-studio .ts-nav button:hover { background:#ffffffa6; border-color:transparent }
+#tk-studio .ts-nav button[aria-current] { background:var(--ink); color:white; border-color:var(--ink) }
+#tk-studio .ts-nav button:last-child { margin-top:15px }
+#tk-studio .ts-settings { min-width:0; container:editor / inline-size }
+#tk-studio .ts-heading { justify-content:space-between; margin-bottom:4px }
+#tk-studio .ts-editor { margin-top:18px }
+#tk-studio .ts-segment { display:inline-flex; padding:3px; gap:2px; background:#e4e9eb; border-radius:9px }
+#tk-studio .ts-settings>.ts-segment { margin-top:17px }
+#tk-studio .ts-segment button { border:0; padding:6px 16px; color:var(--muted); background:none; min-height:30px; border-radius:6px }
+#tk-studio .ts-segment button[aria-pressed=true] { color:var(--brand); background:white; box-shadow:0 1px 3px #143d4214 }
+#tk-studio .ts-card { background:white; border:1px solid var(--line); border-radius:13px; margin-bottom:13px; scroll-margin-top:140px }
+#tk-studio .ts-card summary { display:flex; align-items:center; justify-content:space-between; cursor:pointer; padding:18px 21px; font-size:16px; list-style:none }
+#tk-studio .ts-card summary::-webkit-details-marker { display:none }
+#tk-studio .ts-card summary .dashicons { color:var(--muted) }
+#tk-studio .ts-card[open] summary .dashicons { transform:rotate(180deg) }
+#tk-studio .ts-card-body { padding:0 21px 14px }
+#tk-studio .ts-note { font-size:12px; margin:-7px 0 10px }
+#tk-studio .ts-row { display:grid; grid-template-columns:minmax(94px,30%) 1fr 30px; align-items:center; gap:10px; min-height:62px; padding:12px 0; border-bottom:1px solid #edf0f1 }
+#tk-studio .ts-row label { font-size:13px; font-weight:550 }
+#tk-studio .ts-box { min-width:0; justify-content:flex-end }
+#tk-studio .ts-box :is(select,textarea),#tk-studio .ts-text input { width:100% }
+#tk-studio textarea { min-height:90px; resize:vertical }
+#tk-studio input[type=checkbox] {
+	appearance:none; width:40px; height:23px; border-radius:20px; border:0; background:#95a7ac; padding:3px!important;
+}
+#tk-studio input[type=checkbox]::before { content:""; display:block; width:17px; height:17px; background:white; border-radius:50%; margin:0 }
+#tk-studio input[type=checkbox]:checked { background:var(--brand) }
+#tk-studio input[type=checkbox]:checked::before { transform:translateX(17px) }
+#tk-studio input[type=range] { flex:1; width:100%; accent-color:var(--brand); cursor:pointer; background:none; border:0 }
+#tk-studio input[type=number] { width:77px; text-align:center; font-size:13px; font-variant-numeric:tabular-nums; padding-inline:3px }
+#tk-studio .ts-box small { min-width:21px; font-size:11px; color:var(--muted) }
+#tk-studio .ts-thumb { flex:none; width:112px; height:80px; object-fit:cover; border-radius:8px; background:#eef3f4 }
+#tk-studio .ts-figure { object-fit:contain }
+#tk-studio .ts-figure.is-default { object-fit:cover; object-position:60% center }
+#tk-studio .ts-auto { color:var(--brand); background:var(--tint); border-radius:4px; margin-left:7px; padding:2px 4px; font-size:11px }
+#tk-studio :is(.ts-image,.ts-font) .ts-box { justify-content:flex-start; flex-wrap:wrap }
+#tk-studio .ts-upload { display:grid; justify-items:start; gap:6px; min-width:0 }
+#tk-studio .ts-filename { max-width:100%; overflow-wrap:anywhere; font-size:12px; color:var(--muted) }
+#tk-studio .ts-actions { justify-content:flex-end; padding-top:10px }
+#tk-studio .ts-actions button { font-size:12px }
+#tk-studio .ts-palette { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); column-gap:30px }
+#tk-studio input[type=color] { width:38px; height:36px; padding:3px; cursor:pointer }
+#tk-studio input[type=color]::-webkit-color-swatch-wrapper { padding:0 }
+#tk-studio input[type=color]::-webkit-color-swatch { border-radius:5px; border:1px solid #14242e12 }
+#tk-studio .ts-color input[type=text] { font:14px/1.5 ui-monospace,monospace; width:99px }
+#tk-studio .ts-config section { padding:22px }
+#tk-studio .ts-config p { margin:6px 0 20px }
+#tk-studio .ts-preview { min-width:0; overflow:hidden; background:white; border:1px solid var(--line); border-radius:14px; padding:14px }
+#tk-studio .ts-tools { justify-content:space-between; margin-bottom:13px; gap:6px }
+#tk-studio .ts-tools select { font-size:13px; margin-right:auto }
+#tk-studio .ts-tools .ts-segment { margin-right:auto }
+#tk-studio .ts-canvas.is-desktop { height:auto; aspect-ratio:16/10; max-height:calc(100dvh - 263px) }
+#tk-studio .ts-preview:fullscreen { display:flex; flex-direction:column; border:0; border-radius:0; padding:20px; background:white }
+#tk-studio .ts-preview:fullscreen .ts-canvas { flex:1; height:auto; max-height:none; aspect-ratio:auto }
+#tk-studio .ts-tools .ts-segment button { padding:6px 10px }
+#tk-studio .ts-canvas { height:clamp(250px,calc(100dvh - 280px),830px); position:relative; overflow:hidden; background:#e7edef; border-radius:7px }
+#tk-studio .ts-canvas iframe { position:absolute; top:50%; left:50%; border:none; max-width:none; background:white }
+#tk-studio .ts-meta { justify-content:space-between; padding-top:12px; font-size:12px; color:var(--muted) }
+#tk-studio .ts-meta span:first-child { white-space:nowrap }
+#tk-studio .ts-toast { position:fixed; bottom:32px; left:50%; transform:translateX(-50%); width:max-content; max-width:90vw; background:var(--ink); color:white; padding:13px 22px; border-radius:10px; z-index:9999 }
+#tk-studio .ts-toast.is-error { background:#943932 }
+@container studio (max-width:1120px) {
+	#tk-studio .ts-layout.with-preview { grid-template-columns:minmax(390px,1fr) minmax(320px,1fr); gap:18px }
+	#tk-studio .with-preview .ts-nav { grid-column:1/-1; position:static; display:flex; flex-wrap:wrap }
+	#tk-studio .with-preview .ts-nav button { margin:0; padding:10px; gap:6px; font-size:13px }
+}
+@container studio (max-width:780px) {
+	#tk-studio .ts-layout,#tk-studio .ts-layout.with-preview { grid-template-columns:minmax(0,1fr); gap:15px }
+	#tk-studio .ts-nav { grid-row:1; position:static; display:flex; flex-wrap:wrap }
+	#tk-studio .ts-nav button,#tk-studio .with-preview .ts-nav button { margin:0; padding:9px 10px; gap:6px; font-size:13px }
+	#tk-studio .ts-preview { grid-row:2; position:static; padding:10px }
+	#tk-studio .ts-canvas { height:38dvh }
+	#tk-studio .ts-top { flex-wrap:wrap; gap:6px; padding:11px; margin-bottom:15px }
+	#tk-studio .ts-edition { display:none }
+	#tk-studio .ts-brand { font-size:16px }
+}
+@container studio (max-width:610px) {
+	#tk-studio .ts-brand { flex:1 0 55% }
+	#tk-studio .ts-status { margin-left:auto }
+	#tk-studio .ts-top button { padding:6px 8px; gap:4px }
+	#tk-studio .ts-top .ts-preview-button { margin-left:auto }
+	#tk-studio .ts-top button:not(.ts-small) .dashicons,#tk-studio .ts-nav .dashicons { display:none }
+	#tk-studio .ts-top .ts-plain { padding:3px }
+	#tk-studio .ts-nav { gap:3px }
+	#tk-studio .ts-nav button,#tk-studio .with-preview .ts-nav button { padding:8px; flex:auto }
+	#tk-studio .ts-tools .ts-segment button { padding:5px 6px }
+	#tk-studio .ts-tools { gap:3px }
+	#tk-studio .ts-tools select { padding-left:5px }
+	#tk-studio .ts-top .ts-brand { flex-basis:64% }
+	#tk-studio .ts-meta { font-size:11px }
+}
+@container editor (max-width:510px) {
+	#tk-studio .ts-card-body { padding:0 15px 10px }
+	#tk-studio .ts-card summary { padding:16px }
+	#tk-studio .ts-row:not(.ts-toggle,.ts-color) { grid-template-columns:1fr 30px; gap:4px 8px }
+	#tk-studio .ts-row:not(.ts-toggle,.ts-color) .ts-box { grid-column:1/-1; grid-row:2 }
+	#tk-studio .ts-row:is(.ts-toggle,.ts-color) { grid-template-columns:1fr auto 26px; gap:5px }
+	#tk-studio .ts-color input[type=text] { width:84px; padding-inline:5px }
+	#tk-studio .ts-box { gap:7px }
+}
+@media(max-width:782px) { #tk-studio { --offset:46px; margin-top:8px } }
+@media(max-width:600px) { #tk-studio { --offset:0px } }

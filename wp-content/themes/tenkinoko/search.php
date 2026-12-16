@@ -15,7 +15,7 @@ get_header();
 <div class="tk-search-page">
 	<header class="tk-search-hero">
 		<div class="tk-search-intro">
-			<h1><?php esc_html_e( '站内搜索', 'tenkinoko' ); ?></h1>
+			<h1><?php echo esc_html( tenkinoko_setting( 'search_title' ) ); ?></h1>
 			<?php
 			get_search_form(
 				array(

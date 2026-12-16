@@ -10,7 +10,7 @@
 	let timer;
 
 	function populate() {
-		if (!layer || reduced.matches || layer.childElementCount || !stage.classList.contains('is-raining')) return;
+		if (!layer || stage.classList.contains('tk-dry') || reduced.matches || layer.childElementCount || !stage.classList.contains('is-raining')) return;
 		const limit = Math.min(Math.ceil(innerWidth / 22), navigator.hardwareConcurrency <= 4 ? 16 : 48);
 		for (let i = 0; i < limit; i++) {
 			const drop = document.createElement('i');
@@ -59,6 +59,7 @@
 
 	function saveChoice(value) {
 		applyChoice(value);
+		if (stage.classList.contains('tk-preview')) return;
 		try {
 			if (value) localStorage.setItem(key, value);
 			else localStorage.removeItem(key);
@@ -67,6 +68,7 @@
 
 	// Re-read the latest value when restoring a cached page or syncing tabs.
 	function restoreChoice() {
+		if (stage.classList.contains('tk-preview')) return syncClock();
 		try {
 			applyChoice(localStorage.getItem(key));
 		} catch { syncClock(); }

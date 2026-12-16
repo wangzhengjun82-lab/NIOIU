@@ -44,7 +44,7 @@ function tenkinoko_enqueue_interior_assets() {
 /** Keep the author's in-text placement when a post reuses its NEWS thumbnail. */
 function tenkinoko_show_reading_cover() {
 	$id = (int) get_post_thumbnail_id();
-	if ( ! $id || is_attachment() || post_password_required() ) {
+	if ( ! tenkinoko_setting( 'cover' ) || ! $id || is_attachment() || post_password_required() ) {
 		return false;
 	}
 	if ( ! is_singular( 'post' ) ) {
@@ -133,7 +133,7 @@ function tenkinoko_post_minutes() {
 	$text  = wp_strip_all_tags( strip_shortcodes( get_post_field( 'post_content', get_the_ID(), 'raw' ) ) );
 	$text  = html_entity_decode( $text, ENT_QUOTES, get_bloginfo( 'charset' ) );
 	$words = preg_replace( '/[\p{Han}\p{Hiragana}\p{Katakana}]/u', ' ', $text, -1, $characters );
-	return (int) ceil( $characters / 350 + preg_match_all( '/[\p{L}\p{N}]+/u', $words ) / 220 );
+	return (int) ceil( $characters / tenkinoko_setting( 'speed' ) + preg_match_all( '/[\p{L}\p{N}]+/u', $words ) / 220 );
 }
 
 /** Choose a composition using the displayed attachment, without generating hard crops. */

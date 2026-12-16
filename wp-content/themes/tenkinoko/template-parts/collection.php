@@ -23,7 +23,7 @@ $show_mark = $is_news && 'news' === strtolower( trim( wp_strip_all_tags( $title 
 		<div>
 			<?php if ( $show_mark ) : ?>
 				<h1 class="tk-title-mark"><span>NEWS</span></h1>
-				<p class="tk-title-caption kicker"><?php esc_html_e( '最新动态', 'tenkinoko' ); ?></p>
+				<p class="tk-title-caption kicker"><?php echo esc_html( tenkinoko_setting( 'caption' ) ); ?></p>
 			<?php else : ?>
 				<h1><?php echo wp_kses_post( $title ); ?></h1>
 			<?php endif; ?>

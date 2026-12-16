@@ -24,7 +24,7 @@ while ( have_posts() ) :
 			)
 		);
 	}
-	$minutes       = $is_post && ! $protected ? tenkinoko_post_minutes() : 0;
+	$minutes       = $is_post && ! $protected && tenkinoko_setting( 'minutes' ) ? tenkinoko_post_minutes() : 0;
 	$parent_id     = wp_get_post_parent_id( get_the_ID() );
 	$sidebar       = ! $protected && ! $is_attachment && is_active_sidebar( 'tenkinoko-reading' );
 	$modified      = get_post_modified_time( 'U', true ) > get_post_time( 'U', true );

@@ -9,18 +9,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once get_template_directory() . '/inc/studio.php';
 require_once get_template_directory() . '/inc/styles.php';
 require_once get_template_directory() . '/inc/interior.php';
 require_once get_template_directory() . '/inc/guest-comments.php';
 
 if ( ! defined( 'TENKINOKO_VERSION' ) ) {
-	define( 'TENKINOKO_VERSION', '2.0.0' );
+	define( 'TENKINOKO_VERSION', '2.1.0' );
 }
 
 /**
  * 主题初始化设置
  */
 function tenkinoko_setup() {
+	load_theme_textdomain( 'tenkinoko', get_template_directory() . '/languages' );
+
 	// 让 WordPress 管理 <title> 标签
 	add_theme_support( 'title-tag' );
 
@@ -80,7 +83,7 @@ add_action( 'wp_enqueue_scripts', 'tenkinoko_enqueue_assets' );
  * 文章摘要长度（字数）
  */
 function tenkinoko_excerpt_length( $length ) {
-	return 28;
+	return tenkinoko_setting( 'excerpt' );
 }
 add_filter( 'excerpt_length', 'tenkinoko_excerpt_length' );
 
@@ -103,11 +106,11 @@ function tenkinoko_pingback_header() {
 add_action( 'wp_head', 'tenkinoko_pingback_header' );
 
 /**
- * NEWS 文章列表每页 10 篇
+ * NEWS 文章列表每页篇数
  */
 function tenkinoko_posts_per_page( $query ) {
 	if ( ! is_admin() && $query->is_main_query() && $query->is_home() ) {
-		$query->set( 'posts_per_page', 10 );
+		$query->set( 'posts_per_page', tenkinoko_setting( 'per_page' ) );
 	}
 }
 add_action( 'pre_get_posts', 'tenkinoko_posts_per_page' );

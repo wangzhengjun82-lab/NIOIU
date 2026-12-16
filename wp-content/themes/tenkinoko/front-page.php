@@ -5,20 +5,25 @@
  * @package Tenkinoko
  */
 
-$hero_image  = get_theme_file_uri( 'assets/images/top/sky-hina-rooftop.jpg' );
+$hero_image  = tenkinoko_scene( 'desk' )['image'];
 $site_name   = trim( get_bloginfo( 'name' ) ) ?: '个人站';
-$description = get_bloginfo( 'description' ) ?: '这里是我的个人网站，欢迎浏览最近发布的文章。';
-$hero_alt    = '天野阳菜背对镜头站在天台上，望向穿过云层的阳光。';
+$description = tenkinoko_setting( 'description' ) ?: get_bloginfo( 'description' ) ?: __( '这里是我的个人网站，欢迎浏览最近发布的文章。', 'tenkinoko' );
+$hero_alt    = tenkinoko_setting( 'alt' ) ?: ( tenkinoko_scene( 'desk' )['split'] ? tenkinoko_scene_alt( 'desk' ) : __( '天野阳菜背对镜头站在天台上，望向穿过云层的阳光。', 'tenkinoko' ) );
 $news_url    = tenkinoko_news_permalink();
 
 add_filter(
 	'wp_preload_resources',
 	static function ( $resources ) use ( $hero_image ) {
-		$resources[] = array(
+		$mobile = tenkinoko_scene( 'phone' )['image'];
+		if ( $mobile !== $hero_image ) {
+			$resources[] = array( 'href' => $mobile, 'as' => 'image', 'fetchpriority' => 'high', 'media' => '(max-width:600px)' );
+		}
+		$resources[] = array_filter( array(
+			'media'         => $mobile !== $hero_image ? 'not all and (max-width:600px)' : '',
 			'href'          => $hero_image,
 			'as'            => 'image',
 			'fetchpriority' => 'high',
-		);
+		) );
 		return $resources;
 	}
 );
@@ -39,8 +44,10 @@ add_action(
 	<meta property="og:title" content="<?php echo esc_attr( $site_name ); ?>">
 	<meta property="og:description" content="<?php echo esc_attr( $description ); ?>">
 	<meta property="og:image" content="<?php echo esc_url( $hero_image ); ?>">
+	<?php if ( ! tenkinoko_scene( 'desk' )['split'] ) : ?>
 	<meta property="og:image:width" content="1920">
 	<meta property="og:image:height" content="1080">
+	<?php endif; ?>
 	<meta property="og:image:alt" content="<?php echo esc_attr( $hero_alt ); ?>">
 	<meta name="twitter:card" content="summary_large_image">
 	<meta name="twitter:title" content="<?php echo esc_attr( $site_name ); ?>">
@@ -54,9 +61,9 @@ get_header();
 ?>
 <main id="content" class="sky-content tk-frame" tabindex="-1">
 	<div class="sky-copy">
-		<h1>此刻，<br><b class="sun">天晴了</b><b class="rain">下雨了</b><span>。</span></h1>
+		<?php tenkinoko_render_quote(); ?>
 		<?php if ( $news_url ) : ?>
-			<a class="sky-enter" href="<?php echo esc_url( $news_url ); ?>">浏览文章
+			<a class="sky-enter" href="<?php echo esc_url( $news_url ); ?>"><?php echo esc_html( tenkinoko_setting( 'enter' ) ); ?>
 				<svg aria-hidden="true" width="40" height="16" viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 9h38l-9-7"/></svg>
 			</a>
 		<?php endif; ?>
