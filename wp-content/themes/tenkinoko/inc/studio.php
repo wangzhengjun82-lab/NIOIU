@@ -6,7 +6,27 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-const TENKINOKO_STUDIO_VERSION = 3;
+const TENKINOKO_STUDIO_VERSION = 5;
+const TENKINOKO_IMAGE_TYPES    = array( 'image/jpeg', 'image/png', 'image/webp', 'image/avif' );
+const TENKINOKO_DEFAULT_IMAGE  = 'assets/images/weather/sunny.webp';
+
+function tenkinoko_weather_labels() {
+	return array( 'sunny' => __( '晴天', 'tenkinoko' ), 'rainy' => __( '雨天', 'tenkinoko' ), 'cloudy' => __( '阴天', 'tenkinoko' ), 'snowy' => __( '雪天', 'tenkinoko' ) );
+}
+
+/** Share the same defaults between Studio and the schema-free front end. */
+function tenkinoko_particle_settings( $values = array() ) {
+	$settings = array(
+		'rain'  => array( 'count' => 45, 'speed' => 100, 'scale' => 100, 'opacity' => 38, 'wind' => -25, 'mobile' => 55 ),
+		'snowy' => array( 'count' => 32, 'speed' => 100, 'scale' => 100, 'opacity' => 60, 'wind' => 5, 'mobile' => 55 ),
+	);
+	foreach ( $settings as $mode => $params ) {
+		foreach ( $params as $name => $default ) {
+			$settings[ $mode ][ $name ] = $values[ "particle_{$mode}_{$name}" ] ?? $default;
+		}
+	}
+	return $settings;
+}
 
 function tenkinoko_studio_schema() {
 	require_once __DIR__ . '/studio-schema.php';
@@ -21,8 +41,27 @@ function tenkinoko_template_defaults() {
 			'motion'         => true,
 			'page_on'        => true,
 			'rain'           => true,
-			'morning'        => 6,
-			'evening'        => 18,
+			'particle_adaptive' => true,
+			'particle_home_enabled' => true,
+			'particle_home_intensity' => 100,
+			'particle_news_enabled' => true,
+			'particle_news_intensity' => 55,
+			'particle_post_enabled' => true,
+			'particle_post_intensity' => 30,
+			'weather_mode'   => 'fixed',
+			'weather_default' => 'sunny',
+			'weather_lock'    => 'off',
+			'weather_smart_snow' => false,
+			'weather_schedule_snow' => false,
+			'weather_light' => false,
+			'weather_schedule' => array(
+				array( 'start' => '06:00', 'end' => '16:00', 'weather' => 'sunny' ),
+				array( 'start' => '16:00', 'end' => '19:00', 'weather' => 'cloudy' ),
+				array( 'start' => '19:00', 'end' => '06:00', 'weather' => 'rainy' ),
+			),
+			'weather_event'  => false,
+			'weather_manual' => true,
+			'weather_quality' => 'auto',
 			'per_page'       => 10,
 			'excerpt'        => 28,
 			'cover'          => true,
@@ -42,6 +81,8 @@ function tenkinoko_template_defaults() {
 			$defaults[ $p . 'title' ]      = __( "此刻，\n{weather}。", 'tenkinoko' );
 			$defaults[ $p . 'sun_text' ]   = __( '天晴了', 'tenkinoko' );
 			$defaults[ $p . 'rain_text' ]  = __( '下雨了', 'tenkinoko' );
+			$defaults[ $p . 'cloudy_text' ] = __( '天阴了', 'tenkinoko' );
+			$defaults[ $p . 'snowy_text' ]  = __( '下雪了', 'tenkinoko' );
 		}
 	}
 	return $defaults;
@@ -96,7 +137,7 @@ function tenkinoko_studio_media( $id, $type ) {
 		if ( 'font/woff2' !== $mime || 'woff2' !== strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) || ! tenkinoko_is_font( $path ) ) {
 			return false;
 		}
-	} elseif ( ! in_array( $mime, array( 'image/jpeg', 'image/png', 'image/webp', 'image/avif' ), true ) || wp_get_image_mime( $path ) !== $mime ) {
+	} elseif ( ! in_array( $mime, TENKINOKO_IMAGE_TYPES, true ) || wp_get_image_mime( $path ) !== $mime ) {
 		return false;
 	}
 	$cache[ $key ] = array( 'url' => $url, 'name' => wp_basename( $path ) );
@@ -113,8 +154,33 @@ function tenkinoko_migrate_studio( $config ) {
 	if ( TENKINOKO_STUDIO_VERSION === $version ) {
 		return $values;
 	}
-	if ( ! in_array( $version, array( 1, 2 ), true ) ) {
+	if ( ! in_array( $version, array( 1, 2, 3, 4 ), true ) ) {
 		return tenkinoko_studio_error( __( '配置版本', 'tenkinoko' ) );
+	}
+	// Keep the previous base policy. A custom daylight pair becomes an editable
+	// schedule, without silently changing the running mode or enabling extra pages.
+	if ( isset( $values['morning'] ) || isset( $values['evening'] ) ) {
+		$start = $values['morning'] ?? 6;
+		$end   = $values['evening'] ?? 18;
+		if ( is_int( $start ) && is_int( $end ) && 0 <= $start && $start < $end && $end <= 23 ) {
+			$start = sprintf( '%02d:00', $start );
+			$end   = sprintf( '%02d:00', $end );
+			$values['weather_schedule'] = array(
+				array( 'start' => $start, 'end' => $end, 'weather' => 'sunny' ),
+				array( 'start' => $end, 'end' => $start, 'weather' => 'rainy' ),
+			);
+		}
+	}
+	unset( $values['morning'], $values['evening'] );
+	if ( in_array( $values['weather_mode'] ?? '', array( 'snow', 'auto' ), true ) ) {
+		$values['weather_smart_snow'] = true;
+		$values['weather_mode']       = 'auto' === $values['weather_mode'] ? 'live' : 'fixed';
+	}
+	if ( in_array( $values['weather_default'] ?? '', array( 'sun', 'rain' ), true ) ) {
+		$values['weather_default'] = 'sun' === $values['weather_default'] ? 'sunny' : 'rainy';
+	}
+	if ( 4 === $version ) {
+		return $values;
 	}
 	if ( 1 === $version ) {
 		foreach ( array( 'background_id' => 'background', 'headline' => 'title' ) as $old => $suffix ) {
@@ -129,6 +195,19 @@ function tenkinoko_migrate_studio( $config ) {
 			unset( $values['primary_color'] );
 		}
 	}
+	// The new rain artwork supplies its own grade. Keep explicitly chosen veil colours.
+	foreach ( array( 'desk_', 'phone_' ) as $p ) {
+		unset( $values[ $p . 'rain_brightness' ], $values[ $p . 'rain_saturation' ] );
+		$tint = $values[ $p . 'rain_tint' ] ?? '#18577e';
+		if ( '#18577e' === $tint && in_array( $values[ $p . 'rain_opacity' ] ?? null, array( 27, 27.0 ), true ) ) {
+			unset( $values[ $p . 'rain_opacity' ] );
+		} elseif ( '#18577e' !== $tint && ! isset( $values[ $p . 'rain_opacity' ] ) ) {
+			$values[ $p . 'rain_opacity' ] = 27;
+		}
+	}
+	if ( 3 === $version ) {
+		return $values;
+	}
 	$fields = tenkinoko_studio_schema()['fields'];
 	$values = array_intersect_key( $values, $fields );
 	foreach ( $values as $key => $value ) {
@@ -137,6 +216,43 @@ function tenkinoko_migrate_studio( $config ) {
 		}
 	}
 	return $values;
+}
+
+/** Split wrapping ranges at midnight, then reject intersections. End points are exclusive. */
+function tenkinoko_valid_schedule( $rows ) {
+	if ( ! is_array( $rows ) || array_values( $rows ) !== $rows || count( $rows ) > 1440 ) {
+		return false;
+	}
+	$labels = tenkinoko_weather_labels();
+	$parts  = array();
+	foreach ( $rows as $row ) {
+		if ( ! is_array( $row ) || 3 !== count( $row ) || ! is_string( $row['weather'] ?? null ) || ! isset( $labels[ $row['weather'] ] ) ) {
+			return false;
+		}
+		foreach ( array( 'start', 'end' ) as $key ) {
+			if ( ! is_string( $row[ $key ] ?? null ) || ! preg_match( '/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $row[ $key ] ) ) {
+				return false;
+			}
+		}
+		$start = $row['start'];
+		$end   = $row['end'];
+		if ( $start === $end ) {
+			return false;
+		}
+		$parts[] = array( $start, $end > $start ? $end : '24:00' );
+		if ( $start > $end && '00:00' !== $end ) {
+			$parts[] = array( '00:00', $end );
+		}
+	}
+	sort( $parts );
+	$cursor = '00:00';
+	foreach ( $parts as list( $start, $end ) ) {
+		if ( $start < $cursor ) {
+			return false;
+		}
+		$cursor = $end;
+	}
+	return true;
 }
 
 function tenkinoko_validate_studio( $input, $strict = true ) {
@@ -148,6 +264,16 @@ function tenkinoko_validate_studio( $input, $strict = true ) {
 	foreach ( array_intersect_key( $input, $fields ) as $key => $value ) {
 		$f = $fields[ $key ];
 		switch ( $f['type'] ) {
+			case 'schedule':
+				$valid = tenkinoko_valid_schedule( $value );
+				if ( ! $valid && $strict ) {
+					return tenkinoko_studio_error( __( '天气时段需使用有效的小时和分钟，起止不能相同，时段不能重叠', 'tenkinoko' ) );
+				}
+				if ( ! $valid ) {
+					$value = array(); // Fall back to the administrator's default, never a partial schedule.
+					$valid = true;
+				}
+				break;
 			case 'toggle':
 				$valid = is_bool( $value );
 				break;
@@ -159,7 +285,7 @@ function tenkinoko_validate_studio( $input, $strict = true ) {
 					&& $value >= $f['min'] && $value <= $f['max'];
 				if ( $valid ) {
 					$steps = ( $value - $f['min'] ) / $f['step'];
-					$valid = abs( $steps - round( $steps ) ) < .00001;
+					$valid = 'particles' === $f['group'] ? (float) $steps === round( $steps ) : abs( $steps - round( $steps ) ) < .00001;
 					if ( $value && preg_match( '/_(size|height|weight)$/', $key, $match ) ) {
 						$valid = $valid && $value >= array( 'size' => 10, 'height' => .8, 'weight' => 100 )[ $match[1] ];
 					}
@@ -193,12 +319,6 @@ function tenkinoko_validate_studio( $input, $strict = true ) {
 		}
 	}
 	$all = $out + tenkinoko_defaults();
-	if ( $all['morning'] >= $all['evening'] ) {
-		if ( $strict ) {
-			return tenkinoko_studio_error( __( '晴天开始时间应早于雨天', 'tenkinoko' ) );
-		}
-		unset( $out['morning'], $out['evening'] );
-	}
 	foreach ( $out as $key => $value ) {
 		if ( 'upload' === $value && str_ends_with( $key, '_family' ) && empty( $out[ str_replace( '_family', '_file', $key ) ] ) ) {
 			if ( $strict ) {
@@ -247,7 +367,7 @@ function tenkinoko_preview_request() {
 		wp_die( esc_html( $data->get_error_message() ), '', array( 'response' => 400 ) );
 	}
 	define( 'TENKINOKO_STUDIO_PREVIEW', true );
-	if ( isset( $_POST['tk_weather'] ) && in_array( $_POST['tk_weather'], array( 'sun', 'rain' ), true ) ) {
+	if ( isset( $_POST['tk_weather'] ) && is_string( $_POST['tk_weather'] ) && isset( tenkinoko_weather_labels()[ $_POST['tk_weather'] ] ) ) {
 		define( 'TENKINOKO_PREVIEW_WEATHER', sanitize_key( wp_unslash( $_POST['tk_weather'] ) ) );
 	}
 	add_filter( 'pre_option_tenkinoko_studio', static function () use ( $data ) {
@@ -277,7 +397,7 @@ function tenkinoko_studio_install() {
 		add_option( 'tenkinoko_studio', array( 'version' => TENKINOKO_STUDIO_VERSION, 'values' => array() ), '', true );
 		return;
 	}
-	if ( ! is_array( $stored ) || ! in_array( $stored['version'] ?? null, array( 1, 2 ), true ) ) {
+	if ( ! is_array( $stored ) || ! in_array( $stored['version'] ?? null, array( 1, 2, 3, 4 ), true ) ) {
 		return;
 	}
 	$values = tenkinoko_migrate_studio( $stored );

@@ -63,16 +63,7 @@ get_header();
 				}
 				?>
 			</div>
-			<?php
-			the_posts_pagination(
-				array(
-					'mid_size'           => 1,
-					'screen_reader_text' => __( '搜索结果分页', 'tenkinoko' ),
-					'prev_text'          => '← ' . esc_html__( '上一页', 'tenkinoko' ),
-					'next_text'          => esc_html__( '下一页', 'tenkinoko' ) . ' →',
-				)
-			);
-			?>
+			<?php tenkinoko_posts_pagination(); ?>
 		<?php else : ?>
 			<div class="tk-search-empty">
 				<?php if ( '' !== $keywords ) : ?>

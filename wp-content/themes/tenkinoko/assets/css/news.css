@@ -105,13 +105,19 @@
 }
 .tk-archive-description { max-width: 44ch; }
 .tk-archive-description p { margin: 12px 0 0; }
-.tag .tk-collection-head {
+.tag .tk-collection-head,
+.author .tk-collection-head {
 	--collection-art: url(../images/interior/news-sunbreak.webp);
 	--collection-position: center;
+}
+.tag .tk-collection-head {
 	--collection-veil: linear-gradient(90deg,#fbfafa 28%,#fbfafaa8 70%);
 }
 .tag .tk-collection-head h1::before { content: "#"; color: #ad5964; margin-right: .15em; }
-.author .tk-collection-head { gap: 32px; }
+.author .tk-collection-head {
+	gap: 32px;
+	--collection-veil: linear-gradient(90deg,#eef6f5 54%,transparent);
+}
 .author .tk-monogram {
 	display: grid;
 	place-items: center;
@@ -123,11 +129,6 @@
 	background: #155167;
 	color: #ffdf98;
 	text-transform: uppercase;
-}
-.author .tk-collection-head {
-	--collection-art: url(../images/interior/news-sunbreak.webp);
-	--collection-position: center;
-	--collection-veil: linear-gradient(90deg,#eef6f5 54%,transparent);
 }
 .date .tk-collection-head {
 	--collection-art: url(../images/interior/lost-waterfront-wide.webp);

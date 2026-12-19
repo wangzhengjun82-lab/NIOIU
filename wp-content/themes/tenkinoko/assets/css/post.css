@@ -14,14 +14,17 @@
 	z-index: auto;
 }
 .single-post .tk-site-bar { z-index: 3; }
-.single-post .tk-site-head::before {
-	--post-sky: url(../images/interior/post-clouds.webp);
-	content: "";
+.single-post .tk-site-head::before,
+.single-post .tk-post-sky {
 	position: absolute;
 	inset: 0 0 auto;
 	height: clamp(200px, calc(14vw + 90px), 290px);
 	z-index: -1;
 	pointer-events: none;
+}
+.single-post .tk-site-head::before {
+	--post-sky: url(../images/interior/post-clouds.webp);
+	content: "";
 	background:
 		linear-gradient(#fffefa80, transparent 35%, transparent 64%, var(--tk-paper)),
 		var(--post-sky) center 42% / cover no-repeat;
@@ -48,8 +51,11 @@
 	}
 }
 @media (max-width: 600px) {
-	.tk-interior.single-post .tk-site-head::before {
+	.tk-interior.single-post .tk-site-head::before,
+	.single-post .tk-post-sky {
 		height: min(46vw, 200px);
+	}
+	.tk-interior.single-post .tk-site-head::before {
 		background-size: 100% 100%;
 	}
 }

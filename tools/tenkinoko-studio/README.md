@@ -1,45 +1,43 @@
 # Tenkinoko 2.1 主题设置与验收记录
 
-入口为 **外观 → 主题设置**，需要 `edit_theme_options` 权限。视觉基线取自设置面板开发前的工作区快照 `a8bae59`，其中已有最新页面、天气、评论和资源改动。分支还包含此前未合入 main 的工作。用 `git diff a8bae59..HEAD -- wp-content/themes/tenkinoko` 可单独审查设置面板。
+入口为 **外观 → 主题设置**，需要 `edit_theme_options` 权限。设置面板复用前台模板，未修改的选项沿用主题样式。
 
 ## 对应清单
 
-面板共有 7 栏、19 个设置组、103 个字段。配置管理执行操作，不单独存字段。首页每个字段分别有 `desk_` 和 `phone_` 前缀，手机断点为 600 px，平板使用桌面设置。
+面板共有 8 栏、23 个设置组、130 个字段。配置管理执行操作，不单独存字段。首页画面和台词分别使用 `desk_`、`phone_` 前缀，手机断点为 600 px，平板使用桌面设置。
 
 | 前台元素 | 字段数 | 后台字段及作用 |
 | --- | ---: | --- |
-| 首页 `.sky-image` | 8 | `background` 从媒体库替换整张主图。人物与天空已在同一张 JPEG 中。`fit` 控制填充，`focus_x / focus_y` 调整原有裁切焦点，拉伸时不显示焦点控件。 |
-| 首页晴雨色调 | 12 | `brightness / saturation` 与 `rain_brightness / rain_saturation` 分别调节晴雨滤镜。`rain_tint / rain_opacity` 作用于原有雨幕 `.weather`。 |
-| 首页 `.sky-copy h1` | 26 | `show_quote / title` 控制标题显示与换行。`{weather}` 使用 `sun_text / rain_text` 替换原来的 `.sun / .rain` 短句，可去掉占位符显示固定标题。`quote_color / opacity / align` 控制文字，`quote_` 加下述 6 个排版后缀控制字体。 |
+| 首页 `.sky-image` | 8 | `background` 从媒体库替换晴天主图。四景共用 `fit`、`focus_x / focus_y`，拉伸时不显示焦点控件。 |
+| 首页天气色调 | 8 | `brightness / saturation` 调节晴天。`rain_tint / rain_opacity` 配置可选雨幕，默认透明。 |
+| 首页 `.sky-copy h1` | 30 | `show_quote / title` 控制标题显示与换行。`{weather}` 对应 `sun_text / rain_text / cloudy_text / snowy_text`，可去掉占位符显示固定标题。`quote_color / opacity / align` 控制文字，`quote_` 加下述 6 个排版后缀控制字体。 |
 | 配色 | 11 | `color_` 加 `primary / accent / paper / sheet / ink / heading / muted / link / hover / rule / button`。对应主色、辅助色、页面背景、菜单与输入框、正文、内页标题、次要文字、链接、悬停、边框、表单与返回按钮。只覆盖用户修改过的颜色，首页标题独立设色。 |
 | 正文、内页标题、阅读区、导航 | 24 | `body_ / heading_ / reading_ / nav_` 各加 `family / file / size / weight / height / spacing`，依次为字体、文件、字号、字重、行高、字间距。字号、字重、行高为 0 时沿用页面原样式。 |
-| 动效与阅读反馈 | 3 | `motion` 总开关，`rain` 首页雨滴，`progress` 文章阅读进度条。关闭雨滴保留晴雨切换和雨天色调。 |
+| 动效与阅读反馈 | 2 | `motion` 总开关，`progress` 文章阅读进度条。 |
+| 全站天气粒子 | 21 | `weather_quality` 选择画质档位。保留总开关 `rain` 与智能适配 `particle_adaptive`。`particle_home_`、`particle_news_`、`particle_post_` 各有 `enabled / intensity`，默认开启，强度分别为 100%、55%、30%。`particle_rain_` 和 `particle_snowy_` 分别保存 `count / speed / scale / opacity / wind / mobile`。见[粒子操作与默认值](../tenkinoko-weather/README.md#全站天气粒子)。 |
 | 站内页面过渡 | 3 | `page_on` 控制浏览器跨文档过渡。`page_duration` 为首页与 NEWS 淡出（240 ms），`history_duration` 为两页间缓存恢复光带（580 ms）。需浏览器支持并满足原有触发条件。 |
 | 悬停与焦点 | 2 | `hover_on` 切换原交互过渡。`hover_duration` 修改 `--tk-fast`（160 ms），用于表单、搜索和文章工具。首页箭头等独立时长保持原值。 |
 | 首页入口、NEWS 和列表 | 4 | `enter / caption / per_page / excerpt` 对应首页文章入口、NEWS 副标题、每页篇数、自动摘要长度。入口需要已发布的文章列表页，副标题只在页面标题为 NEWS 时显示。 |
 | 文章 | 3 | `cover / minutes / speed` 对应独立特色图片、预计阅读时间、中日文每分钟字数。 |
 | 搜索、404 | 3 | `search_title / lost_title / lost_note` 对应搜索标题、404 标题与提示。 |
-| 自动天气与首页分享 | 4 | `morning / evening` 以访客本地时间切换，默认 6 时与 18 时，手动天气优先。`description / alt` 对应首页分享描述和画面说明，社交卡片取桌面主图。 |
+| 天气运行模式、时段、智能雪天、轻量天气氛围 | 9 | `weather_mode / weather_default / weather_lock / weather_manual` 决定基础模式、默认值、锁定和手动权限。`weather_schedule / weather_schedule_snow` 控制时段和雪天参与。`weather_smart_snow / weather_event` 分别控制实际降雪识别和全站活动。`weather_light` 控制轻量配色。见[天气系统报告](../tenkinoko-weather/README.md)。 |
+| 首页分享 | 2 | `description / alt` 对应分享描述和画面说明，社交卡片取首页默认场景的桌面主图。 |
 
-### 本次纠正
-
-- 删除上次面板引入的背景、人物、台词独立入场及帘幕揭开、播放频率、会话标志、滚动显现和额外的时序、触发、位移参数。不新增动画。快照中的整组文案 `arrive` 和晴天光效 `clearing` 保持原样，沿用系统减少动态效果偏好和总开关。
-- 删除虚构的人物层、裁切轮廓、补绘空景、附加遮罩与模糊、副台词、额外定位和无对应元素的颜色设置。恢复首页与 404 的原始 CSS。删除上次接回的旧字体索引与五个子集。前台 CSS、图片和字体目录与快照无差异。
-- 补齐当前晴雨短句、雨天亮度、饱和度与雨幕、文章进度及缓存恢复过渡等实际功能。预览中手动选择的天气随草稿保留，不改访客天气偏好。
+首页文案入场 `arrive` 和晴天光效 `clearing` 服从动效总开关和系统的减少动态效果偏好。预览中手动选择的天气随草稿保留，不改访客天气偏好。
 
 ## 草稿与配置
 
-- 预览使用同源、带权限和 nonce 校验的前台 POST，复用首页、NEWS、公开文章、搜索与 404 模板。支持桌面、平板、手机。预览中拦截链接和提交，真实跨页过渡要在前台测试。编辑停顿 330 ms 后重新渲染预览。
+- 预览使用同源、带权限和 nonce 校验的前台 POST，复用首页、NEWS、公开文章、搜索与 404 模板。支持桌面、平板、手机。预览中拦截链接和提交，真实跨页过渡要在前台测试。粒子参数直接更新高级参数小窗和已打开的首页、NEWS 或文章预览，其他设置在编辑停顿 330 ms 后重新渲染。
 - 可以单项、分组、整栏或全部恢复默认，撤销或放弃草稿。导出的是当前草稿。导入和重置经确认后先修改草稿，保存前不改变访客页面。保存时检查原配置指纹，冲突时可先导出草稿再刷新。
-- 使用 WordPress Options API 的 `tenkinoko_studio`，v3 只存版本和非默认字段。v1 的 `background_id / headline` 映射至两端，`primary_color` 映射到 `color_primary`。v1、v2 先按当前字段清单过滤，移除不可用的字体选项。旧数据库记录由具备权限的用户进入后台时升级，保留校验通过的值。未识别版本不自动改写。v3 拒绝未知字段。
+- WordPress Options API 的 `tenkinoko_studio` 当前为 v5，只存版本和非默认字段。v1 的 `background_id / headline` 映射至两端，`primary_color` 映射到 `color_primary`。v1、v2 先按当前字段清单过滤，移除不可用的字体选项。v3 升级时移除模拟雨天的饱和度和亮度，保留自定义雨幕、台词和主图。v5 将旧自定义晴雨时间转为可编辑时段，保留原运行方式。旧自动模式启用实时与智能雪天，旧智能雪天模式启用固定与智能雪天。旧数据库记录由具备权限的用户进入后台时升级。当前版本拒绝未知字段，未识别版本不会自动改写。
 - JSON 最多 64 KB。导出记录站点、附件 ID 和 SHA-256 指纹，不包含媒体文件。导入时只有同站点、类型、ID、文件指纹都匹配才复用，其他引用跳过并提示重新选择。支持本地 JPEG、PNG、WebP、AVIF 与单字体 WOFF2（最多 12 MB，仍受站点上传限制）。默认使用系统字体。上传会创建媒体附件，撤销、迁移和恢复默认均不删除媒体。
 
-无媒体的 v3 导入示例
+无媒体的 v5 导入示例
 
 ```json
 {
   "theme": "tenkinoko",
-  "version": 3,
+  "version": 5,
   "values": {
     "desk_title": "此刻，\n{weather}。",
     "desk_sun_text": "放晴了",
@@ -55,12 +53,13 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| `functions.php`、`style.css` | 2.1.0 入口、文本域、摘要与分页 |
+| `functions.php`、`style.css` | 主题入口、文本域、摘要与 NEWS 每页篇数 |
+| `inc/interior.php`、`inc/styles.php` | 前台资源加载、构建样式选择、列表分页、封面和阅读时间 |
 | `inc/studio.php`、`inc/studio-schema.php` | 配置、默认值、校验、预览与迁移 |
 | `inc/studio-admin.php`、`assets/studio/studio.js`、`assets/studio/studio.css` | 设置页、媒体、AJAX、备份和预览控制 |
 | `inc/studio-render.php`、`inc/studio-motion.php` | 主图、标题、差异样式与原有动效开关 |
-| `header.php`、`front-page.php`、`assets/js/weather.js` | 晴雨、预览隔离、主图预加载、标题和分享 |
-| `404.php`、`search.php`、`inc/interior.php`、`template-parts/collection.php`、`template-parts/reading.php` | 各页内容、封面及阅读时间 |
+| `header.php`、`front-page.php`、`inc/weather*.php`、`assets/js/weather*` | 四景选择、预览隔离、主图预加载、天气服务和雨雪绘制 |
+| `404.php`、`search.php`、`template-parts/collection.php`、`template-parts/reading.php` | 各页内容 |
 
 仓库根目录的 `tools/tenkinoko-studio/check.php` 在已启用主题的本地 WordPress 上执行，不写配置。此文档和检查脚本无需部署到主题。发布时按 [CSS 构建说明](../tenkinoko-css/README.md) 生成产物并清理页面缓存。未构建时主题回退到源 CSS。
 
@@ -73,7 +72,7 @@ npm run build --prefix tools/tenkinoko-css
 
 ## 本地验收记录
 
-2026-12-16，Windows XAMPP、WordPress 7.1.5、PHP CLI 8.5.13、无头 Microsoft Edge。浏览器测试使用独立会话。涉及写入或重置的步骤只在测试站执行。
+以下记录对比设置面板开发前的快照 `a8bae59` 与面板版本 `4bc356f`，数据采于主题资源清理前。2026-12-16，Windows XAMPP、WordPress 7.1.5、PHP CLI 8.5.13、无头 Microsoft Edge。浏览器测试使用独立会话。涉及写入或重置的步骤只在测试站执行。
 
 - 103 个字段均设置非默认值，保存、刷新、回读一致，再恢复默认。实测媒体库选图、WOFF2 上传、晴雨切换与编辑、前后台草稿隔离、下载及导入、页面往返、全局关闭和减少动态效果。抽测五类页面的布局、文字、色值、排版、分页、封面与阅读时间。普通仪表盘及访客页没有加载面板资源。
 - 验证权限、nonce、过期修订、异常类型、非法颜色和范围、非字体文件、跨站媒体、v1 转换、v2 数据库迁移、v3 未知字段与错误版本。未发现主题脚本未捕获异常。测试环境阻止了 WordPress 原生 Gravatar 请求，负向测试产生预期 4xx。

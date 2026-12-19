@@ -20,7 +20,7 @@ if ( ! $protected && has_post_thumbnail() ) {
 	$thumbnail = get_the_post_thumbnail( get_the_ID(), 'medium_large', $attributes );
 }
 $excerpt = $protected ? '' : html_entity_decode( wp_strip_all_tags( get_the_excerpt(), true ), ENT_QUOTES, get_bloginfo( 'charset' ) );
-$entry_class = 'tk-entry tk-entry-row' . ( $thumbnail ? ' tk-entry-' . $shape : '' );
+$entry_class = 'tk-entry' . ( $thumbnail ? ' tk-entry-' . $shape : '' );
 ?>
 <article id="post-<?php the_ID(); ?>" <?php post_class( $entry_class ); ?>>
 	<div class="tk-entry-date">
@@ -43,7 +43,7 @@ $entry_class = 'tk-entry tk-entry-row' . ( $thumbnail ? ' tk-entry-' . $shape : 
 			<?php endif; ?>
 		</div>
 		<h2><a href="<?php the_permalink(); ?>"><?php echo esc_html( tenkinoko_entry_title() ); ?></a></h2>
-		<?php if ( ! $protected && '' !== trim( $excerpt ) ) : ?>
+		<?php if ( '' !== trim( $excerpt ) ) : ?>
 			<p class="tk-excerpt"><?php echo esc_html( wp_html_excerpt( $excerpt, 125, '…' ) ); ?></p>
 		<?php endif; ?>
 	</div>

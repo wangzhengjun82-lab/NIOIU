@@ -1,5 +1,14 @@
 <a class="tk-skip" href="#content"><?php esc_html_e( '跳到主要内容', 'tenkinoko' ); ?></a>
 <header class="tk-site-head" data-search-progress="<?php esc_attr_e( '搜索中…', 'tenkinoko' ); ?>">
+	<?php if ( is_singular( 'post' ) ) : ?>
+		<span class="tk-post-sky" aria-hidden="true">
+			<span class="tk-sky-fade" hidden></span>
+			<?php if ( wp_script_is( 'comment-reply', 'enqueued' ) ) : ?>
+				<?php // Reserve an empty slot before comment-reply observes inserted nodes. ?>
+				<canvas hidden width="0" height="0" data-weather-canvas></canvas>
+			<?php endif; ?>
+		</span>
+	<?php endif; ?>
 	<div class="tk-frame tk-site-bar">
 		<nav class="tk-nav" aria-label="<?php esc_attr_e( '主导航', 'tenkinoko' ); ?>"
 			data-submenu-label="<?php esc_attr_e( '子菜单', 'tenkinoko' ); ?>">

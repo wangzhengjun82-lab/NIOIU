@@ -116,7 +116,7 @@
 .tk-interior .tk-prose :where(code, kbd, samp, pre) { font: 500 .89em/1.65 var(--tk-mono); }
 .tk-interior .tk-prose :where(:not(pre) > code, kbd) { padding: .1em .3em; background: #e8edf5; }
 .tk-interior .tk-prose pre code { font-size: inherit; white-space: inherit; background: transparent; color: inherit; }
-.tk-interior .tk-prose table { width: 100%; border-collapse: collapse; font-size: .92em; }
+.tk-interior .tk-prose table { width: 100%; border-collapse: collapse; font-size: .92em; overflow-wrap: normal; }
 .tk-interior .tk-prose th, .tk-interior .tk-prose td { padding: .4em .65em; border: 1px solid var(--tk-rule); text-align: start; }
 .tk-interior .tk-prose tr > th { background: var(--tk-faint); }
 .tk-interior .tk-prose > table { display: block; overflow-x: auto; }
@@ -188,7 +188,6 @@
 .tk-interior .tk-prose pre:not(.has-background) { background: #173347; color: #e5faff; border-color: #81d6cb; }
 .tk-interior .tk-prose .wp-block-gallery.has-nested-images { display: flex; flex-wrap: wrap; gap: var(--wp--style--gallery-gap-default, .5em); }
 .tk-interior .tk-prose .wp-block-gallery.has-nested-images figure.wp-block-image { margin: 0; min-width: 0; }
-.tk-interior .tk-prose table { overflow-wrap: normal; }
 .tk-interior .tk-prose :where(td,th) { min-width: 5em; }
 .tk-interior .tk-prose .wp-block-table table { margin-block-end: 0; }
 .tk-interior .tk-prose .wp-block-table { max-width: 100%; }

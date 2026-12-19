@@ -2,9 +2,6 @@
 	--search-art: url(../images/search/search-light.webp);
 	--shore: #16465a;
 }
-.tk-interior.search.is-raining {
-	--shore: #19394f;
-}
 .tk-interior.search .tk-main {
 	max-width: 1080px;
 	padding-block: 0 clamp(52px, 7vw, 96px);
@@ -82,7 +79,6 @@
 }
 .tk-search-hero button::after,
 .tk-search-arrow {
-	content: "";
 	display: block;
 	width: 26px;
 	height: 8px;

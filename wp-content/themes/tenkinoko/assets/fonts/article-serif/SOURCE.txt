@@ -1,3 +1,0 @@
-TK Song is a set of Unicode-range web subsets of Adobe Source Han Serif CN VF.
-Upstream: https://github.com/adobe-fonts/source-han-serif/tree/release/Variable/WOFF2/OTF/Subset
-Upstream font blob: 1617aa888183ad85b891587a5e42ea13f6d38139

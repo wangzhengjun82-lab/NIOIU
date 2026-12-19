@@ -8,6 +8,9 @@ defined( 'ABSPATH' ) || exit;
 
 function tenkinoko_body_classes() {
 	$classes = array( 'tk-interior' );
+	if ( is_front_page() && 'rainy' === tenkinoko_initial_weather() ) {
+		$classes[] = 'is-raining';
+	}
 	if ( ! tenkinoko_setting( 'motion' ) || ! tenkinoko_setting( 'rain' ) ) {
 		$classes[] = 'tk-dry';
 	}
@@ -25,35 +28,30 @@ function tenkinoko_scene( $device ) {
 		$file = $id ? tenkinoko_studio_media( $id, 'image' ) : false;
 		$scenes[ $device ] = array(
 			'id'    => $file ? $id : 0,
-			'image' => $file ? $file['url'] : get_theme_file_uri( 'assets/images/top/sky-hina-rooftop.jpg' ),
+			'image' => $file ? $file['url'] : get_theme_file_uri( TENKINOKO_DEFAULT_IMAGE ),
 		);
 	}
 	return $scenes[ $device ];
 }
 
-function tenkinoko_scene_alt( $sharing = false ) {
+function tenkinoko_scene_alt( $sharing = false, $weather = 'sunny' ) {
 	$alt = tenkinoko_setting( 'alt' );
 	if ( '' !== $alt ) {
 		return $alt;
+	}
+	$descriptions = array(
+		'rainy'  => __( '天野阳菜站在天台上，远处是深色雨云。', 'tenkinoko' ),
+		'cloudy' => __( '天野阳菜站在天台上，望向层叠的灰蓝色云海。', 'tenkinoko' ),
+		'snowy'  => __( '天野阳菜站在冬日的天台上，栏杆和草木覆着积雪。', 'tenkinoko' ),
+	);
+	if ( isset( $descriptions[ $weather ] ) ) {
+		return $descriptions[ $weather ];
 	}
 	$id = tenkinoko_scene( 'desk' )['id'];
 	if ( $id ) {
 		return get_post_meta( $id, '_wp_attachment_image_alt', true );
 	}
 	return $sharing ? __( '天野阳菜背对镜头站在天台上，望向穿过云层的阳光。', 'tenkinoko' ) : __( '天野阳菜站在天台上，望向穿过云层的阳光。', 'tenkinoko' );
-}
-
-function tenkinoko_render_scene() {
-	$desk  = tenkinoko_scene( 'desk' )['image'];
-	$phone = tenkinoko_scene( 'phone' )['image'];
-	if ( $desk !== $phone ) {
-		printf( '<picture><source media="(max-width:600px)" srcset="%s">', esc_url( $phone ) );
-	}
-	printf( '<img class="sky-image" src="%s" alt="%s" width="1920" height="1080" fetchpriority="high">', esc_url( $desk ), esc_attr( tenkinoko_scene_alt() ) );
-	if ( $desk !== $phone ) {
-		echo '</picture>';
-	}
-	echo '<div class="weather" aria-hidden="true"></div>';
 }
 
 /** Keep the original weather selectors, line breaks and highlighted full stop. */
@@ -70,7 +68,11 @@ function tenkinoko_print_quote( $device ) {
 		}
 		foreach ( explode( '{weather}', $content ) as $index => $part ) {
 			if ( $index ) {
-				printf( '<b class="sun">%s</b><b class="rain">%s</b>', esc_html( tenkinoko_setting( $p . 'sun_text' ) ), esc_html( tenkinoko_setting( $p . 'rain_text' ) ) );
+				foreach ( tenkinoko_weather_labels() as $weather => $label ) {
+					// Existing quote fields and icon classes use the original short names.
+					$weather = array( 'sunny' => 'sun', 'rainy' => 'rain' )[ $weather ] ?? $weather;
+					printf( '<b class="%s">%s</b>', esc_attr( $weather ), esc_html( tenkinoko_setting( $p . $weather . '_text' ) ) );
+				}
 			}
 			echo esc_html( $part );
 		}
@@ -81,7 +83,7 @@ function tenkinoko_print_quote( $device ) {
 }
 
 function tenkinoko_has_two_quotes() {
-	foreach ( array( 'title', 'sun_text', 'rain_text' ) as $key ) {
+	foreach ( array( 'title', 'sun_text', 'rain_text', 'cloudy_text', 'snowy_text' ) as $key ) {
 		if ( tenkinoko_setting( 'desk_' . $key ) !== tenkinoko_setting( 'phone_' . $key ) ) {
 			return true;
 		}
@@ -106,26 +108,20 @@ function tenkinoko_render_quote() {
 	echo '</h1>';
 }
 
-function tenkinoko_font_url( $id ) {
-	$url = tenkinoko_studio_media( $id, 'font' )['url'];
-	return 'url("' . str_replace( array( '"', '<', '>', '\\' ), array( '%22', '%3C', '%3E', '%5C' ), $url ) . '")';
-}
-
 function tenkinoko_type_css( $prefix, $selector, &$faces ) {
 	$changes = tenkinoko_changes();
 	$family  = tenkinoko_setting( $prefix . 'family' );
 	$rules   = '';
-	if ( 'upload' === $family && ! tenkinoko_studio_media( tenkinoko_setting( $prefix . 'file' ), 'font' ) ) {
-		$family = 'auto';
-	}
-	if ( 'auto' !== $family ) {
-		$stack = 'sans' === $family ? 'var(--tk-sans)' : 'var(--tk-serif)';
-		if ( 'upload' === $family ) {
-			$id = tenkinoko_setting( $prefix . 'file' );
-			$faces[ $id ] = '@font-face{font-family:TKLocal' . $id . ';font-display:swap;src:' . tenkinoko_font_url( $id ) . ' format("woff2");font-weight:100 900}';
-			$stack = 'TKLocal' . $id . ',' . $stack;
+	if ( 'upload' === $family ) {
+		$id   = tenkinoko_setting( $prefix . 'file' );
+		$file = tenkinoko_studio_media( $id, 'font' );
+		if ( $file ) {
+			$url = str_replace( array( '"', '<', '>', '\\' ), array( '%22', '%3C', '%3E', '%5C' ), $file['url'] );
+			$faces[ $id ] = '@font-face{font-family:TKLocal' . $id . ';font-display:swap;src:url("' . $url . '") format("woff2");font-weight:100 900}';
+			$rules .= "font-family:TKLocal$id,var(--tk-serif);";
 		}
-		$rules .= "font-family:$stack;";
+	} elseif ( 'auto' !== $family ) {
+		$rules .= 'sans' === $family ? 'font-family:var(--tk-sans);' : 'font-family:var(--tk-serif);';
 	}
 	foreach ( array( 'size' => 'font-size', 'height' => 'line-height', 'weight' => 'font-weight', 'spacing' => 'letter-spacing' ) as $suffix => $prop ) {
 		$key = $prefix . $suffix;
@@ -138,8 +134,7 @@ function tenkinoko_type_css( $prefix, $selector, &$faces ) {
 
 function tenkinoko_palette_css() {
 	$changes = tenkinoko_changes();
-	$vars = '';
-	$css  = '';
+	$vars    = '';
 	foreach ( array( 'primary' => 'tk-blue', 'accent' => 'sun', 'paper' => 'tk-paper', 'sheet' => 'tk-sheet', 'ink' => 'tk-ink', 'rule' => 'tk-rule', 'muted' => 'tk-muted', 'heading' => 'tk-heading', 'link' => 'tk-link', 'hover' => 'tk-hover', 'button' => 'tk-button' ) as $key => $name ) {
 		if ( isset( $changes[ 'color_' . $key ] ) ) {
 			$vars .= '--' . $name . ':' . $changes[ 'color_' . $key ] . ';';
@@ -186,7 +181,7 @@ function tenkinoko_scene_css( $device, &$faces ) {
 	$css   = '';
 	$image = '';
 	if ( tenkinoko_scene( $device )['id'] || 'cover' !== $get( 'fit' ) ) {
-		// The built-in placeholder depicts the default JPEG only.
+		// The built-in placeholder depicts the stock sunny composition only.
 		$image .= 'background:none;';
 	}
 	if ( isset( $c[ $p . 'fit' ] ) ) {
@@ -196,10 +191,7 @@ function tenkinoko_scene_css( $device, &$faces ) {
 		$image .= '--roof-focus:' . $get( 'focus_x' ) . '% ' . $get( 'focus_y' ) . '%;';
 	}
 	if ( isset( $c[ $p . 'brightness' ] ) || isset( $c[ $p . 'saturation' ] ) ) {
-		$css .= 'body:not(.is-raining) .sky-image{filter:saturate(' . $get( 'saturation' ) . '%) brightness(' . $get( 'brightness' ) . '%)}';
-	}
-	if ( isset( $c[ $p . 'rain_brightness' ] ) || isset( $c[ $p . 'rain_saturation' ] ) ) {
-		$css .= '.is-raining .sky-image{filter:saturate(' . $get( 'rain_saturation' ) . '%) brightness(' . $get( 'rain_brightness' ) . '%)}';
+		$css .= '.sky-stage [data-sky="sunny"] .sky-image{filter:saturate(' . $get( 'saturation' ) . '%) brightness(' . $get( 'brightness' ) . '%)}';
 	}
 	if ( isset( $c[ $p . 'rain_tint' ] ) || isset( $c[ $p . 'rain_opacity' ] ) ) {
 		$css .= '.is-raining .weather{background:' . $get( 'rain_tint' ) . sprintf( '%02x', round( 255 * $get( 'rain_opacity' ) / 100 ) ) . '}';

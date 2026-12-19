@@ -250,7 +250,6 @@ body { --window: 100%; }
 
 .tk-interior .tk-empty { margin-block: 28px 12px; padding: clamp(20px, 5vw, 56px); border-inline-start: 3px solid var(--tk-blue); background: var(--tk-faint); }
 .tk-interior .tk-empty h2 { margin: 0 0 10px; font: 650 clamp(23px, 3vw, 32px)/1.3 var(--tk-serif); }
-.tk-interior .tk-empty p { margin: 0; color: var(--tk-muted); }
 .tk-interior .tk-empty .tk-return-links { margin-top: 20px; }
 .tk-interior :where(.pagination, .comments-pagination) .nav-links,
 .tk-interior .tk-part-pages { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 26px; }

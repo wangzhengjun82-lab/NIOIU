@@ -5,20 +5,24 @@ while ( have_posts() ) :
 	$is_article    = is_single() && ! $is_attachment;
 	$is_post       = is_singular( 'post' );
 	$protected     = post_password_required();
+	$with_tools    = ! $protected && ! $is_attachment;
 	$cover         = '';
 	if ( tenkinoko_show_reading_cover() ) {
-		$shape = tenkinoko_cover_shape();
-		$sizes = array(
-			'landscape' => '(max-width: 760px) 100vw, (max-width: 1600px) 56vw, 896px',
-			'panorama'  => '(max-width: 1600px) 100vw, 1600px',
-			'upright'   => '(max-width: 760px) 90vw, (max-width: 1100px) 38vw, 420px',
-			'compact'   => '(max-width: 760px) 80vw, 380px',
-		);
+		$sizes = '(max-width: 760px) 90vw, 700px';
+		if ( ! $is_post ) {
+			$shape = tenkinoko_cover_shape();
+			$sizes = array(
+				'landscape' => '(max-width: 760px) 100vw, (max-width: 1600px) 56vw, 896px',
+				'panorama'  => '(max-width: 1600px) 100vw, 1600px',
+				'upright'   => '(max-width: 760px) 90vw, (max-width: 1100px) 38vw, 420px',
+				'compact'   => '(max-width: 760px) 80vw, 380px',
+			)[ $shape ];
+		}
 		$cover = get_the_post_thumbnail(
 			get_the_ID(),
 			'full',
 			array(
-				'sizes'         => $is_post ? '(max-width: 760px) 90vw, 700px' : $sizes[ $shape ],
+				'sizes'         => $sizes,
 				'fetchpriority' => 'high',
 				'loading'       => 'eager',
 			)
@@ -26,13 +30,12 @@ while ( have_posts() ) :
 	}
 	$minutes       = $is_post && ! $protected && tenkinoko_setting( 'minutes' ) ? tenkinoko_post_minutes() : 0;
 	$parent_id     = wp_get_post_parent_id( get_the_ID() );
-	$sidebar       = ! $protected && ! $is_attachment && is_active_sidebar( 'tenkinoko-reading' );
 	$modified      = get_post_modified_time( 'U', true ) > get_post_time( 'U', true );
 	$same_day      = get_the_modified_date( 'Y-m-d' ) === get_the_date( 'Y-m-d' );
 	?>
 	<article id="post-<?php the_ID(); ?>" <?php post_class( 'tk-reading' ); ?>>
 		<?php if ( $is_post ) : ?>
-			<div class="tk-post-intro tk-opening">
+			<div class="tk-post-intro">
 		<?php elseif ( $cover ) : ?>
 			<div class="tk-illustrated tk-cover-<?php echo esc_attr( $shape ); ?>">
 		<?php endif; ?>
@@ -86,14 +89,14 @@ while ( have_posts() ) :
 			</div>
 		<?php endif; ?>
 
-		<div class="tk-reading-layout" <?php if ( ! $protected && ! $is_attachment ) { echo 'data-reading'; } ?>>
-			<?php if ( ! $protected && ! $is_attachment ) : ?>
+		<div class="tk-reading-layout"<?php if ( $with_tools ) { echo ' data-reading'; } ?>>
+			<?php if ( $with_tools ) : ?>
 				<div class="tk-reading-side">
 					<details class="tk-toc" data-toc hidden>
 						<summary><?php esc_html_e( '本文目录', 'tenkinoko' ); ?></summary>
 						<nav aria-label="<?php esc_attr_e( '本文目录', 'tenkinoko' ); ?>"><ol></ol></nav>
 					</details>
-					<?php if ( $sidebar ) { get_sidebar(); } ?>
+					<?php get_sidebar(); ?>
 				</div>
 			<?php endif; ?>
 			<div class="tk-prose" data-reading-body>
@@ -131,8 +134,8 @@ while ( have_posts() ) :
 			<?php
 			the_post_navigation(
 				array(
-					'prev_text' => '<span class="tk-adjacent-label" aria-hidden="true">←</span> <span>' . esc_html__( '上一篇', 'tenkinoko' ) . '</span><strong>%title</strong>',
-					'next_text' => '<span>' . esc_html__( '下一篇', 'tenkinoko' ) . '</span> <span class="tk-adjacent-label" aria-hidden="true">→</span><strong>%title</strong>',
+					'prev_text' => '<span aria-hidden="true">←</span> <span>' . esc_html__( '上一篇', 'tenkinoko' ) . '</span><strong>%title</strong>',
+					'next_text' => '<span>' . esc_html__( '下一篇', 'tenkinoko' ) . '</span> <span aria-hidden="true">→</span><strong>%title</strong>',
 				)
 			);
 			get_template_part( 'template-parts/related' );

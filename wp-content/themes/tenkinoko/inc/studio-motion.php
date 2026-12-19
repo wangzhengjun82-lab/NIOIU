@@ -19,7 +19,7 @@ function tenkinoko_motion_css() {
 
 	if ( ! $enabled && is_front_page() ) {
 		// Stop the existing copy group and light wash. A disabled rain layer creates no drops.
-		$css .= '.sky-stage .sky-copy{animation:none}body:not(.is-raining) .sky-stage .weather::before{content:none}';
+		$css .= '.sky-stage .sky-copy{animation:none}html[data-weather="sunny"] .sky-stage .weather::before{content:none}';
 	}
 	if ( is_singular( 'post' ) && ( ! $enabled || ! tenkinoko_setting( 'progress' ) ) ) {
 		$css .= 'body.single-post::before{content:none}';

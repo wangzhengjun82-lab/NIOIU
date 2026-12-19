@@ -26,9 +26,10 @@ function tenkinoko_studio_page() {
 }
 
 function tenkinoko_studio_media_list( $values, $export = false ) {
-	$media = array();
+	$media  = array();
+	$fields = tenkinoko_studio_schema()['fields'];
 	foreach ( $values as $key => $value ) {
-		$type = tenkinoko_studio_schema()['fields'][ $key ]['type'];
+		$type = $fields[ $key ]['type'];
 		if ( $value && in_array( $type, array( 'image', 'font' ), true ) && ! isset( $media[ $value ] ) ) {
 			if ( $export ) {
 				$media[ $value ] = hash_file( 'sha256', get_attached_file( $value ) );
@@ -53,7 +54,8 @@ function tenkinoko_studio_assets() {
 	$url = get_template_directory_uri() . '/assets/studio/';
 	wp_enqueue_media();
 	wp_enqueue_style( 'tk-studio', $url . 'studio.css', array( 'dashicons' ), filemtime( $dir . 'studio.css' ) );
-	wp_enqueue_script( 'tk-studio', $url . 'studio.js', array( 'wp-i18n' ), filemtime( $dir . 'studio.js' ), true );
+	wp_enqueue_script( 'tk-schedule', get_theme_file_uri( 'assets/js/weather-schedule.js' ), array(), filemtime( get_theme_file_path( 'assets/js/weather-schedule.js' ) ), true );
+	wp_enqueue_script( 'tk-studio', $url . 'studio.js', array( 'wp-i18n', 'tk-schedule' ), filemtime( $dir . 'studio.js' ), true );
 	wp_set_script_translations( 'tk-studio', 'tenkinoko', get_template_directory() . '/languages' );
 
 	$pages = array( 'home' => home_url( '/' ), 'news' => tenkinoko_news_permalink() );
@@ -66,15 +68,17 @@ function tenkinoko_studio_assets() {
 	$stored          = tenkinoko_migrate_studio( tenkinoko_stored_studio() );
 	$changes         = tenkinoko_changes();
 	$data            = array(
-		'nonce'     => wp_create_nonce( 'tk_studio' ),
-		'revision'  => tenkinoko_studio_revision(),
-		'version'   => TENKINOKO_STUDIO_VERSION,
-		'pages'     => array_filter( $pages ),
-		'original'  => get_theme_file_uri( 'assets/images/top/sky-hina-rooftop.jpg' ),
-		'media'     => tenkinoko_studio_media_list( $changes ),
-		'values'    => $changes + tenkinoko_defaults(),
-		'readOnly'  => is_wp_error( $stored ),
-		'recovered' => ! is_wp_error( $stored ) && is_wp_error( tenkinoko_validate_studio( $stored ) ),
+		'nonce'      => wp_create_nonce( 'tk_studio' ),
+		'revision'   => tenkinoko_studio_revision(),
+		'version'    => TENKINOKO_STUDIO_VERSION,
+		'pages'      => array_filter( $pages ),
+		'original'   => get_theme_file_uri( TENKINOKO_DEFAULT_IMAGE ),
+		'particles'  => tenkinoko_particle_module_url(),
+		'imageTypes' => TENKINOKO_IMAGE_TYPES,
+		'media'      => tenkinoko_studio_media_list( $changes ),
+		'values'     => $changes + tenkinoko_defaults(),
+		'readOnly'   => is_wp_error( $stored ),
+		'recovered'  => ! is_wp_error( $stored ) && is_wp_error( tenkinoko_validate_studio( $stored ) ),
 	) + tenkinoko_studio_schema();
 	wp_add_inline_script( 'tk-studio', 'window.tkStudio = ' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 }
@@ -106,7 +110,8 @@ function tenkinoko_studio_import( $config ) {
 		|| ! is_array( $config['media'] ?? array() ) ) {
 		return tenkinoko_studio_error( __( 'Tenkinoko JSON 文件', 'tenkinoko' ) );
 	}
-	if ( ( isset( $config['site'] ) && ! is_string( $config['site'] ) ) || count( $config['media'] ?? array() ) > count( tenkinoko_studio_schema()['fields'] ) ) {
+	$fields = tenkinoko_studio_schema()['fields'];
+	if ( ( isset( $config['site'] ) && ! is_string( $config['site'] ) ) || count( $config['media'] ?? array() ) > count( $fields ) ) {
 		return tenkinoko_studio_error( __( '媒体清单', 'tenkinoko' ) );
 	}
 	foreach ( $config['media'] ?? array() as $id => $hash ) {
@@ -121,7 +126,7 @@ function tenkinoko_studio_import( $config ) {
 	$skipped = array();
 	$hashes  = array();
 	foreach ( $values as $key => $id ) {
-		$type = tenkinoko_studio_schema()['fields'][ $key ]['type'] ?? '';
+		$type = $fields[ $key ]['type'] ?? '';
 		if ( ! in_array( $type, array( 'font', 'image' ), true ) || 0 === $id ) {
 			continue;
 		}

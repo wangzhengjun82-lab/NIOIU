@@ -5,28 +5,13 @@
  * @package Tenkinoko
  */
 
-$hero_image  = tenkinoko_scene( 'desk' )['image'];
+$initial     = tenkinoko_initial_weather();
+$hero_image  = tenkinoko_weather_scenes()[ $initial ]['desk'];
 $site_name   = trim( get_bloginfo( 'name' ) ) ?: '个人站';
 $description = tenkinoko_setting( 'description' ) ?: get_bloginfo( 'description' ) ?: __( '这里是我的个人网站，欢迎浏览最近发布的文章。', 'tenkinoko' );
-$hero_alt    = tenkinoko_scene_alt( true );
+$hero_alt    = tenkinoko_scene_alt( true, $initial );
 $news_url    = tenkinoko_news_permalink();
 
-add_filter(
-	'wp_preload_resources',
-	static function ( $resources ) use ( $hero_image ) {
-		$mobile = tenkinoko_scene( 'phone' )['image'];
-		if ( $mobile !== $hero_image ) {
-			$resources[] = array( 'href' => $mobile, 'as' => 'image', 'fetchpriority' => 'high', 'media' => '(max-width:600px)' );
-		}
-		$resources[] = array_filter( array(
-			'media'         => $mobile !== $hero_image ? 'not all and (max-width:600px)' : '',
-			'href'          => $hero_image,
-			'as'            => 'image',
-			'fetchpriority' => 'high',
-		) );
-		return $resources;
-	}
-);
 add_filter(
 	'document_title_parts',
 	static function ( $parts ) use ( $site_name ) {
@@ -36,7 +21,7 @@ add_filter(
 );
 add_action(
 	'wp_head',
-	static function () use ( $description, $site_name, $hero_alt, $hero_image ) {
+	static function () use ( $description, $site_name, $hero_alt, $hero_image, $initial ) {
 		?>
 	<meta name="description" content="<?php echo esc_attr( $description ); ?>">
 	<meta property="og:type" content="website">
@@ -44,9 +29,9 @@ add_action(
 	<meta property="og:title" content="<?php echo esc_attr( $site_name ); ?>">
 	<meta property="og:description" content="<?php echo esc_attr( $description ); ?>">
 	<meta property="og:image" content="<?php echo esc_url( $hero_image ); ?>">
-	<?php if ( ! tenkinoko_scene( 'desk' )['id'] ) : ?>
-	<meta property="og:image:width" content="1920">
-	<meta property="og:image:height" content="1080">
+	<?php if ( 'sunny' !== $initial || ! tenkinoko_scene( 'desk' )['id'] ) : ?>
+	<meta property="og:image:width" content="<?php echo 'sunny' === $initial ? 1920 : 1664; ?>">
+	<meta property="og:image:height" content="<?php echo 'sunny' === $initial ? 1080 : 936; ?>">
 	<?php endif; ?>
 	<meta property="og:image:alt" content="<?php echo esc_attr( $hero_alt ); ?>">
 	<meta name="twitter:card" content="summary_large_image">
@@ -69,14 +54,21 @@ get_header();
 		<?php endif; ?>
 	</div>
 	<div class="weather-controls">
-		<button hidden type="button" class="weather-switch" aria-label="切换晴天与雨天" aria-pressed="false">
+		<?php if ( tenkinoko_setting( 'weather_manual' ) && ! tenkinoko_forced_weather() ) : ?>
+		<button hidden type="button" class="weather-switch" aria-label="切换天气">
 			<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
 				<g class="sun"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>
 				<path class="rain" d="M6 15a4 4 0 0 1 0-8 6 6 0 0 1 12 1 3.5 3.5 0 1 1 0 7M9 13l-3 7m8-7-4 9m8-6-2 5"/>
+				<path class="cloudy" d="M6 18a4.5 4.5 0 1 1 .6-9A6 6 0 0 1 18 9.5a4.3 4.3 0 1 1 .4 8.5H6Z"/>
+				<path class="snowy" d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l3.5-.6L7 6M17 18l-.5-3.4L20 14M4 14l3.5.6L7 18M17 6l-.5 3.4L20 10"/>
 			</svg>
 			<span>晴天</span>
 		</button>
-		<button hidden type="button" class="weather-auto" title="按本地时间自动切换晴雨">恢复自动</button>
+		<button hidden type="button" class="weather-auto" title="清除手动天气偏好">恢复默认</button>
+		<?php endif; ?>
+		<?php if ( tenkinoko_needs_observation() ) : ?>
+			<a hidden class="weather-credit" href="https://open-meteo.com/">天气数据 · Open-Meteo</a>
+		<?php endif; ?>
 	</div>
 </main>
 </div>

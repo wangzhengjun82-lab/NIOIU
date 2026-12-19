@@ -49,25 +49,25 @@ function tenkinoko_build_studio_schema() {
 	foreach ( array( 'desk', 'phone' ) as $device ) {
 		$p = $device . '_';
 		$section( 'home', $p . 'scene', __( '首页主图', 'tenkinoko' ), __( '人物和天空在同一张图片中。更换整图或调整裁切焦点可以改变人物构图。焦点只在有裁切或留白的方向生效，拉伸时无效。', 'tenkinoko' ), $device );
-		$add( $p . 'background', __( '人物与背景', 'tenkinoko' ), 'image', $native[ $p . 'background' ] );
+		$add( $p . 'background', __( '晴天人物与背景', 'tenkinoko' ), 'image', $native[ $p . 'background' ] );
 		$select( $p . 'fit', __( '填充方式', 'tenkinoko' ), 'cover', array(
 			'cover' => __( '铺满裁切', 'tenkinoko' ), 'contain' => __( '完整显示', 'tenkinoko' ), 'fill' => __( '拉伸', 'tenkinoko' ),
 		) );
 		$range( $p . 'focus_x', __( '水平焦点', 'tenkinoko' ), 'desk' === $device ? 48 : 51, 0, 100, '%' );
 		$range( $p . 'focus_y', __( '垂直焦点', 'tenkinoko' ), 'desk' === $device ? 65 : 50, 0, 100, '%' );
-		$section( 'home', $p . 'weather', __( '晴雨色调', 'tenkinoko' ), __( '调节主图滤镜与现有雨幕的颜色。点击预览中的天气按钮查看两种状态。', 'tenkinoko' ), $device );
+		$section( 'home', $p . 'weather', __( '天气色调', 'tenkinoko' ), __( '晴天沿用原图色调。雨天使用独立插画，可按需叠加淡色雨幕。', 'tenkinoko' ), $device );
 		$range( $p . 'saturation', __( '晴天饱和度', 'tenkinoko' ), 118, 0, 250, '%' );
 		$range( $p . 'brightness', __( '晴天亮度', 'tenkinoko' ), 100, 0, 200, '%' );
-		$range( $p . 'rain_saturation', __( '雨天饱和度', 'tenkinoko' ), 56, 0, 250, '%' );
-		$range( $p . 'rain_brightness', __( '雨天亮度', 'tenkinoko' ), 66, 0, 200, '%' );
 		$add( $p . 'rain_tint', __( '雨幕颜色', 'tenkinoko' ), 'color', '#18577e' );
-		$range( $p . 'rain_opacity', __( '雨幕不透明度', 'tenkinoko' ), 27, 0, 100, '%' );
+		$range( $p . 'rain_opacity', __( '雨幕不透明度', 'tenkinoko' ), 0, 0, 100, '%' );
 
-		$section( 'home', $p . 'quote', __( '晴雨台词', 'tenkinoko' ), __( '回车换行。标题中的 {weather} 随天气替换为晴天或雨天短句。删除占位符可显示固定文字。', 'tenkinoko' ), $device );
+		$section( 'home', $p . 'quote', __( '天气台词', 'tenkinoko' ), __( '回车换行。标题中的 {weather} 随天气替换为对应短句。删除占位符可显示固定文字。', 'tenkinoko' ), $device );
 		$add( $p . 'show_quote', __( '显示标题', 'tenkinoko' ), 'toggle', $native[ $p . 'show_quote' ] );
 		$add( $p . 'title', __( '标题', 'tenkinoko' ), 'textarea', $native[ $p . 'title' ] );
 		$add( $p . 'sun_text', __( '晴天短句', 'tenkinoko' ), 'text', $native[ $p . 'sun_text' ] );
 		$add( $p . 'rain_text', __( '雨天短句', 'tenkinoko' ), 'text', $native[ $p . 'rain_text' ] );
+		$add( $p . 'cloudy_text', __( '阴天短句', 'tenkinoko' ), 'text', $native[ $p . 'cloudy_text' ] );
+		$add( $p . 'snowy_text', __( '雪天短句', 'tenkinoko' ), 'text', $native[ $p . 'snowy_text' ] );
 		$add( $p . 'quote_color', __( '台词颜色', 'tenkinoko' ), 'color', '#ffffff' );
 		$range( $p . 'opacity', __( '文字不透明度', 'tenkinoko' ), 100, 0, 100, '%' );
 		$select( $p . 'align', __( '对齐方式', 'tenkinoko' ), 'left', array(
@@ -102,10 +102,47 @@ function tenkinoko_build_studio_schema() {
 		$type( $key . '_', ...$values );
 	}
 
-	$section( 'motion', 'effects', __( '动态效果', 'tenkinoko' ), __( '沿用主题原有的播放时机和系统“减少动态效果”偏好。关闭雨滴仍会保留晴雨切换和雨天色调。', 'tenkinoko' ) );
+	$section( 'motion', 'effects', __( '动态效果', 'tenkinoko' ), __( '首页入场和雨雪粒子遵循系统的“减少动态效果”偏好。', 'tenkinoko' ) );
 	$add( 'motion', __( '启用主题动效', 'tenkinoko' ), 'toggle', $native['motion'] );
-	$add( 'rain', __( '首页雨滴', 'tenkinoko' ), 'toggle', $native['rain'] );
 	$add( 'progress', __( '文章阅读进度条', 'tenkinoko' ), 'toggle', true );
+	$labels = tenkinoko_weather_labels();
+	$section( 'weather', 'weather', __( '天气运行模式', 'tenkinoko' ), __( '默认天气用于固定模式、未覆盖的时段和实时识别失败时。强制天气会暂时停用访客切换，不清除已保存的偏好。', 'tenkinoko' ) );
+	$select( 'weather_mode', __( '运行模式', 'tenkinoko' ), $native['weather_mode'], array( 'fixed' => __( '固定天气', 'tenkinoko' ), 'schedule' => __( '时段天气', 'tenkinoko' ), 'live' => __( '实时天气', 'tenkinoko' ) ) );
+	$select( 'weather_default', __( '默认天气', 'tenkinoko' ), $native['weather_default'], $labels );
+	$select( 'weather_lock', __( '强制天气', 'tenkinoko' ), $native['weather_lock'], array( 'off' => __( '不强制', 'tenkinoko' ) ) + $labels );
+	$add( 'weather_manual', __( '允许访客手动切换', 'tenkinoko' ), 'toggle', $native['weather_manual'] );
+
+	/* translators: %s: WordPress site time zone. */
+	$section( 'weather', 'schedule', __( '天气时段', 'tenkinoko' ), sprintf( __( '网站时区 %s。按开始时间生效，结束时间不计入。结束早于开始表示跨午夜。空白时段沿用默认天气。', 'tenkinoko' ), wp_timezone_string() ) );
+	$add( 'weather_schedule_snow', __( '允许雪天参与时段', 'tenkinoko' ), 'toggle', $native['weather_schedule_snow'] );
+	$add( 'weather_schedule', __( '每日时段', 'tenkinoko' ), 'schedule', $native['weather_schedule'] );
+
+	$section( 'weather', 'snow', __( '智能雪天', 'tenkinoko' ), __( '全站雪天活动优先于强制天气和手动偏好。智能识别仅在当地正在降雪时覆盖基础模式。关闭识别后，实时模式遇到降雪使用默认天气。', 'tenkinoko' ) );
+	$add( 'weather_smart_snow', __( '智能雪天识别', 'tenkinoko' ), 'toggle', $native['weather_smart_snow'] );
+	$add( 'weather_event', __( '全站雪天活动', 'tenkinoko' ), 'toggle', $native['weather_event'] );
+
+	$section( 'weather', 'particles', __( '全站天气粒子', 'tenkinoko' ), __( '强度控制雨雪的密度和透明度。内页仅在页首显示。智能适配会按实际表现调整数量、分辨率和帧率。', 'tenkinoko' ) );
+	$select( 'weather_quality', __( '动画性能等级', 'tenkinoko' ), $native['weather_quality'], array( 'auto' => __( '自动适配', 'tenkinoko' ), 'eco' => __( '节能模式', 'tenkinoko' ), 'high' => __( '高画质模式', 'tenkinoko' ) ) );
+	$add( 'rain', __( '启用雨雪粒子', 'tenkinoko' ), 'toggle', $native['rain'] );
+	$add( 'particle_adaptive', __( '智能性能适配', 'tenkinoko' ), 'toggle', $native['particle_adaptive'] );
+	foreach ( array( 'home' => __( '首页', 'tenkinoko' ), 'news' => __( 'NEWS 页首', 'tenkinoko' ), 'post' => __( '文章页首', 'tenkinoko' ) ) as $scene => $label ) {
+		$prefix = 'particle_' . $scene . '_';
+		$add( $prefix . 'enabled', $label, 'toggle', $native[ $prefix . 'enabled' ] );
+		/* translators: %s: page name */
+		$range( $prefix . 'intensity', sprintf( __( '%s强度', 'tenkinoko' ), $label ), $native[ $prefix . 'intensity' ], 0, 100, '%' );
+	}
+	foreach ( tenkinoko_particle_settings() as $mode => $params ) {
+		$prefix = 'particle_' . $mode . '_';
+		$range( $prefix . 'count', __( '粒子数量', 'tenkinoko' ), $params['count'], 0, 300 );
+		$range( $prefix . 'speed', __( '下落速度', 'tenkinoko' ), $params['speed'], 20, 200, '%' );
+		$range( $prefix . 'scale', __( '粒子大小', 'tenkinoko' ), $params['scale'], 30, 200, '%' );
+		$range( $prefix . 'opacity', __( '粒子透明度', 'tenkinoko' ), $params['opacity'], 10, 100, '%' );
+		$range( $prefix . 'wind', __( '横向风力', 'tenkinoko' ), $params['wind'], -100, 100, '%' );
+		$range( $prefix . 'mobile', __( '移动端数量比例', 'tenkinoko' ), $params['mobile'], 10, 100, '%' );
+	}
+	$section( 'weather', 'light_weather', __( '轻量天气氛围', 'tenkinoko' ), __( '仅调整搜索页、404 和普通页面的局部色彩。保留原插画和自定义配色，不添加动态效果。', 'tenkinoko' ) );
+	$add( 'weather_light', __( '启用轻量配色', 'tenkinoko' ), 'toggle', $native['weather_light'] );
+
 	$section( 'motion', 'navigation', __( '页面过渡', 'tenkinoko' ), __( '在支持跨文档过渡的浏览器中，通过站内链接和浏览器前进、后退查看。缓存恢复时的光带只在首页和 NEWS 之间出现。', 'tenkinoko' ) );
 	$add( 'page_on', __( '站内页面过渡', 'tenkinoko' ), 'toggle', $native['page_on'] );
 	$range( 'page_duration', __( '首页与 NEWS 淡出', 'tenkinoko' ), 240, 50, 4000, 'ms', 10 );
@@ -127,9 +164,6 @@ function tenkinoko_build_studio_schema() {
 	$add( 'search_title', __( '搜索页标题', 'tenkinoko' ), 'text', $native['search_title'] );
 	$add( 'lost_title', __( '404 标题', 'tenkinoko' ), 'text', $native['lost_title'] );
 	$add( 'lost_note', __( '404 提示', 'tenkinoko' ), 'text', $native['lost_note'] );
-	$section( 'advanced', 'weather', __( '自动天气', 'tenkinoko' ), __( '使用访客设备的本地时间，手动切换的优先级更高。晴天开始时间必须早于雨天。', 'tenkinoko' ) );
-	$range( 'morning', __( '晴天开始', 'tenkinoko' ), $native['morning'], 0, 22, ':00' );
-	$range( 'evening', __( '雨天开始', 'tenkinoko' ), $native['evening'], 1, 23, ':00' );
 	$section( 'advanced', 'sharing', __( '首页分享', 'tenkinoko' ), __( '画面说明由两端共用，留空时采用桌面主图的替代文字。社交卡片使用桌面主图，页面描述默认取站点副标题。', 'tenkinoko' ) );
 	$add( 'description', __( '页面描述', 'tenkinoko' ), 'textarea', $native['description'] );
 	$add( 'alt', __( '画面说明', 'tenkinoko' ), 'text', $native['alt'] );

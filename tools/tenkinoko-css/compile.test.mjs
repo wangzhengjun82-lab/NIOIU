@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import postcss from 'postcss';
 import { compile } from './compile.mjs';
 
@@ -30,6 +30,16 @@ for (const file of files) {
     assert.equal(compile(css).css, css);
   });
 }
+
+test('local images in theme stylesheets exist, including responsive and rainy variants', () => {
+  for (const file of [...files, 'studio/studio.css']) {
+    const url = new URL(file, assets);
+    const css = readFileSync(url, 'utf8');
+    for (const [, path] of css.matchAll(/url\(\s*['"]?(\.\.\/images\/[^'"\s)]+)/g)) {
+      assert.ok(existsSync(new URL(path, url)), file + ' references missing ' + path);
+    }
+  }
+});
 
 test('index views keep shared, mixed and unknown selectors', () => {
   const shared = '.tk-entry:hover,.tk-news-sky{color:red}.tk-title-caption-extra{color:blue}';

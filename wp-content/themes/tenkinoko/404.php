@@ -5,22 +5,13 @@
  * @package Tenkinoko
  */
 
-$theme_url = get_template_directory_uri();
-$news_url  = tenkinoko_news_permalink();
-
-wp_enqueue_style(
-	'tenkinoko-404',
-	$theme_url . '/assets/css/404.css',
-	array( 'tenkinoko-interior' ),
-	(string) filemtime( get_template_directory() . '/assets/css/404.css' )
-);
-
+$news_url = tenkinoko_news_permalink();
 get_header();
 ?>
 <section class="tk-lost" aria-labelledby="tk-lost-title">
-	<header class="tk-lost-intro">
+	<header>
 		<h1 id="tk-lost-title">
-			<span class="tk-title-mark"><span>404</span></span>
+			<span class="tk-title-mark">404</span>
 			<span class="tk-title-caption"><?php echo esc_html( tenkinoko_setting( 'lost_title' ) ); ?></span>
 		</h1>
 		<p><?php echo esc_html( tenkinoko_setting( 'lost_note' ) ); ?></p>

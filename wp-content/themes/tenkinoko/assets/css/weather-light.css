@@ -1,0 +1,34 @@
+/* Opt-in only. Keep the original art, heading, link and text colours.
+   Studio's explicit palette on html:root body.tk-interior takes precedence. */
+@media (prefers-color-scheme: light) {
+	:where(html[data-weather="sunny"]) body.tk-interior {
+		--tk-faint: #ecf7fb;
+		--tk-rule: #cbdfe9;
+		--tk-paper: #fafdfd;
+		--weather-shore: #164b63;
+	}
+	:where(html[data-weather="cloudy"]) body.tk-interior {
+		--tk-faint: #edf1f3;
+		--tk-rule: #cfdadd;
+		--tk-paper: #f9faf9;
+		--weather-shore: #334d5a;
+	}
+	:where(html[data-weather="rainy"]) body.tk-interior {
+		--tk-faint: #e6f0f3;
+		--tk-rule: #bdd2da;
+		--tk-paper: #f4f9fa;
+		--weather-shore: #19394f;
+	}
+	:where(html[data-weather="snowy"]) body.tk-interior {
+		--tk-faint: #edf5fc;
+		--tk-rule: #d2e4f2;
+		--tk-paper: #f8fbff;
+		--weather-shore: #28506c;
+	}
+	html[data-weather] .tk-interior.search { --shore: var(--weather-shore); }
+	/* The 404 keeps its illustration. Tint the number and field, retaining focus styles. */
+	:where(html[data-weather]) body.tk-interior.error404 {
+		--tk-deep: var(--weather-shore);
+		--tk-field-border: var(--weather-shore);
+	}
+}

@@ -14,16 +14,16 @@ if ( $is_news ) {
 $show_mark = $is_news && 'news' === strtolower( trim( wp_strip_all_tags( $title ) ) );
 ?>
 <section class="tk-collection<?php if ( $is_news ) { echo ' tk-collection-news'; } ?>">
-	<header class="tk-collection-head tk-opening">
+	<header class="tk-collection-head">
 		<?php if ( $is_news ) : ?>
-			<span class="tk-news-sky" aria-hidden="true"></span>
+			<span class="tk-news-sky" aria-hidden="true"><span class="tk-sky-fade" hidden></span></span>
 		<?php elseif ( is_author() ) : ?>
 			<span class="tk-monogram" aria-hidden="true"><?php echo esc_html( wp_html_excerpt( get_queried_object()->display_name, 1 ) ); ?></span>
 		<?php endif; ?>
 		<div>
 			<?php if ( $show_mark ) : ?>
-				<h1 class="tk-title-mark"><span>NEWS</span></h1>
-				<p class="tk-title-caption kicker"><?php echo esc_html( tenkinoko_setting( 'caption' ) ); ?></p>
+				<h1 class="tk-title-mark">NEWS</h1>
+				<p class="tk-title-caption"><?php echo esc_html( tenkinoko_setting( 'caption' ) ); ?></p>
 			<?php else : ?>
 				<h1><?php echo wp_kses_post( $title ); ?></h1>
 			<?php endif; ?>
@@ -52,15 +52,7 @@ $show_mark = $is_news && 'news' === strtolower( trim( wp_strip_all_tags( $title 
 			}
 			?>
 		</div>
-		<?php
-		the_posts_pagination(
-			array(
-				'mid_size'  => 1,
-				'prev_text' => '← ' . esc_html__( '上一页', 'tenkinoko' ),
-				'next_text' => esc_html__( '下一页', 'tenkinoko' ) . ' →',
-			)
-		);
-		?>
+		<?php tenkinoko_posts_pagination(); ?>
 	<?php else : ?>
 		<?php get_template_part( 'template-parts/content', 'none' ); ?>
 	<?php endif; ?>
