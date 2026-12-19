@@ -142,14 +142,14 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 5px 12px;
-	font-size: 13px;
+	font-size: 14px;
 	color: var(--tk-blue);
 }
 .tk-search-meta time {
 	width: 100%;
 	white-space: nowrap;
 	font: 400 17px/2 Georgia, serif;
-	color: var(--tk-muted);
+	color: var(--tk-meta);
 	letter-spacing: .045em;
 }
 .tk-search-meta a {
@@ -245,7 +245,6 @@
 	.tk-search-hero .site-search input { min-height: 52px; padding-left: 14px; font-size: 16px; }
 	.tk-search-hero .site-search button { min-width: 92px; padding: 8px; gap: 10px; }
 	.tk-search-summary { flex-direction: column; padding-block: 32px 16px; gap: 6px; }
-	.tk-search-summary p { font-size: 13px; }
 	.tk-search-summary strong { font-size: 20px; }
 	.tk-search-card {
 		display: grid;
@@ -255,7 +254,7 @@
 	}
 	.tk-search-meta { grid-column: 1 / -1; align-items: center; }
 	.tk-search-meta time { width: auto; font-size: 14px; line-height: 26px; }
-	.tk-search-meta a { line-height: 26px; }
+	.tk-search-meta a { display: flex; align-items: center; min-width: 44px; min-height: 44px; }
 	.tk-search-copy h3 { font-size: 20px; }
 	.tk-search-copy p { font-size: 14px; line-height: 1.75; margin-top: 7px; }
 	.tk-search-thumb { width: min(26vw, 134px); aspect-ratio: 1; margin-left: 16px; align-self: start; }

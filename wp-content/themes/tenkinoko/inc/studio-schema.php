@@ -95,7 +95,7 @@ function tenkinoko_build_studio_schema() {
 	foreach ( array(
 		'body'    => array( __( '全局正文', 'tenkinoko' ), 16, 400, 1.6, 0 ),
 		'heading' => array( __( '页面与内容标题', 'tenkinoko' ), 0, 0, 0, 0 ),
-		'reading' => array( __( '文章阅读', 'tenkinoko' ), 0, 450, 1.95, .018 ),
+		'reading' => array( __( '文章阅读', 'tenkinoko' ), 0, 450, 1.85, .018 ),
 		'nav'     => array( __( '导航', 'tenkinoko' ), 0, 600, 0, .11 ),
 	) as $key => $values ) {
 		$section( 'fonts', $key, array_shift( $values ), $type_note );
@@ -145,8 +145,8 @@ function tenkinoko_build_studio_schema() {
 
 	$section( 'motion', 'navigation', __( '页面过渡', 'tenkinoko' ), __( '在支持跨文档过渡的浏览器中，通过站内链接和浏览器前进、后退查看。缓存恢复时的光带只在首页和 NEWS 之间出现。', 'tenkinoko' ) );
 	$add( 'page_on', __( '站内页面过渡', 'tenkinoko' ), 'toggle', $native['page_on'] );
-	$range( 'page_duration', __( '首页与 NEWS 淡出', 'tenkinoko' ), 240, 50, 4000, 'ms', 10 );
-	$range( 'history_duration', __( '缓存恢复光带', 'tenkinoko' ), 580, 50, 4000, 'ms', 10 );
+	$range( 'page_duration', __( '首页与 NEWS 光影淡出', 'tenkinoko' ), 160, 50, 4000, 'ms', 10 );
+	$range( 'history_duration', __( '缓存恢复光带', 'tenkinoko' ), 320, 50, 4000, 'ms', 10 );
 	$section( 'motion', 'interaction', __( '悬停与焦点', 'tenkinoko' ), __( '快速过渡时长用于表单按钮、搜索结果和文章工具。首页箭头和封面图标保留各自的时长。', 'tenkinoko' ) );
 	$add( 'hover_on', __( '交互过渡', 'tenkinoko' ), 'toggle', true );
 	$range( 'hover_duration', __( '快速过渡时长', 'tenkinoko' ), 160, 50, 4000, 'ms', 10 );

@@ -9,7 +9,7 @@ if ( post_password_required() || ( ! comments_open() && ! have_comments() ) ) {
 	return;
 }
 ?>
-<section class="tk-comments" aria-labelledby="tk-comments-title" id="comments">
+<section class="tk-comments" aria-labelledby="tk-comments-title" id="comments" data-submit-progress="<?php esc_attr_e( '发送中…', 'tenkinoko' ); ?>">
 	<h2 id="tk-comments-title">
 		<?php
 		$count = get_comments_number();
@@ -46,7 +46,7 @@ if ( post_password_required() || ( ! comments_open() && ! have_comments() ) ) {
 		);
 		if ( is_singular( 'post' ) && ! is_user_logged_in() && ! get_option( 'comment_registration' ) ) {
 			if ( isset( $_GET['tk_received'] ) && is_string( $_GET['tk_received'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['tk_received'] ) ), 'tk_received_' . get_the_ID() ) ) {
-				echo '<p id="tk-received" role="status">' . esc_html__( '已收到你的评论，审核通过后会在这里显示。', 'tenkinoko' ) . '</p>';
+				echo '<p id="tk-received" role="status" tabindex="-1">' . esc_html__( '已收到你的评论，审核通过后会在这里显示。', 'tenkinoko' ) . '</p>';
 			}
 			$args = tenkinoko_guest_form( $args );
 		}

@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 function tenkinoko_motion_head() {
 	if ( tenkinoko_setting( 'motion' ) && tenkinoko_setting( 'page_on' ) ) {
-		echo '<style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>';
+		echo '<style media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; } :root { view-transition-name: none; }</style>';
 	}
 }
 
@@ -31,7 +31,7 @@ function tenkinoko_motion_css() {
 	}
 	if ( $enabled && tenkinoko_setting( 'page_on' ) ) {
 		if ( isset( $changes['page_duration'] ) ) {
-			$css .= '::view-transition-old(tk-rooftop),::view-transition-old(tk-news){animation-duration:' . $changes['page_duration'] . 'ms}';
+			$css .= '::view-transition-group(tk-rooftop),::view-transition-group(tk-news){animation-duration:' . $changes['page_duration'] . 'ms}';
 		}
 		if ( isset( $changes['history_duration'] ) ) {
 			$css .= ':root:active-view-transition-type(tk-restored)::view-transition-group(tk-news),:root:active-view-transition-type(tk-restored)::view-transition-group(tk-rooftop){animation-duration:' . $changes['history_duration'] . 'ms}';

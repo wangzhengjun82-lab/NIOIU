@@ -15,7 +15,7 @@
 | 正文、内页标题、阅读区、导航 | 24 | `body_ / heading_ / reading_ / nav_` 各加 `family / file / size / weight / height / spacing`，依次为字体、文件、字号、字重、行高、字间距。字号、字重、行高为 0 时沿用页面原样式。 |
 | 动效与阅读反馈 | 2 | `motion` 总开关，`progress` 文章阅读进度条。 |
 | 全站天气粒子 | 21 | `weather_quality` 选择画质档位。保留总开关 `rain` 与智能适配 `particle_adaptive`。`particle_home_`、`particle_news_`、`particle_post_` 各有 `enabled / intensity`，默认开启，强度分别为 100%、55%、30%。`particle_rain_` 和 `particle_snowy_` 分别保存 `count / speed / scale / opacity / wind / mobile`。见[粒子操作与默认值](../tenkinoko-weather/README.md#全站天气粒子)。 |
-| 站内页面过渡 | 3 | `page_on` 控制浏览器跨文档过渡。`page_duration` 为首页与 NEWS 淡出（240 ms），`history_duration` 为两页间缓存恢复光带（580 ms）。需浏览器支持并满足原有触发条件。 |
+| 站内页面过渡 | 3 | `page_on` 控制浏览器跨文档过渡。`page_duration` 为首页与 NEWS 光影淡出（160 ms），`history_duration` 为两页间缓存恢复光带（320 ms）。普通内页光影淡出为 140 ms。开启减少动态效果时不播放这些过渡。 |
 | 悬停与焦点 | 2 | `hover_on` 切换原交互过渡。`hover_duration` 修改 `--tk-fast`（160 ms），用于表单、搜索和文章工具。首页箭头等独立时长保持原值。 |
 | 首页入口、NEWS 和列表 | 4 | `enter / caption / per_page / excerpt` 对应首页文章入口、NEWS 副标题、每页篇数、自动摘要长度。入口需要已发布的文章列表页，副标题只在页面标题为 NEWS 时显示。 |
 | 文章 | 3 | `cover / minutes / speed` 对应独立特色图片、预计阅读时间、中日文每分钟字数。 |

@@ -1,3 +1,36 @@
+// Keep WordPress's native submission and keyboard shortcuts, including threaded replies.
+(() => {
+	const form = document.querySelector('.tk-comment-form');
+	const button = form?.querySelector('input[type="submit"]');
+	const progress = form?.closest('.tk-comments')?.dataset.submitProgress;
+	if (!button || !progress) return;
+
+	const label = button.value;
+	let pending;
+	function reset() {
+		if (!pending) return;
+		clearTimeout(pending);
+		pending = null;
+		form.removeAttribute('aria-busy');
+		button.removeAttribute('aria-disabled');
+		button.value = label;
+	}
+	window.addEventListener('submit', event => {
+		if (event.target !== form || event.defaultPrevented) return;
+		if (pending) {
+			event.preventDefault();
+			return;
+		}
+		// Keep focus on the submitter. A cancelled navigation may never reach pageshow.
+		form.setAttribute('aria-busy', 'true');
+		button.setAttribute('aria-disabled', 'true');
+		button.value = progress;
+		pending = setTimeout(reset, 15000);
+	});
+	window.addEventListener('pageshow', reset);
+	window.navigation?.addEventListener('navigateerror', reset);
+})();
+
 // Keep the draft in place when a guest needs to correct a field.
 (() => {
 	const form = document.querySelector('.tk-guest-form');

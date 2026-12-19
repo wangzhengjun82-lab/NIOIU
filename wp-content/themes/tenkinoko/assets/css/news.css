@@ -206,6 +206,7 @@
 .is-limited + .tk-collection-total { align-self: flex-start; line-height: 46px; }
 .is-limited + .tk-collection-total strong { line-height: 1; }
 @media (max-width: 680px) {
+	.tk-filters a { min-width: 44px; min-height: 44px; }
 	.tk-filters.is-limited {
 		grid-template-columns: 1fr auto;
 		flex-basis: 100%;
@@ -224,16 +225,18 @@
 	border-bottom: 1px solid var(--tk-rule);
 }
 .tk-entry-date { min-width: 5.5em; flex: none; color: var(--tk-blue); }
-.tk-entry-date time { display: flex; flex-direction: column; font: 13px/1.6 var(--tk-sans); letter-spacing: .12em; }
+.tk-entry-date time { display: flex; flex-direction: column; font: 14px/1.6 var(--tk-sans); letter-spacing: .12em; }
 .tk-entry-date strong { font: 400 clamp(28px,3.1vw,44px)/1.2 Georgia,serif; letter-spacing: .015em; }
 .tk-sticky { color: #a84a3e; font-size: 13px; }
 .tk-entry-copy { flex: 1; min-width: 0; }
-.tk-entry-meta { display: flex; flex-wrap: wrap; gap: 7px 14px; font-size: 13px; }
-.tk-entry-meta a { position: relative; z-index: 1; text-decoration: none; color: var(--tk-muted); }
+.tk-entry-meta { display: flex; flex-wrap: wrap; gap: 7px 14px; font-size: 14px; }
+.tk-entry-meta a { position: relative; z-index: 1; min-width: 0; text-decoration: none; color: var(--tk-meta); }
 .tk-entry-meta a:hover { text-decoration: underline; }
 .tk-entry h2 { margin: 5px 0; font: 650 clamp(21px,2.3vw,32px)/1.5 var(--tk-serif); }
 .tk-entry h2 a { color: var(--tk-ink); text-decoration: none; }
 .tk-entry h2 a::after { content: ""; position: absolute; inset: 0; }
+.tk-entry h2 a:focus-visible { outline: none; }
+.tk-entry h2 a:focus-visible::after { outline: 2px solid var(--tk-blue); outline-offset: 3px; }
 .tk-entry-arrow { color: var(--tk-blue); }
 .tk-entry-thumb {
 	flex: none;
@@ -254,7 +257,7 @@
 	line-height: 1.45;
 }
 .tk-collection-news .tk-entry-meta { letter-spacing: .045em; }
-.tk-collection-news .tk-entry-date time { color: var(--tk-muted); font-variant-numeric: tabular-nums; }
+.tk-collection-news .tk-entry-date time { color: var(--tk-meta); font-variant-numeric: tabular-nums; }
 .tk-collection-news .tk-entry-date strong { color: var(--tk-blue); }
 .tk-collection-news .tk-excerpt {
 	color: var(--news-copy);
@@ -279,7 +282,7 @@
 	.tk-collection:not(.tk-collection-news) .tk-entry-arrow { transition: transform .38s ease; }
 }
 
-@media (max-width: 680px) {
+@media (480px < width <= 680px) {
 	.date .tk-entry .tk-entry-thumb { width: 100%; }
 	.tk-entry-thumb img { max-height: 28vw; }
 	.tk-entry:is(.tk-entry-upright,.tk-entry-compact) {
@@ -304,6 +307,8 @@
 		justify-items: start;
 	}
 	.tk-entry-thumb:is(.tk-thumb-landscape,.tk-thumb-panorama) img { max-height: none; }
+}
+@media (max-width: 680px) {
 	.tk-interior.blog { --news-gap: 18px; }
 	.tk-collection-news .tk-collection-head { min-height: clamp(184px,48vw,224px); }
 	.tk-news-sky {
@@ -319,11 +324,40 @@
 	.tk-entry-arrow { display: none; }
 	.tk-entry-date { min-width: 3.4em; }
 	.tk-entry-date strong { font-size: 23px; }
-	.tk-entry-date time { font-size: 12px; }
+	.tk-entry-meta { gap: 2px 10px; }
+	.tk-entry-meta a { display: flex; align-items: center; min-width: 44px; min-height: 44px; max-width: 100%; }
 	.tk-excerpt { font-size: 14px; }
 	.tk-collection-head { min-height: 200px; padding-block: 28px; }
 	.tk-collection-head > div { max-width: 100%; }
 	.archive .tk-collection-head { --collection-mobile-veil: linear-gradient(#fffcf896,#fffcf896); }
 	.author .tk-collection-head { gap: 14px; }
 	.tk-collection-toolbar { padding-block: 18px 10px; }
+}
+@media (max-width: 480px) {
+	/* Give the title the whole measure, including on entries without artwork. */
+	.tk-collection .tk-entry {
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0 16px;
+		padding-block: 18px;
+	}
+	.tk-entry-copy { display: contents; }
+	.tk-entry .tk-entry-thumb {
+		order: -1;
+		width: 100%;
+		justify-items: center;
+		margin-bottom: 10px;
+	}
+	/* Keep the standard medium image eligible on low-density displays. */
+	.tk-entry-thumb img { max-width: min(100%, 300px); max-height: none; }
+	.tk-entry-thumb:is(.tk-thumb-upright,.tk-thumb-compact) img { max-height: 46vw; }
+	.tk-entry-date, .tk-entry-date time { display: flex; flex-direction: row; align-items: baseline; gap: 8px; }
+	.tk-entry-date strong { font-size: 20px; }
+	.tk-entry h2, .tk-entry .tk-excerpt { width: 100%; text-wrap: balance; }
+	.tk-entry h2 { margin: 4px 0 0; }
+}
+@media (max-width: 360px) {
+	/* 256 CSS pixels still fit the 768w thumbnail at 3x. */
+	.tk-entry-thumb img { max-width: min(100%, 256px); }
 }

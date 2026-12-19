@@ -28,12 +28,12 @@
 	flex-wrap: wrap;
 	gap: 5px 17px;
 	margin-top: 17px;
-	color: var(--tk-muted);
-	font-size: 13px;
+	color: var(--tk-meta);
+	font-size: 14px;
 }
 .tk-interior .tk-byline-author { font-weight: 680; }
 .tk-interior .tk-taxonomy { margin-top: 10px; }
-.tk-interior .tk-taxonomy a { color: var(--tk-muted); }
+.tk-interior .tk-taxonomy a { color: var(--tk-meta); }
 .tk-interior .tk-taxonomy:not(:has(a)) { display: none; }
 .tk-interior .tk-reading-cover {
 	max-width: 1024px;
@@ -64,7 +64,7 @@
 	--tk-prose-inset: max(0px, calc((100% - var(--tk-measure)) / 2));
 	display: flow-root;
 	min-width: 0;
-	font: 450 clamp(17px, 1.6vw, 19px)/1.94 var(--tk-serif);
+	font: 450 clamp(17px, 1.6vw, 18px)/1.85 var(--tk-serif);
 }
 .tk-interior .tk-prose > :first-child { margin-block-start: 0; }
 .tk-interior .tk-prose > :last-child { margin-block-end: 0; }
@@ -79,6 +79,7 @@
 .tk-interior .tk-prose h3 { font-size: clamp(21px, 2.5vw, 29px); }
 .tk-interior .tk-prose h4 { font-size: 1.13em; }
 .tk-interior .tk-prose :where(p, ul, ol, dl, pre, figure, blockquote, table) { margin-block: 0 1.25em; }
+.tk-interior .tk-prose :where(p) { margin-block-end: 1.1em; }
 .tk-interior .tk-prose :where(ol, ul) { padding-inline-start: 1.5em; }
 .tk-interior .tk-prose :where(ol, ul) :where(ol, ul) { margin-block: .2em .3em; }
 .tk-interior .tk-prose :where(figure, blockquote) { margin-inline: 0; }
@@ -93,7 +94,7 @@
 .tk-interior :where(.tk-prose, .tk-reading-cover) :where(figcaption, .wp-caption-text, cite) {
 	margin-top: 8px;
 	color: var(--tk-muted);
-	font: 13px/1.6 var(--tk-sans);
+	font: 14px/1.6 var(--tk-sans);
 }
 .tk-interior .tk-prose :where(img, video, iframe, audio, object, embed, canvas) { max-width: 100%; }
 .tk-interior .tk-prose :where(img, video) { height: auto; }
@@ -159,7 +160,7 @@
 .tk-interior .tk-related ul, .tk-interior .tk-comment-list, .tk-interior .tk-comment-list .children { list-style: none; margin: 0; padding: 0; }
 .tk-interior .tk-related li { border-bottom: 1px solid var(--tk-rule); }
 .tk-interior .tk-related a { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; padding: 10px 0; min-height: 44px; }
-.tk-interior .tk-related time { color: var(--tk-muted); font: 12px/1.5 var(--tk-mono); }
+.tk-interior .tk-related time { color: var(--tk-meta); font: 14px/1.5 var(--tk-mono); }
 .tk-interior .tk-comment-list .children { padding-inline-start: clamp(8px, 2.4vw, 23px); }
 .tk-interior .comment-body { padding-block: 13px; border-bottom: 1px solid var(--tk-rule); }
 .tk-interior .comment-author { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -195,8 +196,14 @@
 .tk-interior .tk-prose .wp-block-cover__image-background { height: 100%; }
 .tk-interior .tk-prose :is(.has-text-color,.has-background) code { color: inherit; }
 .tk-interior .tk-comments :is(.comment-meta a,.comment-reply-link) { text-decoration: none; }
+.tk-interior .tk-comments :is(.comment-reply-link, #cancel-comment-reply-link) {
+	display: inline-flex;
+	align-items: center;
+	min-width: 44px;
+	min-height: 44px;
+}
 .tk-interior .tk-comments .comment-metadata { margin: .6em 0; }
-.tk-interior .tk-comments .comment-metadata a { color: var(--tk-muted); font-size: 13px; }
+.tk-interior .tk-comments .comment-metadata a { color: var(--tk-meta); }
 .tk-comment-list .avatar { background: var(--tk-faint) url(../images/interior/daybreak.svg) center/60% no-repeat; }
 .tk-comment-form .submit { padding-inline: 26px; }
 .tk-interior .tk-comment-form .comment-form-comment { margin-top: 24px; }

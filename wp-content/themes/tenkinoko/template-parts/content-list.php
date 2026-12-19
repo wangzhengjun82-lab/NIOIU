@@ -4,12 +4,13 @@ $is_news   = is_home();
 $protected = post_password_required();
 $thumbnail = '';
 if ( ! $protected && has_post_thumbnail() ) {
-	$shape = tenkinoko_cover_shape();
-	$sizes = '(max-width: 680px) calc(90vw - 70px), (max-width: 1100px) 24vw, 264px';
+	$shape  = tenkinoko_cover_shape();
+	$narrow = '(max-width: 360px) min(90vw, 256px), (max-width: 480px) 300px, (max-width: 680px) calc(90vw - 70px), ';
+	$sizes  = $narrow . '(max-width: 1100px) 24vw, 264px';
 	if ( in_array( $shape, array( 'upright', 'compact' ), true ) ) {
-		$sizes = '(max-width: 680px) 18vw, (max-width: 1000px) 16vw, 160px';
+		$sizes = '(max-width: 480px) 46vw, (max-width: 680px) 18vw, (max-width: 1000px) 16vw, 160px';
 	} elseif ( is_date() ) {
-		$sizes = '(max-width: 680px) calc(90vw - 70px), 160px';
+		$sizes = $narrow . '160px';
 	}
 	$attributes = array( 'alt' => '', 'sizes' => $sizes );
 	if ( $is_news ) {

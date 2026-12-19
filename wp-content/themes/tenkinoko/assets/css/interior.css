@@ -8,6 +8,7 @@ body { --window: 100%; }
 	--tk-sheet: #ffffff;
 	--tk-ink: #163447;
 	--tk-muted: #516976;
+	--tk-meta: var(--tk-muted);
 	--tk-blue: #106b80;
 	--tk-deep: #164361;
 	--tk-faint: #edf6f6;
@@ -31,6 +32,9 @@ body { --window: 100%; }
 	overflow-wrap: anywhere;
 }
 
+@supports (color: color-mix(in srgb, black, white)) {
+	.tk-interior { --tk-meta: color-mix(in srgb, var(--tk-muted) 80%, var(--tk-ink)); }
+}
 .tk-interior *, .tk-interior ::before, .tk-interior ::after { box-sizing: border-box; }
 .tk-interior [hidden] { display: none !important; }
 .tk-interior :where(a) { color: var(--tk-blue); text-underline-offset: .22em; }
@@ -39,7 +43,8 @@ body { --window: 100%; }
 .tk-interior :where(h1) { text-wrap: pretty; }
 .tk-interior .tk-frame { width: min(calc(100% - 2 * var(--tk-margin)), var(--tk-canvas)); margin-inline: auto; }
 .tk-interior .tk-main { flex: 1; padding-block: clamp(32px, 6vw, 85px) clamp(56px, 8vw, 112px); }
-.tk-interior .tk-main:focus { outline: none; }
+.tk-interior #content:focus { outline: none; }
+.tk-interior #content:focus-visible:not(.tk-pointer-entry) h1 { text-decoration: underline 2px; text-underline-offset: .2em; }
 .tk-interior .tk-skip {
 	position: absolute;
 	inset: calc(var(--wp-admin--admin-bar--height, 0px) + 8px) auto auto var(--tk-margin);
@@ -277,34 +282,36 @@ body { --window: 100%; }
 
 @media (max-width: 760px) {
 	.tk-interior { --hill: url(../images/interior/hill-small.webp); }
-	.tk-interior .tk-site-search summary { min-width: 42px; justify-content: center; font-size: 0; gap: 4px; }
+	.tk-interior .tk-nav :is(a, .tk-submenu-button),
+	.tk-interior .tk-site-search summary { min-width: 44px; }
+	.tk-interior .tk-site-search summary { justify-content: center; font-size: 0; gap: 4px; }
 }
 @media (prefers-reduced-motion:no-preference) {
 	.tk-interior :where(.tk-button, .site-search button, .tk-comment-form .submit, .post-password-form input[type="submit"]) {
 		transition: background-color var(--tk-fast), border-color var(--tk-fast);
 	}
-	::view-transition-group(root) { animation-duration: .22s; }
-
-	/* Fade the captured page without repainting a moving mask over the viewport. */
-	::view-transition-group(tk-rooftop),
-	::view-transition-group(tk-news) { z-index: 1; }
-	::view-transition-new(root):only-child { animation: none; }
+	/* Animate light on the departing group without capturing the new page. */
+	::view-transition { pointer-events: none; }
+	::view-transition-old(tk-page),
 	::view-transition-old(tk-rooftop),
-	::view-transition-old(tk-news) {
-		mix-blend-mode: normal;
-		animation: tk-open-sky .24s ease-out both;
+	::view-transition-old(tk-news) { display: none; }
+	::view-transition-group(tk-page) {
+		background: #fffefa22;
+		animation: tk-open-sky .14s ease-out both;
+	}
+	::view-transition-group(tk-rooftop),
+	::view-transition-group(tk-news) {
+		z-index: 1;
+		background: linear-gradient(115deg, #162f4326, #ffe8b033 50%, #1c4b5e1a);
+		animation: tk-open-sky .16s ease-out both;
 	}
 	@keyframes tk-open-sky { to { opacity: 0; } }
 
 	/* On a cache hit, move a shaft of light across the restored scene without replaying the old page. */
-	:root:active-view-transition-type(tk-restored)::view-transition-old(tk-news),
-	:root:active-view-transition-type(tk-restored)::view-transition-old(tk-rooftop) {
-		display: none;
-	}
 	:root:active-view-transition-type(tk-restored)::view-transition-group(tk-news),
 	:root:active-view-transition-type(tk-restored)::view-transition-group(tk-rooftop) {
 		background: linear-gradient(98deg, transparent 32%, #b3e7ff12 40%, #fff3cf33 48%, #fff7db10 55%, transparent 68%);
-		animation: tk-passing-light .58s cubic-bezier(.22,.19,.66,.9) both;
+		animation: tk-passing-light .32s cubic-bezier(.22,.19,.66,.9) both;
 	}
 	:root:active-view-transition-type(tk-restored)::view-transition-group(tk-news) {
 		animation-direction: reverse;

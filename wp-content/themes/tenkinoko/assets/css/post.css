@@ -212,8 +212,7 @@
 	font-family: Georgia, 'Songti SC', SimSun, 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
 	--tk-measure: var(--tk-column);
 	--tk-heading-offset: var(--tk-pin);
-	font-size: clamp(17px, 1.5vw, 19px);
-	line-height: 1.95;
+	font-size: clamp(17px, 1.5vw, 18px);
 	letter-spacing: .018em;
 	line-break: strict;
 }
@@ -271,7 +270,7 @@
 	gap: 8px 20px;
 	margin-top: 40px;
 	color: var(--tk-muted);
-	font-size: 13px;
+	font-size: 14px;
 }
 .tk-post-notes:not(:has(a, time)) { display: none; }
 .tk-post-notes .tk-taxonomy { margin: 0; }
@@ -337,6 +336,7 @@
 }
 
 @media (max-width: 760px) {
+	.tk-post-notes .tk-taxonomy a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
 	.tk-post-intro { margin-bottom: 24px; }
 	.tk-post-intro .tk-byline { margin-top: 12px; gap: 6px 10px; }
 	.single-post .tk-reading-end .post-navigation .nav-links { grid-template-columns: minmax(0, 1fr); gap: 0; }
