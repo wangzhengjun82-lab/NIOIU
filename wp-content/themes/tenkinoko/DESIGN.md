@@ -12,7 +12,7 @@ Tenkinoko 2.1.0 是经典 WordPress 主题。首页显示天台、导航、搜�
 
 首页的晴、雨、阴、雪各用一张 16:9 的 WebP。桌面和手机可分别替换晴天主图、调整四景共用的焦点和标题，宽度不超过 600 px 时使用手机设置。默认使用系统字体，文章正文优先使用 Georgia、Songti SC、SimSun 和 Noto Serif SC。只有在设置面板选用本地 WOFF2 后才会加载自定义字体。
 
-首页默认晴天。原按钮按晴、雨、阴、雪循环，手动偏好保存七天，旁边的恢复按钮可清除偏好。首页、NEWS 和普通文章使用同一天气策略及按需加载的 Canvas 渲染器。首页保留近景，NEWS 在左侧标题附近淡化，文章仅在页首天空上方和两侧保留较淡的雨雪，滚入正文后停绘。开启减少动态效果时使用静态画面。固定、时段和实时模式共用同一状态。按网站时区调度，支持跨午夜。活动和强制天气优先，其次是访客偏好、智能雪天、当前模式和默认天气。轻量天气氛围默认关闭，开启后搜索、404 和普通独立页仅响应局部配色。自动识别、雪天活动和测试数据见[天气系统交付报告](../../../tools/tenkinoko-weather/README.md)。
+首页默认晴天。原按钮按晴、雨、阴、雪循环，手动偏好保存七天，旁边的恢复按钮可清除偏好。首页、NEWS 和普通文章共享天气策略。默认只有首页持续绘制雨雪，NEWS 与文章页首通过插画、配色及短暂过渡表现天气。Studio 可单独为两个普通页首开启粒子。节日 NEWS 可入场一次，文章页首保持静止。开启减少动态效果时使用静态画面。固定、时段和实时模式共用同一状态。按网站时区调度，支持跨午夜。活动和强制天气优先，其次是访客偏好、智能雪天、当前模式和默认天气。内页配色自动跟随天气，文章仅调整页首过渡。归档和独立页不发起天气查询。自动识别、雪天活动和测试数据见[天气系统交付报告](../../../tools/tenkinoko-weather/README.md)。
 
 - NEWS 的白色标题落在雨云下，晴、雨、阴、雪各有一张天台城市图。页首最小高度为视口宽度的 25%，限制在 240 至 460 像素。宽度不超过 680 像素时改为 48%，限制在 184 至 224 像素。长标题可撑高页首。
 - 分类归档使用街景，标签和作者归档使用桥景，日期归档与 404 使用水岸。普通文章以居中的标题、署名与云景引入正文，日期通往按月归档，页内目录按标题数量及正文长度生成。
@@ -29,7 +29,9 @@ Tenkinoko 2.1.0 是经典 WordPress 主题。首页显示天台、导航、搜�
 | `interior/news-sunbreak.webp`、`interior/lost-waterfront.webp`、`interior/lost-waterfront-wide.webp` | 归档和 404，来自本仓库 `663770e`。原主题说明把电影图像权利归于「天気の子」製作委員会。 |
 | `interior/news-sunlight.webp`、`interior/news-drizzle.webp` 及各自的 `-small.webp` | NEWS 晴雨图，尺寸为 2172 × 724 和 1440 × 480。晴天图由 image_gen 参考首页天台图生成，雨天图参考晴天城市图与首页天台图生成。需确认参考素材的授权范围。 |
 | `interior/hill.webp`、`interior/hill-small.webp` | 归档和阅读页街景，由 image_gen 根据下方提示词生成后转码，无第三方图片输入。 |
-| `search/search-light.webp`、`search/search-light-small.webp` | 搜索页共用的手掌与阳光画面，宽度不超过 700 px 时使用小图。仓库未记录可核实的公开使用许可。 |
+| `search/search-light.webp`、`search/search-light-small.webp` | 晴天搜索页使用列车驶过海上桥梁的插画，宽度不超过 700 px 时使用小图。 |
+| `search/search-{rainy,cloudy,snowy}`、`interior/lost-{sunny,rainy,snowy}` | 搜索页和 404 页的六幅天气插画，各有大小两档 WebP。阴天 404 沿用原河岸图。 |
+| `holidays/christmas/{news,post}`、`holidays/{christmas,spring,birthday}/{search,lost}` | 参考站长选定的各节日首页分别生成的八幅 AI 插画。节日内页宽度不超过 720 px 时选用 `-phone.webp`，其余使用桌面图。 |
 | `interior/daybreak.svg`、`interior/roofline.svg` | 评论头像底图与页面封面装饰。与首页按钮和天气图标同为手绘矢量，随主题代码使用 GPL-2.0-or-later。头像由 WordPress 原生设置控制。 |
 
 文章页的晴雨图见下方「特色图片」。
@@ -53,4 +55,4 @@ Ultra wide 3:1 panoramic anime background painting, a quiet Tokyo hillside neigh
 - 列表在 680 像素及以下把竖图与日期排在同一列，横图排在标题上方。独立页面在 760 像素及以下按标题、图片、正文排列。
 - 点击特色图片打开大图，按钮 1:1 切换到原尺寸，Esc 关闭。禁用 JavaScript 时保留通往媒体文件的普通链接。
 - 文章标题的 `post-clouds.webp` 与 `post-clouds-small.webp` 由 image_gen 根据文字生成，未输入第三方图片。两侧的水彩云层围出明亮的标题区，底部淡入纸色。窄屏保持云景比例，多行标题可向下延伸。
-- 文章雨天页首 `post-raindrops.webp` 和 `post-raindrops-small.webp` 由 image_gen 参考 NEWS 青灰暮雨版生成。屋顶天线、灰蓝雨幕和电线下的水滴留在两侧。`weather.js` 用 `body.is-raining` 切换静态背景，晴天与雨天共用同一标题布局。
+- 文章雨天页首 `post-raindrops.webp` 和 `post-raindrops-small.webp` 由 image_gen 参考 NEWS 青灰暮雨版生成。屋顶天线、灰蓝雨幕和电线下的水滴留在两侧。`masthead.js` 用 `body.is-raining` 切换静态背景，晴天与雨天共用同一标题布局。

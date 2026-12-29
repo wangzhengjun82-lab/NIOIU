@@ -13,7 +13,7 @@
 
 	// Keep direct visits, restored history, form focus and fragment targets native.
 	const main = document.getElementById('content');
-	if (main && !location.hash && document.referrer.startsWith(location.origin + '/') &&
+	if (main && !document.body.classList.contains('tk-preview') && !location.hash && document.referrer.startsWith(location.origin + '/') &&
 		performance.getEntriesByType('navigation')[0]?.type === 'navigate' &&
 		document.activeElement === document.body) {
 		try {
@@ -70,85 +70,222 @@
 		}
 	});
 
-	function closeMenus(except) {
-		for (const { button, menu } of toggles) {
-			if (button !== except && !menu.contains(except)) {
-				button.setAttribute('aria-expanded', 'false');
-				menu.hidden = true;
+	// On hybrid screens suppress the sticky :hover synthesized by a tap.
+	if (matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(any-hover: hover)').matches) {
+		const root = document.documentElement;
+		const mouse = event => {
+			if (event.pointerType !== 'mouse') return;
+			root.classList.remove('tk-touch');
+			document.removeEventListener('pointerover', mouse, true);
+		};
+		document.addEventListener('pointerdown', event => {
+			if (event.pointerType !== 'touch' || root.classList.contains('tk-touch')) return;
+			root.classList.add('tk-touch');
+			document.addEventListener('pointerover', mouse, { capture: true, passive: true });
+		}, { capture: true, passive: true });
+	}
+
+	const list = nav?.querySelector(':scope > ul');
+	const summary = search?.querySelector('summary');
+	const focus = element => element?.focus({ preventScroll: true });
+	function display(item, open) {
+		item.menu.hidden = !open;
+		item.button.setAttribute('aria-expanded', String(open));
+	}
+
+	// Close descendants before their parent. The inline menu is never a disclosure.
+	function closeMenus(except = null) {
+		for (const item of toggles) {
+			if (!item.button.hidden && !item.menu.hidden && item.button !== except && !item.menu.contains(except)) {
+				display(item, false);
 			}
 		}
 	}
 
-	nav?.querySelectorAll('.menu-item-has-children, .page_item_has_children').forEach((item, index) => {
-		const link = item.querySelector(':scope > a');
-		const menu = item.querySelector(':scope > ul');
-		if (!link || !menu) return;
-
+	function disclose(menu, link, index) {
 		menu.id ||= 'tk-nav-list-' + index;
 		const button = document.createElement('button');
 		button.type = 'button';
-		button.className = 'tk-submenu-button';
-		button.setAttribute('aria-label', nav.dataset.submenuLabel + ' · ' + link.textContent.trim());
 		button.setAttribute('aria-controls', menu.id);
-		button.setAttribute('aria-expanded', 'false');
-		menu.hidden = true;
-		link.after(button);
-		toggles.push({ button, menu });
-
+		const item = { button, menu };
+		if (link) {
+			button.className = 'tk-submenu-button';
+			button.setAttribute('aria-label', nav.dataset.submenuLabel + ' · ' + link.textContent.trim());
+		} else {
+			button.className = 'tk-menu-button';
+			button.textContent = nav.dataset.menuLabel;
+		}
+		display(item, false);
+		menu.before(button);
+		if (link) toggles.unshift(item);
+		else toggles.push(item);
 		button.addEventListener('click', () => {
 			const open = menu.hidden;
 			closeMenus(button);
-			menu.hidden = !open;
-			button.setAttribute('aria-expanded', String(open));
+			display(item, open);
+			// Keep top-level flyouts inside the viewport even at the right edge.
+			if (open && link && menu.parentElement.parentElement === list && !nav.classList.contains('tk-compact')) {
+				menu.style.removeProperty('--tk-offset');
+				const bounds = menu.getBoundingClientRect();
+				const shift = Math.max(12 - bounds.left, Math.min(0, document.documentElement.clientWidth - 12 - bounds.right));
+				if (shift) menu.style.setProperty('--tk-offset', shift + 'px');
+			}
 		});
-	});
+		return item;
+	}
 
-	nav?.addEventListener('keydown', (event) => {
-		if (event.key !== 'Escape') return;
-		const active = [...toggles].reverse().find(({ button, menu }) => !menu.hidden && (button === event.target || menu.contains(event.target)));
-		if (!active) return;
-		event.preventDefault();
-		active.button.click();
-		active.button.focus();
-	});
-	nav?.addEventListener('focusout', (event) => {
-		if (event.relatedTarget && !nav.contains(event.relatedTarget)) closeMenus(null);
-	});
-
-	search?.addEventListener('toggle', () => {
-		if (search.open) search.querySelector('input[type="search"]')?.focus();
-	});
-	search?.addEventListener('keydown', (event) => {
-		if (event.key !== 'Escape' || !search.open) return;
-		search.open = false;
-		search.querySelector('summary').focus();
-	});
-
-	document.addEventListener('click', (event) => {
-		if (!nav?.contains(event.target)) closeMenus(null);
-		if (search && !search.contains(event.target)) search.open = false;
-	});
-
-	const pendingSearches = new Map();
-	const progress = document.querySelector('.tk-site-head')?.dataset.searchProgress;
-	window.addEventListener('submit', (event) => {
-		const form = event.target;
-		if (event.defaultPrevented || !progress || !form.matches('.tk-interior .site-search')) return;
-
-		const button = form.querySelector('button[type="submit"]');
-		if (!button || pendingSearches.has(form)) return;
-
-		pendingSearches.set(form, [button, button.textContent]);
-		form.setAttribute('aria-busy', 'true');
-		button.disabled = true;
-		button.textContent = progress;
-	});
-	window.addEventListener('pageshow', () => {
-		for (const [form, [button, label]] of pendingSearches) {
-			form.removeAttribute('aria-busy');
-			button.disabled = false;
-			button.textContent = label;
+	// A flat menu can acquire its first button on resize, long after page load.
+	const canFold = list && (list.children.length > 2 || list.textContent.trim().length > 16 || list.querySelector('li > ul'));
+	if (canFold) {
+		for (const menu of list.querySelectorAll('li > ul')) {
+			const link = menu.parentElement.querySelector(':scope > a');
+			if (link) disclose(menu, link, toggles.length);
 		}
-		pendingSearches.clear();
+		// Preserve the original TOP / NEWS row. Only collapse menus that actually wrap.
+		let compact, width;
+		function fit(force = false) {
+			const bar = nav.parentElement;
+			if (!force && width === bar.clientWidth) return;
+			width = bar.clientWidth;
+			const active = document.activeElement;
+			const inside = nav.contains(active);
+			const wasOpen = compact && !compact.button.hidden && !list.hidden;
+			nav.classList.remove('tk-compact');
+			if (compact) compact.button.hidden = true;
+			list.hidden = false;
+			const wrap = list.offsetHeight > 56;
+			if (wrap) {
+				compact ||= disclose(list, null, 'main');
+				compact.button.hidden = false;
+				nav.classList.add('tk-compact');
+				display(compact, !!wasOpen || list.contains(active));
+			} else if (compact) {
+				display(compact, true);
+			}
+			if (!inside && !wasOpen) closeMenus();
+			if (inside && active.hidden) focus(list.querySelector('a'));
+		}
+		fit();
+		if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(nav.parentElement);
+		else window.addEventListener('resize', () => fit());
+		document.fonts?.ready.then(() => fit(true));
+
+		nav.addEventListener('keydown', event => {
+			if (event.key !== 'Escape' || event.isComposing) return;
+			const active = toggles.find(({ button, menu }) => !button.hidden && !menu.hidden &&
+				(button === event.target || menu.contains(event.target)));
+			if (!active) return;
+			event.preventDefault();
+			closeMenus(active.button);
+			display(active, false);
+			focus(active.button);
+		});
+		nav.addEventListener('focusout', event => {
+			if (event.relatedTarget && !nav.contains(event.relatedTarget)) closeMenus();
+		});
+	}
+
+	// Keep the focus change in the activating gesture. The asynchronous
+	// details toggle can miss the virtual keyboard and a quick Enter.
+	summary?.addEventListener('click', event => {
+		if (event.defaultPrevented || search.open) return;
+		const field = search.querySelector('input[type="search"]');
+		if (!field) return;
+		event.preventDefault();
+		search.open = true;
+		focus(field);
 	});
+	search?.addEventListener('focusout', event => {
+		if (event.relatedTarget && !search.contains(event.relatedTarget)) search.open = false;
+	});
+	search?.addEventListener('keydown', event => {
+		if (event.key !== 'Escape' || event.isComposing || !search.open) return;
+		event.preventDefault();
+		search.open = false;
+		focus(summary);
+	});
+
+	document.addEventListener('click', event => {
+		if (toggles.length && (!nav.contains(event.target) ||
+			(event.target.closest('a') && !event.ctrlKey && !event.metaKey && !event.shiftKey))) closeMenus();
+		if (search?.open && !search.contains(event.target)) {
+			search.open = false;
+			if (document.activeElement === document.body) focus(summary);
+		}
+	});
+	window.addEventListener('pagehide', () => {
+		closeMenus();
+		if (search?.open) search.open = false;
+	});
+
+	// Keep the browser's localized validation message available after its bubble closes.
+	// Allocate feedback before comment-reply starts observing added nodes.
+	let errorId = 0;
+	for (const field of document.querySelectorAll('.tk-comment-form :is(textarea,input[type="text"],input[type="email"],input[type="url"]), .post-password-form input[type="password"]')) {
+		const message = document.createElement('span');
+		const text = message.appendChild(document.createTextNode(''));
+		message.id = 'tk-field-error-' + ++errorId;
+		message.className = 'tk-field-error';
+		message.hidden = true;
+		field.after(message);
+		let description;
+		function clear() {
+			message.hidden = true;
+			field.removeAttribute('aria-invalid');
+			if (description) field.setAttribute('aria-describedby', description);
+			else field.removeAttribute('aria-describedby');
+			field.removeEventListener('input', refresh);
+			field.form?.removeEventListener('reset', clear);
+		}
+		function refresh() {
+			if (field.validity.valid) clear();
+			else text.data = field.validationMessage;
+		}
+		field.addEventListener('invalid', event => {
+			if (event.defaultPrevented || !field.validationMessage || field.getAttribute('aria-invalid') === 'true') return;
+			description = field.getAttribute('aria-describedby');
+			text.data = field.validationMessage;
+			field.setAttribute('aria-describedby', [description, message.id].filter(Boolean).join(' '));
+			field.setAttribute('aria-invalid', 'true');
+			message.hidden = false;
+			field.addEventListener('input', refresh);
+			field.form?.addEventListener('reset', clear);
+		});
+	}
+
+	const progress = document.querySelector('.tk-site-head')?.dataset.searchProgress;
+	for (const form of document.querySelectorAll('.tk-interior .site-search')) {
+		const button = form.querySelector('button[type="submit"]');
+		if (!progress || !button) continue;
+		const text = button.firstChild;
+		if (text?.nodeType !== Node.TEXT_NODE) continue;
+		const label = text.data;
+		let pending;
+		function reset() {
+			if (!pending) return;
+			clearTimeout(pending);
+			pending = null;
+			form.removeAttribute('aria-busy');
+			button.removeAttribute('aria-disabled');
+			button.style.removeProperty('inline-size');
+			text.data = label;
+			window.navigation?.removeEventListener('navigateerror', reset);
+			window.removeEventListener('pagehide', reset);
+		}
+		form.addEventListener('submit', event => {
+			if (event.defaultPrevented) return;
+			if (pending) {
+				event.preventDefault();
+				return;
+			}
+			// Preserve focus and the field width while the browser navigates.
+			button.style.inlineSize = button.getBoundingClientRect().width + 'px';
+			button.setAttribute('aria-disabled', 'true');
+			form.setAttribute('aria-busy', 'true');
+			text.data = progress;
+			pending = setTimeout(reset, 15000);
+			window.navigation?.addEventListener('navigateerror', reset);
+			window.addEventListener('pagehide', reset);
+		});
+	}
 })();

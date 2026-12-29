@@ -8,7 +8,10 @@ defined( 'ABSPATH' ) || exit;
 
 function tenkinoko_body_classes() {
 	$classes = array( 'tk-interior' );
-	if ( is_front_page() && 'rainy' === tenkinoko_initial_weather() ) {
+	if ( tenkinoko_setting( 'motion' ) && tenkinoko_setting( 'hover_on' ) ) {
+		$classes[] = 'tk-interact';
+	}
+	if ( is_front_page() && 'rainy' === tenkinoko_initial_weather() && ! tenkinoko_active_holiday( 'home' ) ) {
 		$classes[] = 'is-raining';
 	}
 	if ( ! tenkinoko_setting( 'motion' ) || ! tenkinoko_setting( 'rain' ) ) {
@@ -21,23 +24,35 @@ function tenkinoko_body_classes() {
 }
 
 /** The responsive picture always contains one complete composition. */
-function tenkinoko_scene( $device ) {
+function tenkinoko_scene( $device, $mode = 'sunny' ) {
 	static $scenes = array();
-	if ( ! isset( $scenes[ $device ] ) ) {
-		$id   = tenkinoko_setting( $device . '_background' );
+	$key = tenkinoko_scene_prefix( $device, $mode ) . 'background';
+	if ( ! isset( $scenes[ $key ] ) ) {
+		$id   = tenkinoko_setting( $key );
 		$file = $id ? tenkinoko_studio_media( $id, 'image' ) : false;
-		$scenes[ $device ] = array(
+		if ( ! $file && 'phone' === $device ) {
+			$desktop = tenkinoko_scene( 'desk', $mode );
+			if ( $desktop['id'] ) {
+				$scenes[ $key ] = $desktop;
+				return $desktop;
+			}
+		}
+		$scenes[ $key ] = array(
 			'id'    => $file ? $id : 0,
-			'image' => $file ? $file['url'] : get_theme_file_uri( TENKINOKO_DEFAULT_IMAGE ),
+			'image' => $file ? $file['url'] : tenkinoko_scene_stock( $mode, $device ),
 		);
 	}
-	return $scenes[ $device ];
+	return $scenes[ $key ];
 }
 
 function tenkinoko_scene_alt( $sharing = false, $weather = 'sunny' ) {
 	$alt = tenkinoko_setting( 'alt' );
 	if ( '' !== $alt ) {
 		return $alt;
+	}
+	$id = tenkinoko_scene( 'desk', $weather )['id'];
+	if ( $id ) {
+		return get_post_meta( $id, '_wp_attachment_image_alt', true );
 	}
 	$descriptions = array(
 		'rainy'  => __( '天野阳菜站在天台上，远处是深色雨云。', 'tenkinoko' ),
@@ -47,17 +62,13 @@ function tenkinoko_scene_alt( $sharing = false, $weather = 'sunny' ) {
 	if ( isset( $descriptions[ $weather ] ) ) {
 		return $descriptions[ $weather ];
 	}
-	$id = tenkinoko_scene( 'desk' )['id'];
-	if ( $id ) {
-		return get_post_meta( $id, '_wp_attachment_image_alt', true );
-	}
 	return $sharing ? __( '天野阳菜背对镜头站在天台上，望向穿过云层的阳光。', 'tenkinoko' ) : __( '天野阳菜站在天台上，望向穿过云层的阳光。', 'tenkinoko' );
 }
 
 /** Keep the original weather selectors, line breaks and highlighted full stop. */
-function tenkinoko_print_quote( $device ) {
+function tenkinoko_print_quote( $device, $title = null ) {
 	$p    = $device . '_';
-	$text = tenkinoko_setting( $p . 'title' );
+	$text = $title ?? tenkinoko_setting( $p . 'title' );
 	$stop = str_ends_with( $text, '。' );
 	if ( $stop ) {
 		$text = substr( $text, 0, -strlen( '。' ) );
@@ -66,7 +77,8 @@ function tenkinoko_print_quote( $device ) {
 		if ( $line ) {
 			echo '<br>';
 		}
-		foreach ( explode( '{weather}', $content ) as $index => $part ) {
+		$parts = null === $title ? explode( '{weather}', $content ) : array( $content );
+		foreach ( $parts as $index => $part ) {
 			if ( $index ) {
 				foreach ( tenkinoko_weather_labels() as $weather => $label ) {
 					// Existing quote fields and icon classes use the original short names.
@@ -95,7 +107,18 @@ function tenkinoko_render_quote() {
 	if ( ! tenkinoko_setting( 'desk_show_quote' ) && ! tenkinoko_setting( 'phone_show_quote' ) ) {
 		return;
 	}
+	// All enabled titles travel in cacheable HTML. The same attribute that commits the
+	// decoded scene selects the visible title, even on an ordinary snowy day.
+	$calendar = tenkinoko_holiday_config( 'home' );
 	echo '<h1>';
+	if ( $calendar ) {
+		foreach ( $calendar['rules'] as $rule ) {
+			printf( '<span class="tk-quote tk-quote-holiday tk-quote-%s">', esc_attr( $rule['id'] ) );
+			tenkinoko_print_quote( 'desk', tenkinoko_setting( $rule['id'] . '_title' ) );
+			echo '</span>';
+		}
+		echo '<span class="tk-quote tk-quote-weather">';
+	}
 	if ( tenkinoko_has_two_quotes() ) {
 		foreach ( array( 'desk', 'phone' ) as $device ) {
 			printf( '<span class="tk-quote tk-quote-%s">', esc_attr( $device ) );
@@ -104,6 +127,9 @@ function tenkinoko_render_quote() {
 		}
 	} else {
 		tenkinoko_print_quote( 'desk' );
+	}
+	if ( $calendar ) {
+		echo '</span>';
 	}
 	echo '</h1>';
 }
@@ -164,10 +190,15 @@ function tenkinoko_palette_css() {
 		$css .= "$body :is(.tk-nav,.tk-site-foot,.tk-main,.sky-content) a:not(.tk-button,.sky-enter){color:var(--tk-link)}";
 	}
 	if ( isset( $changes['color_hover'] ) ) {
-		$css .= "$body :is(.tk-nav,.tk-site-foot,.tk-main,.sky-content) a:not(.tk-button):is(:hover,:focus-visible){color:var(--tk-hover)}";
+		$link = "$body :is(.tk-nav,.tk-site-foot,.tk-main,.sky-content) a:not(.tk-button)";
+		$hover = str_replace( 'html:root', 'html:root:not(.tk-touch)', $link );
+		$css  .= "$link:focus-visible{color:var(--tk-hover)}@media(hover:hover) and (pointer:fine){{$hover}:hover{color:var(--tk-hover)}}";
 	}
 	if ( isset( $changes['color_button'] ) ) {
-		$css .= "$body :is(.tk-button,.site-search button,.tk-comment-form .submit,.post-password-form input[type=submit]):not(:hover,:active){background:var(--tk-button);border-color:var(--tk-button)}";
+		$button = "$body :is(.tk-button,.site-search button,.tk-comment-form .submit,.post-password-form input[type=submit])";
+		$paint  = '{background:var(--tk-button);border-color:var(--tk-button)}';
+		$css   .= "$button:not(:hover,:active)$paint";
+		$css   .= "@media(hover:none),(pointer:coarse){{$button}:not(:active)$paint}";
 	}
 	return $css;
 }
@@ -187,8 +218,13 @@ function tenkinoko_scene_css( $device, &$faces ) {
 	if ( isset( $c[ $p . 'fit' ] ) ) {
 		$image .= 'object-fit:' . $get( 'fit' ) . ';';
 	}
-	if ( isset( $c[ $p . 'focus_x' ] ) || isset( $c[ $p . 'focus_y' ] ) ) {
-		$image .= '--roof-focus:' . $get( 'focus_x' ) . '% ' . $get( 'focus_y' ) . '%;';
+	// Scope the crop to the picture itself. Both compositions coexist during a dissolve.
+	foreach ( array_keys( tenkinoko_weather_labels() ) as $mode ) {
+		$prefix = tenkinoko_scene_prefix( $device, $mode );
+		if ( isset( $c[ $prefix . 'focus_x' ] ) || isset( $c[ $prefix . 'focus_y' ] ) ) {
+			$focus = tenkinoko_setting( $prefix . 'focus_x' ) . '% ' . tenkinoko_setting( $prefix . 'focus_y' ) . '%';
+			$css  .= ".sky-stage [data-sky=$mode] .sky-image{--roof-focus:$focus}";
+		}
 	}
 	if ( isset( $c[ $p . 'brightness' ] ) || isset( $c[ $p . 'saturation' ] ) ) {
 		$css .= '.sky-stage [data-sky="sunny"] .sky-image{filter:saturate(' . $get( 'saturation' ) . '%) brightness(' . $get( 'brightness' ) . '%)}';
@@ -225,7 +261,7 @@ function tenkinoko_scene_css( $device, &$faces ) {
 	if ( ! $css ) {
 		return '';
 	}
-	$media = 'desk' === $device ? '@media not all and (max-width:600px)' : '@media(max-width:600px)';
+	$media = ( 'desk' === $device ? '@media not all and ' : '@media ' ) . TENKINOKO_PHONE_SCENE;
 	return $media . '{' . $css . '}';
 }
 

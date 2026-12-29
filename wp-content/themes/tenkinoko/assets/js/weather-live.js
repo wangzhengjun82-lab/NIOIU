@@ -62,6 +62,8 @@
 	}
 
 	config.live = {key, read, query, cancel};
+	// Colour-only pages can read observations from other tabs. Never start a lookup here.
+	if (config.scene === 'light') return;
 	function loaded() {
 		requestAnimationFrame(() => {
 			const start = () => { ready = true; config.refresh?.(); };
@@ -69,5 +71,6 @@
 			else setTimeout(start, 0);
 		});
 	}
-	window.addEventListener('load', loaded, {once:true});
+	if (document.readyState !== 'complete') window.addEventListener('load', loaded, {once:true});
+	else loaded();
 })();

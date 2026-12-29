@@ -3,7 +3,7 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const base = 'http://localhost/wordpress/';
-const pages = {home:'',news:'news/',post:process.env.TK_POST || '2026/12/14/layout-test-riverside-walk/',search:'?s=test',lost:'tk-404-acceptance/'};
+const pages = {home:'',news:'news/',post:process.env.TK_POST || '2026/12/14/layout-test-riverside-walk/',search:'?s=test',lost:'tk-404-acceptance/',archive:'?cat=1'};
 const {execFileSync}=require('node:child_process');
 const render=(url,settings)=>execFileSync(process.env.TK_PHP||'D:/xampp/php/php.exe',['-r',`define('WP_USE_THEMES',true);
 [$path,$settings]=json_decode(stream_get_contents(STDIN),true);
@@ -20,6 +20,9 @@ add_filter('pre_option_tenkinoko_studio',static fn()=>['version'=>TENKINOKO_STUD
 add_filter('redirect_canonical','__return_false');
 add_filter('pre_option_timezone_string',static fn()=>'Asia/Shanghai');
 if ( 'studio-fixture' === $path ) {
+	// Render the administrator's navigation in this CLI process only.
+	$admins=get_users(['role'=>'administrator','number'=>1,'fields'=>'ID']);
+	wp_set_current_user((int)$admins[0]);
 	require_once get_template_directory().'/inc/studio-admin.php';
 	tenkinoko_studio_assets();
 	tenkinoko_studio_page();
@@ -28,12 +31,12 @@ if ( 'studio-fixture' === $path ) {
 }
 wp();
 require ABSPATH.WPINC.'/template-loader.php';`],{input:JSON.stringify([url,settings]),encoding:'utf8',maxBuffer:4000000});
-const timed = {weather_mode:'schedule', weather_light:true};
+const timed = {weather_mode:'schedule'};
 const smart = {...timed,weather_smart_snow:true};
 const live = {weather_mode:'live',weather_default:'cloudy'};
 const key = 'tenkinoko:weather:'+base;
 const cache = new Map();
-const artwork = /\/images\/(weather\/|interior\/(?:news-(?:sunlight|drizzle|overcast|snow)|post-(?:clouds|raindrops|overcast|snow)))/;
+const artwork = /\/images\/(weather\/|search\/search-|interior\/(?:lost-|news-(?:sunlight|drizzle|overcast|snow)|post-(?:clouds|raindrops|overcast|snow)))/;
 
 async function run(browser) {
 	const page = await browser.newPage({viewport:{width:1280,height:800},timezoneId:'America/Los_Angeles',colorScheme:'light'});
@@ -139,13 +142,14 @@ async function run(browser) {
 		await visit(id,smart);
 		await scene('snowy');
 		if (id==='home') await cached();
-		else assert.equal((await resources()).filter(s=>artwork.test(s)).length, ['news','post'].includes(id)?1:0, id);
+		else assert.equal((await resources()).filter(s=>artwork.test(s)).length, 1, id);
 		if (['search','lost'].includes(id)) {
-			assert.equal(await variable(),'#f8fbff');
+			assert.equal(await variable(),'#f5f8fd');
 			assert.equal(await page.locator('canvas').count(),0);
 			assert.equal((await resources()).filter(s=>/weather(-particles)?\.(m?js)/.test(s)).length,0);
 			const light = await page.evaluate(()=>tenkinokoWeather);
-			assert.equal(light.scene,'light');
+			assert.equal(light.scene,id);
+			assert(light.masthead);
 			assert(!light.effects && !light.particles && !light.scenes);
 		}
 	}
@@ -156,7 +160,7 @@ async function run(browser) {
 	await page.locator('.weather-auto').click();
 	await scene('snowy');
 	assert.equal(queries,1);
-	console.log('PASS shared actual snow across five templates, manual override, lightweight colour without art, Canvas or engine');
+	console.log('PASS shared actual snow across five templates, manual override, one matching static illustration without Canvas or particle engine');
 
 	await reset();
 	reply = {weather:'rainy',observed:true};
@@ -203,22 +207,50 @@ async function run(browser) {
 	assert.equal(queries,4);
 	console.log('PASS non-snow keeps schedule, live mode uses observation, negative cache, disabled snow ignores observation');
 
-	for (const id of ['search','lost']) {
+	await reset();
+	await visit('archive',live);
+	await scene('cloudy');
+	assert.equal(await variable(),'#f3f5f6');
+	assert.equal(await page.evaluate(()=>tenkinokoWeather.scene),'light');
+	assert.equal((await resources()).filter(s=>artwork.test(s)).length,0);
+	assert.equal(await page.locator('canvas').count(),0);
+	await page.waitForTimeout(350);
+	assert.equal(queries,4);
+	await page.evaluate(k=>{
+		localStorage.setItem(k+':current',JSON.stringify({weather:'rainy',expires:Date.now()+600000}));
+		window.dispatchEvent(new StorageEvent('storage',{key:k+':current'}));
+	},key);
+	await scene('rainy');
+	assert.equal(await variable(),'#eff5f8');
+	await reset();
+	console.log('PASS archive reuses cached weather without a lookup, weather image or canvas');
+
+	for (const id of ['news','post','search','lost']) {
 		await visit(id,{});
-		assert(await page.evaluate(()=>!window.tenkinokoWeather && !document.documentElement.dataset.weather));
-		assert.equal((await resources()).filter(s=>artwork.test(s)||/weather(-particles)?\.(m?js)/.test(s)).length,0);
+		await page.waitForFunction(()=>document.documentElement.style.getPropertyValue('--masthead-image'));
+		assert.equal((await resources()).filter(s=>artwork.test(s)).length,1);
+		assert.equal((await resources()).filter(s=>/weather(-particles)?\.(m?js)/.test(s)).length,0);
+		for (const [mode,paper] of Object.entries({sunny:'#fafdfd',cloudy:'#f3f5f6',rainy:'#eff5f8',snowy:'#f5f8fd'})) {
+			await choose(mode);
+			await scene(mode);
+			assert.equal(await variable('--weather-paper'),paper);
+			assert.equal(await variable(),id==='post'?'#fffefa':paper);
+		}
+		await reset();
 		assert.equal(await page.locator('canvas').count(),0);
-		await visit(id,{weather_light:true,weather_default:'snowy',color_paper:'#ffefd0',color_rule:'#104555'});
+		await visit(id,{weather_default:'snowy',color_paper:'#ffefd0',color_rule:'#104555'});
+		await scene('snowy');
 		assert.equal((await variable()).toLowerCase(),'#ffefd0');
 		assert.equal((await variable('--tk-rule')).toLowerCase(),'#104555');
 	}
 	await page.emulateMedia({colorScheme:'dark'});
 	await visit('search',{});
 	const paper=await variable(),shore=await variable('--shore');
-	await visit('search',{weather_light:true,weather_default:'snowy'});
+	await visit('search',{weather_default:'snowy'});
+	await scene('snowy');
 	assert.deepEqual([await variable(),await variable('--shore')],[paper,shore]);
 	assert.deepEqual(errors,[]);
-	console.log('PASS default off, custom palette, dark preference and console');
+	console.log('PASS four automatic palettes, unchanged article paper, custom palette, dark preference and console');
 }
 // The narrow panel disables the preview iframe. Use the real schema and assets,
 // leaving all editing in the draft. check.php covers nonce, permission and storage.
@@ -231,7 +263,7 @@ async function checkStudio(browser) {
 	const body = '<!doctype html><meta charset="utf-8"><link href="wp-includes/css/dashicons.css" rel="stylesheet">' +
 		'<link href="'+assets+'studio/studio.css" rel="stylesheet"><script src="wp-includes/js/dist/hooks.min.js"></script>' +
 		'<script src="wp-includes/js/dist/i18n.min.js"></script><body>'+render('studio-fixture',{})+
-		'<script src="'+assets+'js/weather-schedule.js"></script><script src="'+assets+'studio/studio.js"></script>';
+		'<script src="'+assets+'js/weather-schedule.js"></script><script src="'+assets+'studio/avatars.js"></script><script src="'+assets+'studio/studio.js"></script>';
 	await p.route('**/*',r=>{
 		if (r.request().method() !== 'GET' || !r.request().url().startsWith(base)) return r.abort();
 		if (r.request().url() === base+'studio-fixture') return r.fulfill({contentType:'text/html',body});
@@ -239,7 +271,7 @@ async function checkStudio(browser) {
 	});
 	await p.goto(base+'studio-fixture');
 	await p.locator('.ts-nav').getByText('天气设置').click();
-	assert.equal(await p.locator('.ts-nav button').count(),8);
+	assert.equal(await p.locator('.ts-nav button').count(),10);
 	assert.equal(await p.getByText('搜索页晴雨时段').count(),0);
 	assert(!await p.locator('.ts-day-strip').isVisible());
 	await p.locator('#ts-weather_mode').selectOption('schedule');

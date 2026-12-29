@@ -73,7 +73,8 @@
 #tk-studio .ts-heading { justify-content:space-between; margin-bottom:4px }
 #tk-studio .ts-editor { margin-top:18px }
 #tk-studio .ts-segment { display:inline-flex; padding:3px; gap:2px; background:#e4e9eb; border-radius:9px }
-#tk-studio .ts-settings>.ts-segment { margin-top:17px }
+#tk-studio .ts-framing { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:17px }
+#tk-studio .ts-framing select { min-width:100px }
 #tk-studio .ts-segment button { border:0; padding:6px 16px; color:var(--muted); background:none; min-height:30px; border-radius:6px }
 #tk-studio .ts-segment button[aria-pressed=true] { color:var(--brand); background:white; box-shadow:0 1px 3px #143d4214 }
 #tk-studio .ts-card { background:white; border:1px solid var(--line); border-radius:13px; margin-bottom:13px; scroll-margin-top:140px }
@@ -99,6 +100,7 @@
 #tk-studio input[type=number] { width:77px; text-align:center; font-size:13px; font-variant-numeric:tabular-nums; padding-inline:3px }
 #tk-studio .ts-box small { min-width:21px; font-size:11px; color:var(--muted) }
 #tk-studio .ts-thumb { flex:none; width:112px; height:80px; object-fit:cover; border-radius:8px; background:#eef3f4 }
+#tk-studio .ts-avatar { width:64px; height:64px; border-radius:50%; object-fit:cover }
 #tk-studio .ts-auto { color:var(--brand); background:var(--tint); border-radius:4px; margin-left:7px; padding:2px 4px; font-size:11px }
 #tk-studio :is(.ts-image,.ts-font) .ts-box { justify-content:flex-start; flex-wrap:wrap }
 #tk-studio .ts-upload { display:grid; justify-items:start; gap:6px; min-width:0 }
@@ -106,6 +108,14 @@
 #tk-studio .ts-actions { justify-content:flex-end; padding-top:10px }
 #tk-studio .ts-actions button { font-size:12px }
 #tk-studio .ts-weather-note { padding:10px 12px; background:#eff7f7; border-radius:8px; margin:10px 0 3px }
+#tk-studio .ts-meteo { margin-top:16px; padding:16px 0 4px; border-top:1px solid var(--line) }
+#tk-studio .ts-meteo-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:7px }
+#tk-studio .ts-meteo-heading span { background:#edf1f3; color:var(--muted); padding:2px 9px; font-size:12px; border-radius:12px }
+#tk-studio .ts-meteo-heading .is-set { color:var(--brand); background:var(--tint) }
+#tk-studio .ts-meteo p + .ts-meteo-heading { margin-top:16px; padding-top:16px; border-top:1px solid var(--line) }
+#tk-studio .ts-meteo-heading a { color:inherit; text-underline-offset:3px }
+#tk-studio .ts-meteo input { width:100%; margin-top:10px }
+#tk-studio .ts-meteo .ts-actions { flex-wrap:wrap }
 #tk-studio .ts-day-strip { display:flex; height:14px; border-radius:5px; overflow:hidden; background:#edf1f2; margin-top:20px }
 #tk-studio .ts-day-strip span { background:var(--sky); flex-basis:0 }
 #tk-studio .ts-wx-sunny { --sky:#e9b457 }
@@ -203,3 +213,49 @@
 }
 @media(max-width:782px) { #tk-studio { --offset:46px; margin-top:8px } }
 @media(max-width:600px) { #tk-studio { --offset:0px } }
+
+/* Local portrait library */
+#tk-studio :is(.ta-drop,.ta-counts,.ta-head,.ta-actions,.ta-zoom,.ta-pages,.ta-strip) { display:flex; gap:12px; align-items:center }
+#tk-studio .ta-drop { justify-content:space-between; flex-wrap:wrap; padding:18px; background:#f5faf9; border:1px dashed #9dc9be; border-radius:11px }
+#tk-studio .ta-drop.ta-over { background:var(--tint); border-color:var(--brand) }
+#tk-studio .ta-drop p { font-size:12px; margin-top:3px }
+#tk-studio .ta-counts { margin:17px 0 10px }
+#tk-studio .ta-counts span { color:var(--brand); background:var(--tint); font-size:12px; padding:2px 10px; border-radius:15px }
+#tk-studio .ta-grid { display:grid; gap:10px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+#tk-studio .ta-item { position:relative; padding:20px 4px 7px; border:1px solid var(--line); border-radius:10px; text-align:center }
+#tk-studio button.ta-view { display:flex; flex-direction:column; width:100%; border:0; padding:7px; gap:8px; font-size:12px }
+#tk-studio .ta-view span { max-width:100%; overflow:hidden; text-overflow:ellipsis }
+#tk-studio .ta-portrait { display:block; max-width:100%; height:auto; aspect-ratio:1; border-radius:50%; object-fit:cover; background:var(--tint) }
+#tk-studio button.ta-more { position:absolute; top:0; right:0; padding:5px; width:32px; min-height:30px; color:var(--muted); background:none; border:0 }
+#tk-studio .ta-tag { position:absolute; top:5px; left:8px; color:var(--brand); font-size:11px }
+#tk-studio button.ta-toggle { border:none; background:none; font-size:12px; font-weight:400; color:var(--muted); padding:4px; min-height:32px }
+#tk-studio button.ta-toggle::before { content:""; width:25px; height:15px; border-radius:12px; background:radial-gradient(circle at 7.5px 50%,white 5px,transparent 5.8px) #94a4a8 }
+#tk-studio button.ta-toggle[aria-checked=true]::before { background:radial-gradient(circle at 17.5px 50%,white 5px,transparent 5.8px) var(--brand) }
+#tk-studio .ta-pages { margin-top:14px; justify-content:center; font-size:13px; color:var(--muted) }
+#tk-studio .ta-pages button { padding:6px 9px }
+#tk-studio .ta-empty { text-align:center; padding:18px 0 }
+#tk-studio .ta-foot { font-size:12px; margin-top:13px }
+#tk-studio .ta-feedback { font-size:13px; color:var(--brand); overflow-wrap:anywhere }
+#tk-studio .ta-feedback:not(:empty) { margin-top:10px }
+#tk-studio :is(.ta-error,.ta-delete) { color:#a43126 }
+#tk-studio .ta-dialog { width:min(460px,94vw); max-height:90dvh; border:none; border-radius:15px; box-shadow:0 20px 80px #09292633; padding:22px; color:var(--ink); text-align:center }
+#tk-studio .ta-dialog::backdrop { background:#102e3b75 }
+#tk-studio .ta-head { justify-content:space-between; margin-bottom:14px }
+#tk-studio .ta-detail .ta-portrait { margin:0 auto 14px }
+#tk-studio .ta-detail strong { overflow-wrap:anywhere }
+#tk-studio .ta-detail p { margin-top:6px }
+#tk-studio .ta-actions { flex-wrap:wrap; justify-content:flex-end; padding-top:18px; margin-top:18px; border-top:1px solid var(--line) }
+#tk-studio .ta-actions .ta-delete { margin-right:auto }
+#tk-studio .ta-strip { overflow:auto; gap:7px; margin-bottom:12px; padding:4px 3px 8px }
+#tk-studio button.ta-mini { padding:3px; border-radius:50%; flex:0 0 50px }
+#tk-studio :is(.ta-mini,.ta-view)[aria-pressed=true] { outline:2px solid var(--brand); background:var(--tint) }
+#tk-studio .ta-crop { position:relative; width:min(256px,100%); margin:auto; overflow:hidden; border-radius:6px; background:#eff4f4 }
+#tk-studio .ta-crop canvas { cursor:grab; touch-action:none; display:block; width:100%; height:auto }
+#tk-studio .ta-crop canvas:active { cursor:grabbing }
+#tk-studio .ta-crop::after { content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none; box-shadow:0 0 0 60px #10282f98; border:1px solid white }
+#tk-studio .ta-zoom { margin:12px auto; justify-content:center; color:var(--muted) }
+#tk-studio .ta-zoom input { accent-color:var(--brand); width:min(48%,190px) }
+@container editor (max-width:405px) {
+	#tk-studio .ta-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+	#tk-studio .ta-drop button { width:100% }
+}

@@ -20,7 +20,13 @@ function tenkinoko_weather_scene() {
 	if ( is_singular( 'post' ) ) {
 		return 'post';
 	}
-	return tenkinoko_setting( 'weather_light' ) && ( is_search() || is_404() || is_page() ) ? 'light' : '';
+	if ( is_search() ) {
+		return 'search';
+	}
+	if ( is_404() ) {
+		return 'lost';
+	}
+	return is_archive() || is_singular() ? 'light' : '';
 }
 
 function tenkinoko_enqueue_assets() {
@@ -51,8 +57,9 @@ function tenkinoko_enqueue_assets() {
 		wp_enqueue_style( 'tenkinoko-reading-style', $assets . '/css/reading.css', array( 'tenkinoko-interior' ), (string) filemtime( $path . '/css/reading.css' ) );
 		if ( is_singular( 'post' ) ) {
 			wp_enqueue_style( 'tenkinoko-post', $assets . '/css/post.css', array( 'tenkinoko-reading-style' ), (string) filemtime( $path . '/css/post.css' ) );
+			add_filter( 'render_block_core/image', 'tenkinoko_image_zoom_preference', 10, 2 );
 		}
-		if ( tenkinoko_show_reading_cover() ) {
+		if ( tenkinoko_show_reading_cover() || tenkinoko_has_post_images() ) {
 			wp_enqueue_style( 'tenkinoko-cover', $assets . '/css/cover.css', array( 'tenkinoko-reading-style' ), (string) filemtime( $path . '/css/cover.css' ) );
 		}
 		if ( ! is_attachment() && ! post_password_required() ) {
@@ -60,20 +67,78 @@ function tenkinoko_enqueue_assets() {
 		}
 	}
 	$scene = tenkinoko_weather_scene();
-	if ( 'light' === $scene ) {
+	if ( $scene && ! $front ) {
 		wp_add_inline_style( 'tenkinoko-interior', file_get_contents( $path . '/css/weather-light.css' ) );
-	} elseif ( $scene ) {
+	}
+	if ( $scene && tenkinoko_weather_controller_needed( $scene ) ) {
 		wp_enqueue_script( 'tenkinoko-weather', get_theme_file_uri( 'assets/js/weather.js' ), array(), filemtime( get_theme_file_path( 'assets/js/weather.js' ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	}
 	if ( 'news' === $scene || 'post' === $scene ) {
 		$handle = is_home() ? 'tenkinoko-news' : 'tenkinoko-post';
 		wp_add_inline_style( $handle, file_get_contents( $path . '/css/masthead.css' ) );
 	}
-	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
-		wp_enqueue_script( 'comment-reply' );
+	if ( ! $front && is_singular() && ! post_password_required() && ( comments_open() || get_comments_number() ) ) {
+		wp_enqueue_style( 'tenkinoko-comments', $assets . '/css/comments.css', array( 'tenkinoko-reading-style' ), (string) filemtime( $path . '/css/comments.css' ) );
+		if ( comments_open() && get_comments_number() && get_option( 'thread_comments' ) && ( is_user_logged_in() || ! get_option( 'comment_registration' ) ) ) {
+			wp_enqueue_script( 'comment-reply' );
+		}
 	}
 }
 add_action( 'wp_enqueue_scripts', 'tenkinoko_enqueue_assets' );
+
+/** Reserve the collapsed index before the footer script checks rendered headings. */
+function tenkinoko_expect_post_index() {
+	$content = get_the_content();
+	$count   = preg_match_all( '/<h[2-4]\b/i', $content );
+	return $count >= 5 || ( $count >= 3 && mb_strlen( wp_strip_all_tags( $content ), 'UTF-8' ) >= 480 );
+}
+
+/** Core renders an explicit opt-out the same as a plain unlinked image. */
+function tenkinoko_image_zoom_preference( $html, $block ) {
+	if ( false !== ( $block['attrs']['lightbox']['enabled'] ?? null ) || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+		return $html;
+	}
+	$image = new WP_HTML_Tag_Processor( $html );
+	if ( $image->next_tag( 'img' ) ) {
+		$image->set_attribute( 'data-tk-no-zoom', '' );
+		return $image->get_updated_html();
+	}
+	return $html;
+}
+
+/** Posts can have a gallery without a separate featured image. */
+function tenkinoko_has_post_images() {
+	if ( ! is_singular( 'post' ) || post_password_required() ) {
+		return false;
+	}
+	$content = get_post()->post_content;
+	return false !== stripos( $content, '<img' ) || has_block( 'core/gallery', $content )
+		|| has_block( 'core/post-featured-image', $content ) || has_shortcode( $content, 'gallery' );
+}
+
+/**
+ * Share the same ~2x cover on narrow phones, even at 3x DPR. Keep the
+ * original WordPress image, attributes, desktop srcset and viewer URL.
+ */
+function tenkinoko_phone_cover( $html ) {
+	if ( ! $html || ! class_exists( 'WP_HTML_Tag_Processor' ) || ! preg_match( '/^\s*<img\s[^>]+>\s*$/i', $html ) ) {
+		return $html;
+	}
+	$image = new WP_HTML_Tag_Processor( $html );
+	if ( ! $image->next_tag( 'IMG' ) ) {
+		return $html;
+	}
+	$set = $image->get_attribute( 'srcset' );
+	// Use only a candidate actually supplied by WordPress or the site's CDN.
+	if ( ! is_string( $set ) || ! preg_match( '/(?:^|,\s*)([^,\s]+) 768w(?:,|$)/', $set, $match ) ) {
+		return $html;
+	}
+	$url = esc_url( $match[1] );
+	if ( ! $url ) {
+		return $html;
+	}
+	return '<picture><source media="(max-width:430px) and (min-resolution:2dppx)" srcset="' . $url . '">' . $html . '</picture>';
+}
 
 /** Keep the author's in-text placement when a post reuses its NEWS thumbnail. */
 function tenkinoko_show_reading_cover() {
@@ -129,7 +194,7 @@ function tenkinoko_posts_pagination() {
 function tenkinoko_interior_fallback_menu() {
 	?>
 	<ul class="tk-menu">
-		<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">TOP</a></li>
+		<li><a class="tk-home-link" href="<?php echo esc_url( home_url( '/' ) ); ?>">TOP</a></li>
 		<?php wp_list_pages( array( 'title_li' => '', 'depth' => 2, 'exclude' => (string) get_option( 'page_on_front' ) ) ); ?>
 	</ul>
 	<?php
@@ -174,12 +239,25 @@ function tenkinoko_entry_terms( $taxonomy, $limit = 0 ) {
 	}
 }
 
-/** Estimate the whole post, counting Han characters and space-separated words. */
+/**
+ * Estimate the post's reading time from its effective text.
+ *
+ * Returns 0 when there is no meaningful text (for example an image-only post),
+ * which the template uses to hide the reading time.
+ */
 function tenkinoko_post_minutes() {
-	$text  = wp_strip_all_tags( strip_shortcodes( get_post_field( 'post_content', get_the_ID(), 'raw' ) ) );
-	$text  = html_entity_decode( $text, ENT_QUOTES, get_bloginfo( 'charset' ) );
+	$text = get_post_field( 'post_content', get_the_ID(), 'raw' );
+	$text = strip_shortcodes( $text );
+	// Drop script/style blocks together with their contents.
+	$text = preg_replace( '#<(script|style)\b[^>]*>.*?</\1>#is', ' ', $text );
+	$text = wp_strip_all_tags( $text );
+	$text = html_entity_decode( $text, ENT_QUOTES, get_bloginfo( 'charset' ) );
+
+	// Count Han/Hiragana/Katakana characters and remaining word-like sequences separately.
 	$words = preg_replace( '/[\p{Han}\p{Hiragana}\p{Katakana}]/u', ' ', $text, -1, $characters );
-	return (int) ceil( $characters / tenkinoko_setting( 'speed' ) + preg_match_all( '/[\p{L}\p{N}]+/u', $words ) / 220 );
+	$words = preg_match_all( '/[\p{L}\p{N}]+/u', $words );
+
+	return (int) ceil( $characters / tenkinoko_setting( 'speed' ) + $words / 220 );
 }
 
 /** Choose a composition using the displayed attachment, without generating hard crops. */

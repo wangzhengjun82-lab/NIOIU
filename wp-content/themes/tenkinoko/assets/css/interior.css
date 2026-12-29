@@ -16,10 +16,21 @@ body { --window: 100%; }
 	--tk-canvas: 1440px;
 	--tk-bar-height: 66px;
 	--tk-margin: clamp(18px, 5vw, 80px);
+	--tk-edge: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+	--tk-top: env(safe-area-inset-top, 0px);
+	--tk-bottom: env(safe-area-inset-bottom, 0px);
 	--tk-serif: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', SimSun, Georgia, serif;
 	--tk-sans: system-ui, 'Microsoft YaHei', sans-serif;
 	--tk-mono: ui-monospace, 'Cascadia Mono', monospace;
-	--tk-fast: 160ms ease;
+	/* Shared interaction timings. Weather and cross-document transitions are independent. */
+	--tk-ease: cubic-bezier(.2, 0, 0, 1);
+	--tk-out: cubic-bezier(.22, 1, .36, 1);
+	--tk-feedback: 160ms;
+	--tk-press: 100ms var(--tk-ease);
+	--tk-fast: var(--tk-feedback) var(--tk-ease);
+	--tk-standard: 240ms var(--tk-out);
+	--tk-image: 500ms var(--tk-out);
+	--tk-shift: 4px;
 	margin: 0;
 	min-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px));
 	min-height: calc(100svh - var(--wp-admin--admin-bar--height, 0px));
@@ -38,10 +49,23 @@ body { --window: 100%; }
 .tk-interior *, .tk-interior ::before, .tk-interior ::after { box-sizing: border-box; }
 .tk-interior [hidden] { display: none !important; }
 .tk-interior :where(a) { color: var(--tk-blue); text-underline-offset: .22em; }
-.tk-interior :where(a:hover) { color: var(--tk-deep); }
+@media (hover: hover) and (pointer: fine) {
+	:where(html:not(.tk-touch)) .tk-interior :where(a:hover) { color: var(--tk-deep); }
+}
+.tk-interior :where(.tk-main) a:where(:not(.tk-button,.wp-element-button)):active { color: var(--tk-deep); }
+.tk-interior :where(.tk-button):active { color: white; }
+.tk-interior :where(.tk-prose [id], .tk-comments [id]:target, #comments:target, #respond:target) {
+	scroll-margin-block-start: calc(16px + var(--wp-admin--admin-bar--height, 0px));
+}
+.tk-interior :where(.tk-site-foot a, .tk-nav a, .tk-site-search summary):focus-visible { outline-color: currentColor; }
 .tk-interior :where(:focus-visible) { outline: 2px solid var(--tk-blue); outline-offset: 4px; }
 .tk-interior :where(h1) { text-wrap: pretty; }
 .tk-interior .tk-frame { width: min(calc(100% - 2 * var(--tk-margin)), var(--tk-canvas)); margin-inline: auto; }
+@supports (padding: env(safe-area-inset-left)) {
+	.tk-interior .tk-frame { width: min(calc(100% - 2 * max(var(--tk-margin), var(--tk-edge) + 12px)), var(--tk-canvas)); }
+	.tk-interior .tk-site-head { padding-top: var(--tk-top); }
+	.tk-interior .tk-site-foot { padding-bottom: var(--tk-bottom); }
+}
 .tk-interior .tk-main { flex: 1; padding-block: clamp(32px, 6vw, 85px) clamp(56px, 8vw, 112px); }
 .tk-interior #content:focus { outline: none; }
 .tk-interior #content:focus-visible:not(.tk-pointer-entry) h1 { text-decoration: underline 2px; text-underline-offset: .2em; }
@@ -96,7 +120,6 @@ body { --window: 100%; }
 	text-decoration: none;
 }
 .tk-interior .tk-nav a { padding-inline: 4px; }
-.tk-interior .tk-nav a:hover,
 .tk-interior .tk-nav [aria-current="page"],
 .tk-interior:is(.archive,.single-post) .tk-nav .current_page_parent > a,
 .tk-interior .tk-nav .current-menu-ancestor > a {
@@ -106,6 +129,19 @@ body { --window: 100%; }
 	text-decoration-thickness: 2px;
 }
 .tk-interior .tk-nav ul ul { padding-inline-start: 10px; }
+.tk-interior .tk-nav li:has(> .tk-submenu-button) {
+	display: grid;
+	grid-template-columns: minmax(0,1fr) auto;
+	align-items: center;
+}
+.tk-interior .tk-nav li > .tk-submenu-button + ul { grid-column: 1 / -1; }
+.tk-interior .tk-nav li > .tk-submenu-button + ul,
+.tk-interior .tk-nav.tk-compact > ul { overscroll-behavior: contain; }
+.tk-interior .tk-nav button:active { opacity: .76; }
+.tk-interior .tk-site-search summary:active .tk-search-icon {
+	background-color: color-mix(in srgb, currentColor 25%, transparent);
+}
+.tk-interior .tk-nav a:active { text-decoration: underline; text-underline-offset: .6em; }
 .tk-interior .tk-submenu-button {
 	min-width: 32px;
 	min-height: 44px;
@@ -133,17 +169,82 @@ body { --window: 100%; }
 	width: max-content;
 	min-width: 145px;
 	max-width: min(240px, 70vw);
+	translate: var(--tk-offset, 0px) 0;
+	max-height: calc(100vh - 124px - var(--wp-admin--admin-bar--height, 0px));
+	max-height: calc(100dvh - 112px - var(--tk-top) - var(--tk-bottom) - var(--wp-admin--admin-bar--height, 0px));
+	overflow: auto;
 	padding: 5px 11px;
 	border: 1px solid var(--tk-rule);
 	background: var(--tk-sheet);
 	box-shadow: 0 7px 18px #18253a0e;
 }
+/* A long WordPress menu is a bounded disclosure, never a full-screen overlay. */
+.tk-interior .tk-menu-button {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	padding: 0 4px 0 31px;
+	min-height: 44px;
+	background: none;
+	border: 0;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--tk-ink);
+}
+.tk-interior:is(.blog,.home) .tk-menu-button { color: white; outline-color: white; }
+.tk-menu-button::before, .tk-menu-button::after {
+	content: "";
+	position: absolute;
+	left: 4px;
+	width: 17px;
+	height: 1.5px;
+	background: currentColor;
+	transform: translateY(-3px);
+}
+.tk-menu-button::after { transform: translateY(3px); }
+.tk-menu-button[aria-expanded="true"]::before { transform: rotate(45deg); }
+.tk-menu-button[aria-expanded="true"]::after { transform: rotate(-45deg); }
+.tk-interior .tk-nav.tk-compact > ul {
+	display: block;
+	position: absolute;
+	top: 100%;
+	left: 0;
+	z-index: 4;
+	width: min(100%, 340px);
+	max-height: calc(100vh - 124px - var(--wp-admin--admin-bar--height, 0px));
+	max-height: calc(100dvh - 112px - var(--tk-top) - var(--tk-bottom) - var(--wp-admin--admin-bar--height, 0px));
+	overflow: auto;
+	margin: 0;
+	padding: 8px 12px;
+	background: var(--tk-sheet);
+	border: 1px solid var(--tk-rule);
+}
+.tk-interior .sky-stage .tk-nav.tk-compact > ul { left: auto; right: 0; }
+.tk-interior .tk-nav.tk-compact > ul > li > .tk-submenu-button + ul {
+	position: static;
+	width: auto;
+	min-width: 0;
+	max-width: none;
+	max-height: none;
+	overflow: visible;
+	border: 0;
+	box-shadow: none;
+	translate: none;
+	padding: 0 0 0 14px;
+}
+.tk-interior .tk-nav.tk-compact ul :is(a,button) {
+	font-size: 14px;
+	text-shadow: none;
+	outline-offset: -2px;
+	outline-color: var(--tk-blue);
+}
+.tk-interior .tk-nav.tk-compact button.tk-submenu-button { min-width: 44px; }
+.tk-interior .tk-nav.tk-compact ul a { display: flex; }
 .tk-interior .tk-site-search summary {
 	gap: 12px;
 	list-style: none;
 }
 .tk-interior .tk-site-search summary::-webkit-details-marker { display: none; }
-.tk-interior .tk-site-search summary:hover,
 .tk-interior .tk-site-search[open] summary { color: var(--tk-blue); }
 .tk-interior .tk-search-icon {
 	position: relative;
@@ -201,7 +302,7 @@ body { --window: 100%; }
 	letter-spacing: .035em;
 	text-decoration: none;
 }
-.tk-interior :where(.tk-button, .site-search button, .tk-comment-form .submit, .post-password-form input[type="submit"]):is(:hover, :focus-visible) {
+.tk-interior :where(.tk-button, .site-search button, .tk-comment-form .submit, .post-password-form input[type="submit"]):focus-visible {
 	background: var(--tk-deep);
 	border-color: var(--tk-deep);
 	color: white;
@@ -209,6 +310,27 @@ body { --window: 100%; }
 .tk-interior :where(.tk-button, .site-search button, .tk-comment-form .submit, .post-password-form input[type="submit"]):active {
 	background: var(--tk-ink);
 	border-color: var(--tk-ink);
+}
+.tk-interior .site-search[aria-busy] button {
+	opacity: 1;
+	padding-inline: 0;
+	white-space: nowrap;
+	cursor: progress;
+	font-size: 13px;
+}
+.tk-interior :focus + .tk-field-error { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.tk-interior .tk-field-error {
+	display: block;
+	font: 14px/1.6 var(--tk-sans);
+	color: #973328;
+	margin-top: 6px;
+}
+.tk-interior :where(.tk-comment-form, .post-password-form) :is(input,textarea)[aria-invalid="true"] {
+	border-color: #973328;
+	outline-color: #973328;
+}
+.tk-interior :where(.tk-comment-form,.site-search,.post-password-form) :is(input,textarea):autofill {
+	caret-color: var(--tk-ink);
 }
 .tk-interior .tk-site-foot {
 	border-top: 1px solid var(--tk-rule);
@@ -230,7 +352,9 @@ body { --window: 100%; }
 	letter-spacing: .04em;
 	text-decoration: none;
 }
-.tk-foot-inner a:is(:hover,:focus-visible) { text-decoration: underline; }
+.tk-foot-inner a:focus-visible { text-decoration: underline; }
+.tk-foot-inner .weather-credit { white-space: nowrap; }
+.tk-foot-inner .weather-credit a { font-size: 12px; letter-spacing: 0; }
 .tk-foot-return {
 	display: flex;
 	align-items: center;
@@ -249,7 +373,7 @@ body { --window: 100%; }
 	letter-spacing: .08em;
 	text-decoration: none;
 }
-.tk-interior :where(.tk-path, .tk-text-link):hover { text-decoration: underline; }
+.tk-interior :where(.tk-path, .tk-text-link, .tk-foot-inner a):active { text-decoration: underline; }
 .tk-interior .tk-return-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 23px; }
 .tk-interior .tk-text-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 650; }
 
@@ -271,7 +395,39 @@ body { --window: 100%; }
 }
 .tk-interior :where(.pagination, .comments-pagination) .current,
 .tk-interior .tk-part-pages .current { background: var(--tk-blue); color: white; border-color: var(--tk-blue); }
-.tk-interior :where(.pagination, .comments-pagination, .tk-part-pages) a:hover { background: var(--tk-faint); }
+.tk-interior :where(.pagination, .comments-pagination, .tk-part-pages) a:active { background: var(--tk-faint); }
+
+@media (hover: hover) and (pointer: fine) {
+	:where(html:not(.tk-touch)) .tk-interior :is(.tk-nav a, .tk-site-search summary):hover { color: var(--tk-blue); }
+	:where(html:not(.tk-touch)) .tk-interior :is(.tk-nav ul ul a,.tk-nav.tk-compact a,.tk-foot-inner a,.tk-path,.tk-text-link):hover {
+		text-decoration: underline;
+	}
+	:where(html:not(.tk-touch)) .tk-interior :where(.pagination, .comments-pagination, .tk-part-pages) a:hover {
+		background: var(--tk-faint);
+	}
+	:where(html:not(.tk-touch)) .tk-interior :where(.tk-button, .site-search button, .tk-comment-form .submit, .post-password-form input[type="submit"]):where(:not(:disabled,[aria-disabled="true"],:active)):hover {
+		background: var(--tk-deep);
+		border-color: var(--tk-deep);
+		color: white;
+	}
+	/* The active page keeps the original underline. Other links draw one in place. */
+	.tk-nav:not(.tk-compact) > ul > li:not(.current-menu-ancestor,.current_page_parent) > a:not([aria-current]) {
+		position: relative;
+	}
+	.tk-nav:not(.tk-compact) > ul > li:not(.current-menu-ancestor,.current_page_parent) > a:not([aria-current])::after {
+		content: "";
+		position: absolute;
+		inset: auto 4px calc(50% - 1.2em);
+		height: 2px;
+		background: var(--tk-underline, currentColor);
+		transform-origin: left;
+		transform: scaleX(0);
+	}
+	:where(html:not(.tk-touch)) .tk-nav:not(.tk-compact) > ul > li:not(.current-menu-ancestor,.current_page_parent) > a:not([aria-current]):hover::after {
+		transform: scaleX(1);
+	}
+}
+.tk-interior:is(.home,.blog) .tk-nav { --tk-underline: var(--sun); }
 
 @media (max-width: 640px) {
 	.tk-interior { --tk-bar-height: 56px; }
@@ -286,9 +442,41 @@ body { --window: 100%; }
 	.tk-interior .tk-site-search summary { min-width: 44px; }
 	.tk-interior .tk-site-search summary { justify-content: center; font-size: 0; gap: 4px; }
 }
+@media (pointer: coarse) {
+	.tk-interior :is(.tk-nav > ul > li > a, .tk-site-search summary) { min-width: 44px; }
+	.tk-interior :where(.site-search, .tk-comment-form, .post-password-form) input {
+		scroll-margin-block: calc(28px + var(--tk-top)) calc(52px + var(--tk-bottom));
+	}
+}
 @media (prefers-reduced-motion:no-preference) {
-	.tk-interior :where(.tk-button, .site-search button, .tk-comment-form .submit, .post-password-form input[type="submit"]) {
-		transition: background-color var(--tk-fast), border-color var(--tk-fast);
+	.tk-interact :where(.tk-nav a, .tk-foot-inner a, .tk-path, .tk-text-link, .tk-related a,
+		.tk-comments a, .tk-prose a:not([class]), .tk-search-actions a, .tk-lost-news) { transition: color var(--tk-fast); }
+	.tk-interact :where(.pagination, .comments-pagination, .tk-part-pages) a {
+		transition: background-color var(--tk-fast), color var(--tk-fast);
+	}
+	.tk-interact .tk-menu-button::before,
+	.tk-interact :where(.tk-nav a, .tk-menu-button, .tk-submenu-button, .tk-filter-toggle, .tk-toc summary)::after {
+		transition: transform var(--tk-standard);
+	}
+	/* Skip the decorative line on a fly-by. Color and activation respond immediately. */
+	@media (hover: hover) and (pointer: fine) {
+		:where(html:not(.tk-touch)) .tk-interact .tk-nav > ul > li > a:hover::after { transition-delay: 40ms; }
+	}
+	.tk-interact :where(.tk-main .site-search input,.tk-comment-form textarea,.tk-comment-form input,.post-password-form input) {
+		transition: border-color var(--tk-fast);
+	}
+	.tk-interact :where(.tk-button, .site-search button, .tk-comment-form .submit, .post-password-form input[type="submit"]) {
+		transition: background-color var(--tk-fast), border-color var(--tk-fast), transform var(--tk-press);
+	}
+	.tk-interact :where(.site-search button, .tk-comment-form .submit, .post-password-form input[type="submit"]):where(:not(:disabled,[aria-disabled="true"])):active {
+		transform: scale(.985);
+	}
+	.tk-interact .tk-site-search[open] .tk-search-panel,
+	.tk-interact .tk-nav :is(.tk-menu-button,.tk-submenu-button)[aria-expanded="true"] + ul {
+		animation: tk-disclose var(--tk-fast);
+	}
+	@keyframes tk-disclose {
+		from { opacity: .65; }
 	}
 	/* Animate light on the departing group without capturing the new page. */
 	::view-transition { pointer-events: none; }

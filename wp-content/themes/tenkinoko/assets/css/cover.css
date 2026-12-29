@@ -66,11 +66,12 @@
 }
 .tk-enlarge > .tk-expand-icon { position: absolute; bottom: 0; right: 0; max-width: 100%; max-height: 100%; }
 .tk-interior .tk-enlarge:focus-visible { outline: 3px solid var(--tk-blue); outline-offset: -3px; }
-@media (hover:hover) {
-	.tk-enlarge:not(:hover,:focus-visible) > .tk-expand-icon { opacity: 0; }
+@media (hover:hover) and (pointer:fine) {
+	:where(html:not(.tk-touch)) .tk-enlarge:not(:hover,:focus-visible) > .tk-expand-icon { opacity: 0; }
 }
 @media (prefers-reduced-motion:no-preference) {
-	.tk-enlarge > .tk-expand-icon { transition: opacity .2s; }
+	.tk-interact .tk-enlarge > .tk-expand-icon { transition: opacity var(--tk-fast); }
+	.tk-interact .tk-viewer button { transition: background-color var(--tk-fast); }
 }
 .tk-viewer {
 	position: fixed;
@@ -128,3 +129,39 @@ html:has(.tk-viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 }
 
 .tk-interior.page:has(.tk-illustrated) .tk-main { padding-top: 0; }
+
+/* An article shares one image viewer across the cover and inline figures. */
+.single-post img[data-tk-zoom] { cursor: zoom-in; }
+.single-post .tk-viewer[open] {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+	color: white;
+	cursor: default;
+}
+.single-post .tk-viewer form { position: static; justify-content: flex-end; margin-bottom: 8px; }
+@media (hover:hover) and (pointer:fine) {
+	:where(html:not(.tk-touch)) .tk-viewer button:hover { background: #24516a; }
+}
+.tk-viewer button:active { background: #34677d; }
+.tk-viewer-canvas[aria-busy="true"] { cursor: progress; }
+.single-post .tk-viewer-canvas { overscroll-behavior: contain; }
+.single-post .tk-viewer-canvas:not(.is-original) { cursor: zoom-out; }
+.single-post .tk-viewer-caption {
+	text-align: center;
+	padding: 12px 10px 4px;
+	max-height: 18vh;
+	overflow: auto;
+	font-size: 14px;
+	line-height: 1.7;
+	letter-spacing: .035em;
+}
+.single-post .tk-viewer-caption:empty { padding-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+	.single-post .tk-viewer[data-motion][open] .tk-viewer-canvas {
+		animation: tk-view-image 200ms var(--tk-out);
+	}
+	@keyframes tk-view-image {
+		from { opacity: .5; transform: scale(.975); }
+	}
+}

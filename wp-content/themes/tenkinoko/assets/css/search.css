@@ -2,6 +2,7 @@
 	--search-art: url(../images/search/search-light.webp);
 	--shore: #16465a;
 }
+:root[data-masthead] .tk-interior.search { --search-art: var(--masthead-image, none); }
 .tk-interior.search .tk-main {
 	max-width: 1080px;
 	padding-block: 0 clamp(52px, 7vw, 96px);
@@ -63,6 +64,15 @@
 	font-size: 18px;
 	scroll-margin-top: 100px;
 }
+@supports (color: color-mix(in srgb, white, transparent)) {
+	@media (prefers-color-scheme: light) {
+		:where(html[data-weather]:not([data-holiday])) body.tk-interior.search {
+			--tk-sheet: color-mix(in srgb, var(--weather-paper, white) 70%, white);
+			--search-hover: color-mix(in srgb, var(--sun) 65%, white);
+			--search-active: color-mix(in srgb, var(--sun) 85%, var(--shore));
+		}
+	}
+}
 .tk-search-hero .site-search input::placeholder { color: var(--tk-muted); }
 .tk-search-hero .site-search button {
 	min-width: 108px;
@@ -71,8 +81,7 @@
 	color: var(--tk-ink);
 	letter-spacing: .1em;
 }
-.tk-search-hero .site-search button:hover { background: #ffe9b7; }
-.tk-search-hero .site-search button:active { background: #f6bc57; }
+.tk-search-hero .site-search button:active { background: var(--search-active, #f6bc57); }
 .tk-search-hero .site-search :focus {
 	outline: 3px solid var(--tk-blue);
 	outline-offset: -4px;
@@ -109,7 +118,7 @@
 }
 .tk-search-query { margin-left: -.48em; color: var(--tk-blue); }
 .tk-search-query bdi {
-	background: linear-gradient(transparent 76%, #ffe6aa 76%);
+	background: linear-gradient(transparent 76%, var(--weather-accent, #ffe6aa) 76%);
 }
 .tk-search-summary p {
 	display: flex;
@@ -159,7 +168,6 @@
 	font-weight: 600;
 	text-decoration: none;
 }
-.tk-search-meta a:hover { text-decoration: underline; }
 .tk-search-copy { flex: 1; min-width: 0; }
 .tk-search-copy h3 {
 	margin: 0;
@@ -189,7 +197,7 @@
 	color: var(--tk-muted);
 }
 .tk-search-copy mark {
-	background: #ffedbc;
+	background: var(--weather-accent, #ffedbc);
 	color: var(--tk-ink);
 }
 .tk-search-thumb {
@@ -199,8 +207,16 @@
 }
 .tk-search-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .tk-search-arrow { flex: none; color: var(--tk-blue); margin-right: 6px; }
-.tk-search-card:is(:hover, :focus-within) h3 { color: var(--tk-blue); }
-.tk-search-card:is(:hover, :focus-within) .tk-search-arrow { transform: translateX(6px); }
+.tk-search-copy h3:has(a:focus-visible) { color: var(--tk-blue); }
+.tk-search-copy p { position: relative; z-index: 1; width: fit-content; }
+@media (hover: hover) and (pointer: fine) {
+	:where(html:not(.tk-touch)) .tk-search-hero .site-search button:where(:not([aria-disabled],:active)):hover { background: var(--search-hover, #ffe9b7); }
+	:where(html:not(.tk-touch)) .tk-search-meta a:hover { text-decoration: underline; }
+	:where(html:not(.tk-touch)) .tk-search-copy h3:has(a:hover) { color: var(--tk-blue); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+	:where(html:not(.tk-touch)) .tk-interact .tk-search-card:has(h3 a:hover) .tk-search-arrow { transform: translateX(var(--tk-shift)); }
+}
 .tk-search-card:active { background: var(--tk-faint); }
 
 .tk-search-results .pagination .nav-links { justify-content: center; margin-top: 42px; }
@@ -219,9 +235,8 @@
 .tk-search-actions span { margin-left: 8px; }
 
 @media (prefers-reduced-motion: no-preference) {
-	.tk-search-arrow { transition: transform var(--tk-fast); }
-	.tk-search-copy h3 { transition: color var(--tk-fast); }
-	.tk-search-hero button { transition: background-color var(--tk-fast); }
+	.tk-interact .tk-search-arrow { transition: transform var(--tk-standard); }
+	.tk-interact .tk-search-copy h3 { transition: color var(--tk-fast); }
 }
 @media (max-width: 920px) {
 	.tk-search-intro { width: 49%; }
@@ -263,4 +278,45 @@
 	.tk-search-results .prev::before { content: "←"; font-size: 18px; }
 	.tk-search-results .next::before { content: "→"; font-size: 18px; }
 	.tk-interior.search { --search-art: url(../images/search/search-light-small.webp); }
+}
+
+/* The search illustration occupies its own space, clear of the form. */
+:root[data-holiday] .tk-interior.search .tk-search-hero::before {
+	background: var(--holiday-page, var(--tk-paper));
+}
+:root[data-holiday] .tk-search-intro h1 { color: var(--tk-deep); }
+:root[data-holiday] .tk-search-intro h1::after { border-color: var(--tk-blue); }
+:root[data-holiday] .tk-search-hero .site-search {
+	box-shadow: 0 2px 12px #193b5612;
+}
+:root[data-holiday] .tk-search-hero .site-search button {
+	background: var(--tk-button, var(--tk-blue));
+	color: white;
+}
+:root[data-holiday] .tk-search-hero .site-search button:is(:active,:hover) {
+	background: var(--tk-deep);
+}
+:root[data-holiday] .tk-search-hero .site-search button:focus-visible {
+	outline-color: white;
+}
+:root[data-holiday]:not([data-holiday-upload]) .tk-search-landscape {
+	inset: 0 0 0 52%;
+	clip-path: none;
+	background: var(--search-art) center / auto 124% no-repeat;
+	mask-image: radial-gradient(ellipse closest-side, black 68%, transparent);
+}
+:root[data-holiday] .tk-search-landscape::before { display: none; }
+@media (max-width: 920px) {
+	:root[data-holiday]:not([data-holiday-upload]) .tk-search-landscape { background-size: auto 108%; }
+}
+@media (max-width: 700px) {
+	:root[data-holiday] .tk-search-landscape {
+		inset: 0 -3% 52px 51%;
+		background: var(--search-art) center / cover no-repeat;
+	}
+	:root[data-holiday]:not([data-holiday-upload]) .tk-search-landscape {
+		inset: 0 -3% 52px 51%;
+		background-size: auto 114%;
+	}
+	:root[data-holiday] .tk-search-intro h1 { max-width: 53%; font-size: clamp(25px, 8.3vw, 44px); }
 }

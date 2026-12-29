@@ -1,0 +1,139 @@
+/* Only linked for the active scene. Keep the existing layout and touch targets. */
+html:root[data-holiday="christmas"] body.tk-interior {
+	--holiday-page: #faf5ef;
+	--sun: var(--holiday-gold, #ffda91);
+	--tk-blue: var(--holiday-pine, #115347);
+	--tk-deep: #0b3934;
+	--tk-button: var(--tk-blue);
+	--tk-faint: #ecf5f1;
+	--snow-white: var(--holiday-white, #fffdf5);
+}
+:root[data-holiday="christmas"] .sky-stage {
+	color: var(--snow-white);
+	background: #102c4c;
+}
+:root[data-holiday="christmas"] .sky-stage::after {
+	background: linear-gradient(#031d3b99, transparent 17%, transparent 85%, #031d3b52),
+		linear-gradient(90deg, #08244080, #07244047 28%, transparent 54%);
+}
+:root[data-holiday="christmas"] .sky-stage [data-sky] .sky-image {
+	--roof-focus: center;
+	object-fit: cover;
+}
+/* The Canva artwork sits on solid #faf5ef. Reflow only the blank margins
+   so the complete tree and handwritten greeting fit without cropping. */
+:root[data-holiday="christmas"]:not([data-holiday-upload]) .sky-stage {
+	background: #faf5ef;
+	color: #112c50;
+}
+:root[data-holiday="christmas"]:not([data-holiday-upload]) .sky-stage::after { content: none; }
+:root[data-holiday="christmas"]:not([data-holiday-upload]) .sky-stage [data-sky] .sky-image {
+	inset: 16% 10% auto auto;
+	width: 41%;
+	height: 68%;
+	object-fit: contain;
+	filter: none;
+}
+:root[data-holiday="christmas"]:not([data-holiday-upload]) .sky-copy { text-shadow: none; }
+:root[data-holiday="christmas"]:not([data-holiday-upload]) .sky-copy h1 span:not(.tk-quote) { color: #b87b22; }
+:root[data-holiday="christmas"]:not([data-holiday-upload]) .tk-interior.blog :is(.tk-nav:not(.tk-compact) > ul > li > a,.tk-nav:not(.tk-compact) > ul > li > button,.tk-site-search summary,.tk-collection-news .tk-collection-head h1,.tk-title-caption),
+:root[data-holiday="christmas"]:not([data-holiday-upload]) .tk-interior.home .sky-stage :is(.tk-nav > button,.tk-nav:not(.tk-compact) > ul > li > a,.tk-nav:not(.tk-compact) > ul > li > button,.tk-site-search summary) {
+	color: #112c50;
+	text-shadow: none;
+	outline-color: currentColor;
+}
+:root[data-holiday="christmas"]:not([data-holiday-upload]) .tk-interior.blog .tk-nav:not(.tk-compact) > ul > li > a:is([aria-current],:hover),
+:root[data-holiday="christmas"]:not([data-holiday-upload]) .tk-interior.home .sky-stage .tk-nav:not(.tk-compact) > ul > li > a:is([aria-current],.tk-home-link,:hover) {
+	color: var(--tk-blue);
+	text-decoration-color: #d29432;
+}
+:root[data-holiday="christmas"] .sky-stage .weather-controls { visibility: hidden; }
+:root[data-holiday="christmas"] .sky-stage .sky-enter {
+	color: var(--snow-white);
+	background: var(--tk-blue);
+	box-shadow: none;
+}
+:root[data-holiday="christmas"] .sky-enter svg { color: var(--sun); }
+:root[data-holiday="christmas"] .sky-stage .sky-enter:is(:focus-visible,:active) {
+	background: var(--sun);
+	color: var(--tk-deep);
+}
+:root[data-holiday="christmas"] .sky-enter:is(:focus-visible,:active) svg { color: currentColor; }
+:root[data-holiday="christmas"] .tk-interior.home .tk-nav:not(.tk-compact) > ul > li > a.tk-home-link,
+:root[data-holiday="christmas"] .tk-interior:is(.home,.blog) .tk-nav:not(.tk-compact) > ul > li > a[aria-current] {
+	color: var(--sun);
+	text-decoration: underline 2px var(--sun);
+	text-underline-offset: 9px;
+}
+:root[data-holiday="christmas"] .tk-interior.single-post :is(.tk-site-head,.tk-post-intro) {
+	--tk-blue: var(--holiday-pine, #115347);
+}
+:root[data-holiday="christmas"] .tk-interior.single-post .tk-nav .current_page_parent > a,
+:root[data-holiday="christmas"] .tk-collection-news .tk-filters a[aria-current] {
+	color: var(--tk-blue);
+	text-decoration-color: #c58e39;
+}
+:root[data-holiday="christmas"] .tk-interior.blog .tk-news-sky {
+	--sky-shade: linear-gradient(90deg,#052b3ba6 2%,#062d4299 30%,transparent 65%);
+	--sky-focus: 45% 69%;
+}
+/* Baubles and ribbon are part of the new illustration. Leave the navigation clear. */
+:root[data-holiday="christmas"]:not([data-holiday-upload]) .tk-interior.blog .tk-news-sky {
+	background:
+		linear-gradient(to top,var(--tk-paper),transparent 12%),
+		#fbf6ef var(--news-art) calc(50% + min(8vw, 120px)) 84% / auto min(82%, 29vw) no-repeat;
+}
+:root[data-holiday="christmas"]:not([data-holiday-upload]) .tk-interior.blog .tk-title-caption::before {
+	background: #d29432;
+}
+:root[data-holiday="christmas"][data-holiday-upload] .tk-interior.blog .tk-news-sky { --sky-focus: center; }
+@media (prefers-reduced-motion: no-preference) {
+	:root[data-holiday="christmas"] .tk-news-sky.tk-lights-enter {
+		animation: tk-baubles-in .55s ease-out both;
+	}
+	@keyframes tk-baubles-in { from { opacity: .4; } to { opacity: 1; } }
+}
+:root[data-holiday="christmas"] .tk-interior.single-post .tk-site-head::before {
+	background:
+		linear-gradient(to top, var(--tk-paper), transparent 25%),
+		#faf5f0 var(--post-sky) center 45% / 100% auto no-repeat;
+}
+:root[data-holiday="christmas"][data-holiday-upload] .tk-interior.single-post .tk-site-head::before {
+	background:
+		linear-gradient(#ecf5fbe3, transparent 48%, transparent 59%, var(--tk-paper)),
+		radial-gradient(ellipse 55% 80% at 50% 65%, #fffcf7f5 18%, #fffcf7ce 48%, transparent 100%),
+		var(--post-sky) center / cover;
+}
+@media (hover: hover) and (pointer: fine) {
+	:root[data-holiday="christmas"]:not(.tk-touch) .sky-stage .sky-enter:hover {
+		background: var(--sun);
+		color: var(--tk-deep);
+	}
+	:root[data-holiday="christmas"]:not(.tk-touch) .sky-enter:hover svg { color: currentColor; }
+	:root[data-holiday="christmas"]:not(.tk-touch) .tk-interior:is(.home,.blog) .tk-nav:not(.tk-compact) > ul > li > a:hover {
+		color: var(--sun);
+	}
+}
+@media (max-aspect-ratio: 1/1) {
+	:root[data-holiday="christmas"]:not([data-holiday-upload]) .sky-stage [data-sky] .sky-image {
+		inset: auto 4% 4% auto;
+		width: 78%;
+		height: 46%;
+	}
+}
+@media (max-width: 600px) and (orientation: portrait) {
+	:root[data-holiday="christmas"]:not([data-holiday-upload]) .sky-stage [data-sky] .sky-image {
+		inset: auto 4% 6% auto;
+		width: 92%;
+		height: 46%;
+	}
+}
+@media (max-width: 760px) {
+	:root[data-holiday="christmas"]:not([data-holiday-upload]) .tk-interior.blog .tk-news-sky {
+		background-size: auto, min(122vw, 560px) auto;
+		background-position: center, 60% 80%;
+	}
+	:root[data-holiday="christmas"]:not([data-holiday-upload]) .tk-interior.single-post .tk-site-head::before {
+		background-position: center, center 60%;
+	}
+}

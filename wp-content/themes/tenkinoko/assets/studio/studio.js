@@ -7,10 +7,12 @@
 	const defaults = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.default]));
 	const keys = Object.keys(fields);
 	const tabs = {
-		home: [__('首页设置', 'tenkinoko'), 'admin-home', __('按设备调整主图取景、天气色调与标题。移动端适用于宽度不超过 600 px 的屏幕。', 'tenkinoko')],
+		home: [__('首页设置', 'tenkinoko'), 'admin-home', __('手机取景用于宽度不超过 600 px 的竖屏。横屏和平板使用桌面取景。切换取景天气仅影响预览。', 'tenkinoko')],
 		colors: [__('全局配色', 'tenkinoko'), 'art', __('用颜色选择器或六位 HEX 值编辑全站用色。', 'tenkinoko')],
 		fonts: [__('字体排版', 'tenkinoko'), 'editor-textcolor', __('设置阅读层次与中英日文字体回退。首页台词可在首页设置中单独调整。', 'tenkinoko')],
-		weather: [__('天气设置', 'tenkinoko'), 'cloud', __('首页、NEWS 和文章共享天气。调整时段、雪天活动与各页氛围。', 'tenkinoko')],
+		weather: [__('天气设置', 'tenkinoko'), 'cloud', __('内页配色自动跟随天气，文章正文保留原配色。节日生效时采用节日配色。', 'tenkinoko')],
+		holidays: [__('节日主题', 'tenkinoko'), 'calendar-alt', __('选择节日可编辑并预览，切换普通主题可对照。预览不受开关和日期限制，保存后访客才会按日历看到已启用的节日。', 'tenkinoko')],
+		avatars: [__('本地头像', 'tenkinoko'), 'admin-users', __('头像仅在这里管理，不会混入文章媒体库。停用后已有评论仍显示原头像。', 'tenkinoko')],
 		motion: [__('动画效果', 'tenkinoko'), 'controls-play', __('控制主题动效、阅读进度、页面过渡和交互反馈。', 'tenkinoko')],
 		pages: [__('页面设置', 'tenkinoko'), 'admin-page', __('调整 NEWS、文章、搜索与 404 页的内容。', 'tenkinoko')],
 		advanced: [__('高级设置', 'tenkinoko'), 'admin-settings', __('设置首页分享内容。', 'tenkinoko')],
@@ -90,6 +92,7 @@
 		history.length = 0;
 		last = '';
 		sync();
+		if (active === 'avatars') avatarLibrary().load();
 		notice(__('已保存，网站正在使用这份配置。', 'tenkinoko'));
 	}), 'saved', 'ts-primary');
 	top.append(brand, status, undo, discard, toggle, save);
@@ -97,6 +100,7 @@
 	const nav = el('nav', 'ts-nav');
 	nav.setAttribute('aria-label', __('设置分类', 'tenkinoko'));
 	for (const [key, [name, glyph]] of Object.entries(tabs)) {
+		if (key === 'avatars' && !tkStudio.avatarNonce) continue;
 		const link = button(name, () => openTab(key), glyph);
 		links.set(key, link);
 		nav.append(link);
@@ -107,6 +111,33 @@
 	const resetTab = button(__('重置本栏', 'tenkinoko'), () => reset(tabKeys(active)), 'image-rotate', 'ts-plain');
 	head.append(heading, resetTab);
 	const switcher = el('div', 'ts-segment');
+	const composition = options(fields.weather_default.choices);
+	composition.setAttribute('aria-label', __('主图取景天气', 'tenkinoko'));
+	composition.value = draft.weather_event ? 'snowy' : draft.weather_lock !== 'off' ? draft.weather_lock : draft.weather_default;
+	const sceneKeys = () => {
+		const prefix = device + '_' + (composition.value === 'sunny' ? '' : composition.value + '_');
+		return ['background','focus_x','focus_y'].map(suffix => prefix + suffix);
+	};
+	composition.onchange = () => {
+		update();
+		picker.value = 'home';
+		refresh(0);
+	};
+	const framing = el('div', 'ts-framing');
+	framing.append(switcher, composition);
+	const holidayView = options({christmas:__('预览圣诞节', 'tenkinoko'), spring:__('预览春节', 'tenkinoko'), birthday:__('预览生日', 'tenkinoko'), normal:__('对照普通主题', 'tenkinoko')});
+	holidayView.setAttribute('aria-label', __('节日预览', 'tenkinoko'));
+	if (['#spring','#birthday'].includes(location.hash)) holidayView.value = location.hash.slice(1);
+	holidayView.onchange = () => {
+		openTab('holidays');
+		refresh(0);
+	};
+	const holidayBar = el('div', 'ts-framing');
+	const ordinaryWeather = options(fields.weather_default.choices);
+	ordinaryWeather.setAttribute('aria-label', __('普通主题预览天气', 'tenkinoko'));
+	ordinaryWeather.value = composition.value;
+	ordinaryWeather.onchange = () => refresh(0);
+	holidayBar.append(holidayView, ordinaryWeather);
 	const editor = el('div', 'ts-editor');
 	const fontLink = button(__('调整首页台词字体', 'tenkinoko'), () => {
 		openTab('home');
@@ -114,7 +145,7 @@
 		card.open = true;
 		card.scrollIntoView({block:'start'});
 	}, 'arrow-right-alt', 'ts-plain');
-	main.append(head, intro, switcher, editor, fontLink);
+	main.append(head, intro, framing, holidayBar, editor, fontLink);
 	const preview = el('aside', 'ts-preview');
 	const tools = el('div', 'ts-tools');
 	const picker = options(Object.fromEntries(Object.keys(pages).map(k => [k, names[k]])));
@@ -162,22 +193,35 @@
 				: draft.weather_mode === 'fixed' && draft.weather_default === 'snowy' && draft.weather_smart_snow
 					? __('固定天气已设为雪天，无需查询当地天气。', 'tenkinoko')
 				: draft.weather_mode === 'live' || draft.weather_smart_snow
-					? __('识别需要可信的 GeoIP 和 Open-Meteo 服务。商用请配置订阅密钥。草稿预览不进行实时查询。', 'tenkinoko') : '';
+					? __('实时天气与智能雪天使用访客所在地区的天气数据。无法定位或查询失败时沿用基础天气。草稿预览不查询实况。', 'tenkinoko') : '';
 			weatherNote.hidden = !weatherNote.textContent;
 		}
 		const dirtyTabs = new Set(changes.map(key => groups[fields[key].group].tab));
 		dirty = changes.length > 0;
 		status.textContent = dirty ? sprintf(__('%d 项未保存', 'tenkinoko'), changes.length) : __('已同步', 'tenkinoko');
 		status.classList.toggle('is-dirty', dirty);
-		save.disabled = !dirty || busy || tkStudio.readOnly || invalidSchedule;
+		const badDate = keys.some(key => {
+			if (fields[key].type !== 'monthday') return false;
+			if (key === 'birthday_date' && !draft[key]) return draft.birthday_enabled;
+			const lunar = fields[key].lunar || (key === 'birthday_date' && draft.birthday_calendar === 'lunar');
+			if (lunar) return !/^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|30)$/.test(draft[key]);
+			const date = new Date('2000-' + draft[key] + 'T00:00:00Z');
+			return !Number.isFinite(date.valueOf()) || date.toISOString().slice(5,10) !== draft[key];
+		});
+		save.disabled = !dirty || busy || tkStudio.readOnly || invalidSchedule || badDate;
+		if (badDate) status.textContent = __('请检查节日日期（月-日）', 'tenkinoko');
 		if (invalidSchedule) status.textContent = __('请检查天气时段', 'tenkinoko');
 		discard.disabled = !dirty || busy;
 		undo.disabled = !history.length || busy;
 		for (const [key, link] of links) link.classList.toggle('has-change', dirtyTabs.has(key));
+		const selected = sceneKeys();
 		for (const [key, control] of controls) {
 			control.restore.disabled = draft[key] === defaults[key];
 			if (/_(sun|rain|cloudy|snowy)_text$/.test(key)) control.row.hidden = !draft[key.replace(/(sun|rain|cloudy|snowy)_text$/, 'title')].includes('{weather}');
-			if (/_focus_[xy]$/.test(key)) control.row.hidden = draft[key.replace(/focus_[xy]$/, 'fit')] === 'fill';
+			if (/_background$|_focus_[xy]$/.test(key)) {
+				control.row.hidden = !selected.includes(key) || (key.includes('_focus_') && draft[device + '_fit'] === 'fill');
+				if (!control.row.hidden && fields[key].type === 'image') control.write(draft[key]);
+			}
 			if (key === 'speed') control.row.hidden = !draft.minutes;
 			if (key === 'weather_manual') control.row.hidden = draft.weather_event || draft.weather_lock !== 'off';
 			if (key === 'weather_lock') control.row.hidden = draft.weather_event;
@@ -222,7 +266,8 @@
 	async function request(op, payload = JSON.stringify(draft)) {
 		const form = new FormData();
 		for (const [key, value] of Object.entries({action:'tenkinoko_studio', op, nonce, revision})) form.set(key, value);
-		form.set(op === 'font' ? 'font' : 'json', payload);
+		if (op === 'meteo-save') form.set('api_key', payload);
+		else if (op !== 'meteo-delete') form.set(op === 'font' ? 'font' : 'json', payload);
 		const response = await fetch(ajaxurl, {method:'POST', body:form, credentials:'same-origin'});
 		const result = await response.json();
 		if (!result.success) throw Error(result.data || __('会话失效，请刷新后重试。', 'tenkinoko'));
@@ -242,6 +287,20 @@
 		}
 	}
 
+	let portraits;
+	function avatarLibrary() {
+		portraits ??= window.tenkinokoAvatarLibrary({
+			root, el, button, input, icon, notice, fields,
+			values: () => draft,
+			assign(item, slots) {
+				media[item.id] = {name:item.name, url:item.url};
+				const next = {...draft};
+				for (const key of slots) next[key] = item.id;
+				replace(next);
+			}
+		});
+		return portraits;
+	}
 	function buildField(key) {
 		const f = fields[key], id = 'ts-' + key;
 		const row = el('div', 'ts-row ts-' + f.type);
@@ -257,7 +316,7 @@
 				let dialog;
 				pic = el('img', 'ts-thumb');
 				pic.alt = '';
-				node = button(__('选择图片', 'tenkinoko'), () => {
+				node = key.startsWith('avatar_') ? button(__('从头像库选择', 'tenkinoko'), () => avatarLibrary().pick(key), 'admin-users') : button(__('选择图片', 'tenkinoko'), () => {
 					if (dialog) { dialog.open(); return; }
 					dialog = wp.media({title:f.label, multiple:false, library:{type:imageTypes}});
 					dialog.on('select', () => {
@@ -294,8 +353,31 @@
 			stack.append(name, node);
 			box.append(stack);
 			write = value => {
-				name.textContent = media[value]?.name || (f.type === 'font' ? __('仅上传已获授权的字体', 'tenkinoko') : __('主题原图', 'tenkinoko'));
-				if (pic) pic.src = media[value]?.url || tkStudio.original;
+				if (!pic) {
+					name.textContent = media[value]?.name || __('仅上传已获授权的字体', 'tenkinoko');
+					return;
+				}
+				if (key.startsWith('avatar_')) {
+					const custom = media[value];
+					name.textContent = custom?.name || (key === 'avatar_default' ? __('内置头像', 'tenkinoko') : __('未单独指定', 'tenkinoko'));
+					pic.classList.add('ts-avatar');
+					pic.hidden = !custom && key !== 'avatar_default';
+					const src = custom?.url || tkStudio.avatarBase + 'default.webp';
+					if (!pic.hidden && pic.getAttribute('src') !== src) pic.src = src;
+					return;
+				}
+				if (['christmas_art','spring_art','birthday_art'].includes(f.group)) {
+					const src = media[value]?.url || f.stock;
+					pic.loading = 'lazy';
+					name.textContent = media[value]?.name || ({birthday_art:__('生日插画','tenkinoko'),spring_art:__('春节插画','tenkinoko'),christmas_art:__('圣诞插画','tenkinoko')})[f.group];
+					if (pic.getAttribute('src') !== src) pic.src = src;
+					return;
+				}
+				if (key !== sceneKeys()[0]) return;
+				const inherited = !value && device === 'phone' && media[draft[key.replace(/^phone_/, 'desk_')]];
+				name.textContent = inherited ? __('沿用桌面图', 'tenkinoko') : media[value]?.name || __('主题原图', 'tenkinoko');
+				const src = media[value]?.url || inherited?.url || f.stock;
+				if (pic.getAttribute('src') !== src) pic.src = src;
 			};
 		} else if (f.type === 'range') {
 			node = input('range', f.label);
@@ -354,7 +436,8 @@
 			if (f.type === 'select') node = options(f.choices);
 			else {
 				node = f.type === 'textarea' ? el('textarea') : input('text', f.label);
-				node.maxLength = f.type === 'textarea' ? 600 : 120;
+				node.maxLength = f.type === 'textarea' ? 600 : f.type === 'monthday' ? 5 : 120;
+				if (f.type === 'monthday') node.placeholder = 'MM-DD';
 			}
 			node.oninput = () => set(node.value);
 			box.append(node);
@@ -390,9 +473,24 @@
 	function previewChanges(previous, key = '') {
 		if (key === 'weather_mode' && draft.weather_mode === 'schedule') cards.get('schedule').open = true;
 		particleEditor?.render(key);
+		if (key.includes('_focus_') && !pending && applyFocus()) return;
 		if (previous && !keys.some(k => fields[k].group !== 'particles' && previous[k] !== draft[k])) {
 			updateFrameParticles();
 		} else refresh();
+	}
+
+	// Move the actual, already decoded picture while dragging. No iframe POST per tick.
+	function applyFocus() {
+		if (current?.dataset.page !== 'home' || picker.value !== 'home') return false;
+		const image = current.contentDocument.querySelector('[data-sky="' + composition.value + '"] .sky-image');
+		if (!image) return false;
+		const [, x, y] = sceneKeys();
+		if (draft[x] === defaults[x] && draft[y] === defaults[y]) {
+			image.style.removeProperty('--roof-focus');
+			return false;
+		}
+		image.style.setProperty('--roof-focus', draft[x] + '% ' + draft[y] + '%');
+		return true;
 	}
 
 	function buildParticles(card, body) {
@@ -601,6 +699,75 @@
 		return {render};
 	}
 
+	// Keep the key out of the settings object, undo history and preview requests.
+	function meteoPanel() {
+		const panel = el('section', 'ts-meteo');
+		if (tkStudio.dbip != null) {
+			const geo = el('div', 'ts-meteo-heading');
+			const label = el('a', '', 'DB-IP City Lite');
+			label.href = 'https://db-ip.com/db/download/ip-to-city-lite';
+			label.target = '_blank';
+			label.rel = 'noopener noreferrer';
+			const name = el('strong', '', __('IP 定位 · ', 'tenkinoko'));
+			name.append(label);
+			geo.append(name, el('span', tkStudio.dbip ? 'is-set' : '', tkStudio.dbip ? __('免费本地库', 'tenkinoko') : __('数据库不可用', 'tenkinoko')));
+			panel.append(geo, el('p', '', tkStudio.dbip
+				? sprintf(__('数据版本 %s。本站在服务器本地查询大致位置，城市库每月发布新版。', 'tenkinoko'), tkStudio.dbip)
+				: __('请检查城市库文件及读取权限。', 'tenkinoko')));
+		}
+		const heading = el('div', 'ts-meteo-heading');
+		const state = el('span');
+		state.setAttribute('role', 'status');
+		const title = el('strong', '', __('天气数据 · Open-Meteo', 'tenkinoko'));
+		heading.append(title, state);
+		panel.append(heading);
+		if (tkStudio.meteo === 'server' || tkStudio.meteo === 'restricted') {
+			state.textContent = tkStudio.meteo === 'server' ? __('由服务器配置', 'tenkinoko') : __('仅管理员可修改', 'tenkinoko');
+			if (tkStudio.meteo === 'server') panel.append(el('p', '', __('正在使用服务器的 TENKINOKO_OPEN_METEO_KEY，请在服务器上更换。', 'tenkinoko')));
+			return panel;
+		}
+		const field = input('password', __('Open-Meteo 商用 API 密钥', 'tenkinoko'));
+		field.id = 'ts-meteo-key';
+		field.autocomplete = 'new-password';
+		field.spellcheck = false;
+		field.autocapitalize = 'none';
+		const hint = el('p');
+		hint.id = 'ts-meteo-hint';
+		field.setAttribute('aria-describedby', hint.id);
+		const actions = el('div', 'ts-actions');
+		const remove = button(__('删除密钥', 'tenkinoko'), () => {
+			if (confirm(__('删除后将恢复免费接口。商用站点请保留有效订阅。确认删除密钥？', 'tenkinoko'))) submit(true);
+		}, '', 'ts-danger');
+		const store = button(__('保存密钥', 'tenkinoko'), () => submit(false), 'lock', 'ts-primary');
+		actions.append(remove, store);
+		panel.append(hint, field, actions);
+		function render() {
+			const empty = tkStudio.meteo === 'empty', invalid = tkStudio.meteo === 'invalid';
+			state.textContent = invalid ? __('需要重新填写', 'tenkinoko') : empty ? __('免费订阅', 'tenkinoko') : __('已配置商用密钥', 'tenkinoko');
+			state.classList.toggle('is-set', !invalid);
+			hint.textContent = invalid ? __('已保存的密钥无法解密。实时查询已暂停，请重新填写。', 'tenkinoko')
+				: empty ? __('当前使用免费接口，适用于非商业用途，无需密钥。商用时请在下方填写订阅密钥。', 'tenkinoko')
+				: __('密钥单独加密保存，不随主题配置导出。保存时不验证订阅。', 'tenkinoko');
+			field.placeholder = empty ? __('Open-Meteo 商用 API 密钥（可选）', 'tenkinoko') : __('输入新密钥可替换，留空保留原值', 'tenkinoko');
+			remove.hidden = empty;
+			store.disabled = !field.value.trim();
+		}
+		function submit(clear) {
+			run(async () => {
+				tkStudio.meteo = await request(clear ? 'meteo-delete' : 'meteo-save', clear ? '' : field.value.trim());
+				field.value = '';
+				render();
+				notice(clear ? __('密钥已删除。', 'tenkinoko') : __('密钥已保存，下次请求上游天气时生效。', 'tenkinoko'));
+			});
+		}
+		field.oninput = () => { store.disabled = !field.value.trim(); };
+		field.onkeydown = e => {
+			if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); store.click(); }
+		};
+		render();
+		return panel;
+	}
+
 	function buildCard(id) {
 		const group = groups[id];
 		const card = el('details', 'ts-card');
@@ -608,20 +775,26 @@
 		summary.append(el('strong', '', group.title), icon('arrow-down-alt2'));
 		const body = el('div', 'ts-card-body');
 		if (group.hint) body.append(el('p', 'ts-note', group.hint));
-		if (id === 'particles') {
+		if (id === 'avatar_pool') {
+			body.append(avatarLibrary().panel);
+		} else if (id === 'particles') {
 			particleEditor = buildParticles(card, body);
 		} else if (id === 'schedule') {
 			scheduleEditor = buildSchedule(body);
 		} else {
 			const list = groupKeys(id);
 			const grid = el('div', id === 'palette' ? 'ts-palette' : '');
-			for (const key of list) grid.append(buildField(key));
+			for (const key of list) {
+				grid.append(buildField(key));
+			}
 			const actions = el('div', 'ts-actions');
-			actions.append(button(__('恢复本组默认值', 'tenkinoko'), () => reset(list), 'image-rotate', 'ts-plain'));
+			if (id.endsWith('_scene')) {
+				actions.append(button(__('恢复当前天气取景', 'tenkinoko'), () => reset(sceneKeys()), 'image-rotate', 'ts-plain'));
+			} else actions.append(button(__('恢复本组默认值', 'tenkinoko'), () => reset(list), 'image-rotate', 'ts-plain'));
 			body.append(grid, actions);
 			if (id === 'weather') {
 				weatherNote = el('p', 'ts-weather-note');
-				body.append(weatherNote);
+				body.append(weatherNote, meteoPanel());
 			}
 		}
 		card.append(summary, body);
@@ -629,6 +802,7 @@
 		return card;
 	}
 	function openTab(key) {
+		const changeScene = (active === 'holidays') !== (key === 'holidays');
 		active = key;
 		for (const [id, link] of links) {
 			if (id === key) link.setAttribute('aria-current', 'page');
@@ -636,19 +810,24 @@
 		}
 		heading.textContent = tabs[key][0];
 		intro.textContent = tabs[key][2];
-		switcher.hidden = key !== 'home';
+		framing.hidden = key !== 'home';
+		holidayBar.hidden = key !== 'holidays';
+		ordinaryWeather.hidden = holidayView.value !== 'normal';
+		if (changeScene) refresh(0);
 		fontLink.hidden = key !== 'fonts';
 		resetTab.hidden = key === 'config';
 		editor.replaceChildren();
 		if (key === 'config') editor.append(configPanel());
 		for (const [id, group] of Object.entries(groups)) {
 			if (group.tab !== key || (group.device && group.device !== device)) continue;
+			if (key === 'holidays' && id !== 'holiday_calendar' && !id.startsWith(holidayView.value + '_')) continue;
 			if (!cards.has(id)) {
 				const card = buildCard(id);
 				card.open = !editor.children.length;
 			}
 			editor.append(cards.get(id));
 		}
+		if (key === 'avatars') avatarLibrary().load();
 		particleEditor?.render();
 		update();
 		if (root.getBoundingClientRect().top < 0) root.scrollIntoView({block:'start'});
@@ -687,7 +866,7 @@
 			notice(__('已载入配置，保存后才对访客生效。', 'tenkinoko'));
 		});
 		panel.append(file);
-		block(__('导入配置', 'tenkinoko'), __('支持 v1 至 v5。旧配置只保留当前主题支持的设置，跨站或失效媒体回退到默认素材。', 'tenkinoko'), button(__('选择 JSON', 'tenkinoko'), () => file.click(), 'upload'));
+		block(__('导入配置', 'tenkinoko'), __('支持 v1 至 v7。旧配置只保留当前主题支持的设置，跨站或失效媒体回退到默认素材。', 'tenkinoko'), button(__('选择 JSON', 'tenkinoko'), () => file.click(), 'upload'));
 		block(__('恢复出厂设置', 'tenkinoko'), __('会重置所有分类。媒体库文件将保留，保存前可以撤销。', 'tenkinoko'), button(__('恢复全部默认', 'tenkinoko'), () => reset(keys), 'image-rotate', 'ts-danger'));
 		return panel;
 	}
@@ -745,7 +924,10 @@
 			form.method = 'post';
 			form.action = url.href;
 			form.target = frame.name;
-			for (const [key, value] of Object.entries({tk_nonce:nonce, tk_draft:JSON.stringify(draft), tk_weather:current?.contentWindow.tenkinokoWeather?.choice || ''})) {
+			const holiday = active === 'holidays' ? holidayView.value : '';
+			const weather = holiday === 'normal' ? ordinaryWeather.value
+				: active === 'home' && picker.value === 'home' ? composition.value : current?.contentWindow.tenkinokoWeather?.choice || '';
+			for (const [key, value] of Object.entries({tk_nonce:nonce, tk_draft:JSON.stringify(draft), tk_weather:weather, tk_holiday:holiday})) {
 				const node = input('hidden', key);
 				node.name = key;
 				node.value = value;
@@ -783,6 +965,10 @@
 			}
 		}
 		scale();
+		if (active === 'home' && current?.dataset.page === 'home') {
+			for (const image of current.contentDocument.querySelectorAll('.sky-image')) image.style.removeProperty('--roof-focus');
+			applyFocus();
+		}
 	}
 	for (const [key, [name, glyph]] of Object.entries(devices)) {
 		const b = button(name, () => setDevice(key), glyph, '', true);
@@ -799,7 +985,7 @@
 	}
 	picker.onchange = () => refresh(0);
 	setDevice('desk');
-	openTab('home');
+	openTab(location.hash === '#weather' ? 'weather' : ['#holidays', '#spring', '#birthday'].includes(location.hash) ? 'holidays' : 'home');
 	showPreview(root.clientWidth >= 1050);
 	if (tkStudio.readOnly) notice(__('存储版本不兼容。为保护原配置，已停用保存。', 'tenkinoko'), true);
 	if (tkStudio.recovered) notice(__('部分已保存的设置失效，已回退至默认值。请核对媒体。', 'tenkinoko'), true);

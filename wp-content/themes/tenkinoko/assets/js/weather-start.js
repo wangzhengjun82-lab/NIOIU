@@ -43,6 +43,11 @@
 
 	function resolve() {
 		const now = Date.now();
+		config.holiday = config.holidayAt?.(now);
+		if (config.holiday) {
+			config.choice = config.observed = '';
+			return {weather:config.holiday.weather, until:config.midnight};
+		}
 		const manual = preference(now);
 		config.choice = manual?.value || '';
 		config.observed = '';
@@ -53,25 +58,33 @@
 		const actual = current?.weather;
 		if (actual && (actual === 'snowy' ? config.smart : config.policy === 'live')) {
 			config.observed = actual;
-			return {weather:actual, until:current.expires};
+			return {weather:actual, until:current.expires, usesData:true};
 		}
 		const period = clock?.(now);
 		const until = Math.min(period?.until ?? Infinity, current?.expires ?? Infinity);
-		return {weather:period?.weather || config.base, until, query:live && !current};
+		return {weather:period?.weather || config.base, until, query:live && !current, usesData:!!actual};
 	}
 
 	if (config.preview && valid(config.draft)) memory = {value:config.draft, expires:Date.now() + week};
-	const initial = resolve().weather;
-	root.dataset.weather = initial;
+	// A holiday can have its own scene without pretending to be a weather type.
+	const sceneMode = state => state.weather ?? config.holiday.id;
+	config.setSceneMode = mode => {
+		config.mode = mode;
+		if (valid(mode)) root.dataset.weather = mode;
+		else delete root.dataset.weather;
+	};
+	const initial = sceneMode(resolve());
+	config.paintHoliday?.(config.holiday);
+	config.setSceneMode(initial);
 	config.choose = value => {
-		if (!config.manual) return;
+		if (!config.manual || config.holiday) return;
 		value = normalize(value);
 		write(valid(value) ? {value, expires:Date.now() + week} : null);
 		config.refresh();
 	};
 
 	config.watch = (paint, signal) => {
-		let previous, choice, observed;
+		let previous, choice, observed, holiday, credit;
 		function refresh() {
 			clearTimeout(timer);
 			if (suspended || document.hidden || signal.aborted) {
@@ -79,13 +92,21 @@
 				return;
 			}
 			const state = resolve();
+			// Smart snow also consults the observation when it keeps the regular scene.
+			if (live && document.readyState !== 'loading') {
+				credit ??= document.querySelector('.weather-credit');
+				if (credit && credit.hidden === !!state.usesData) credit.hidden = !state.usesData;
+			}
 			if (state.query) live.query();
 			else live?.cancel();
-			if (Number.isFinite(state.until)) {
-				timer = setTimeout(refresh, Math.max(1, Math.min(week, state.until - Date.now() + 1)));
+			const until = Math.min(state.until ?? Infinity, config.midnight ?? Infinity);
+			if (Number.isFinite(until)) {
+				timer = setTimeout(refresh, Math.max(1, Math.min(week, until - Date.now() + 1)));
 			}
-			if (previous === state.weather && choice === config.choice && observed === config.observed) return;
-			previous = state.weather;
+			const mode = sceneMode(state);
+			if (previous === mode && choice === config.choice && observed === config.observed && holiday === config.holiday) return;
+			holiday = config.holiday;
+			previous = mode;
 			choice = config.choice;
 			observed = config.observed;
 			paint(previous);
@@ -98,6 +119,7 @@
 			suspended = true;
 			clearTimeout(timer);
 			live?.cancel();
+			config.finishFade?.();
 		};
 		window.addEventListener('pagehide', hide, {signal});
 		window.addEventListener('pageshow', e => {
@@ -106,7 +128,10 @@
 			previous = undefined;
 			refresh();
 		}, {signal});
-		document.addEventListener('visibilitychange', refresh, {signal});
+		document.addEventListener('visibilitychange', () => {
+			if (document.hidden) config.finishFade?.();
+			refresh();
+		}, {signal});
 		signal.addEventListener('abort', hide, {once:true});
 		refresh();
 	};
@@ -114,7 +139,7 @@
 	if (config.scene === 'light') {
 		const life = new AbortController();
 		config.watch(mode => {
-			if (root.dataset.weather !== mode) root.dataset.weather = mode;
+			if (config.mode !== mode) config.setSceneMode(mode);
 		}, life.signal);
 		window.addEventListener('pagehide', e => { if (!e.persisted) life.abort(); }, {signal:life.signal});
 		return;
@@ -127,4 +152,38 @@
 		link.href = url;
 		document.head.append(link);
 	};
+
+	// A change of artwork needs only one short transition, even when the
+	// page has no particle controller. Keep the same timing on all pages.
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	config.canBlend = () => config.motion && !reduced.matches && !suspended && !document.hidden && !!root.animate;
+	config.crossfade = (old, target, opacity) => {
+		const animation = target.animate({opacity}, {duration:900, easing:'cubic-bezier(.4,0,.22,1)', fill:'both'});
+		config.fade = {old, animation};
+		animation.onfinish = config.finishFade;
+	};
+	config.blendTint = (element, backgroundColor = getComputedStyle(element).backgroundColor) => {
+		config.fade.tint = element.animate([{backgroundColor, offset:0}], config.fade.animation.effect.getTiming());
+	};
+	// Finish a pending dissolve faster when the next picture is ready.
+	config.settle = async () => {
+		if (!config.fade) return;
+		const {animation, tint} = config.fade;
+		animation.updatePlaybackRate(4);
+		tint?.updatePlaybackRate(4);
+		try { await animation.finished; } catch { /* hidden or reduced motion */ }
+	};
+	config.finishFade = () => {
+		if (!config.fade) return;
+		const {old, animation, tint} = config.fade;
+		config.fade = null;
+		tint?.cancel();
+		animation.onfinish = null;
+		animation.cancel();
+		if (config.masthead) {
+			old.hidden = true;
+			old.style.background = '';
+		} else old.remove();
+	};
+	reduced.addEventListener('change', () => { if (reduced.matches) config.finishFade(); });
 })();

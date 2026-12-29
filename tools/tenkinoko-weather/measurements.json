@@ -1,0 +1,1042 @@
+{
+  "date": "2026-12-17",
+  "platform": {
+    "browser": "Edg/159.0.4402.55",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1060 3GB (0x00001C02) Direct3D11 vs_5_0 ps_5_0, D3D11-30.0.14.7212)",
+    "wordpress": "7.1.5",
+    "php": "8.5.13",
+    "server": "local XAMPP / Windows"
+  },
+  "sampling": {
+    "cold": "Three fresh Edge browser contexts per profile. Local HTTP, default sunny landing page, browser timezone set to daytime for the baseline.",
+    "requests": "HTML plus HTTP(S) Resource Timing entries, excluding favicon.",
+    "click": "Maximum reported Event Timing duration for the first weather-button interaction, with first-input as fallback. Quantized in milliseconds.",
+    "cpu": "SystemInfo process CPU-time delta divided by elapsed wall time; 100% corresponds to one logical core. CPU throttling includes emulator overhead.",
+    "canvas": "Synchronous rAF callback duration for frames clearing the visible weather canvas, including light instrumentation."
+  },
+  "profiles": {
+    "desktop": {
+      "emulation": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1,
+        "cpuSlowdown": 1
+      },
+      "before": {
+        "coldLoads": [
+          {
+            "lcpMs": 1016,
+            "cls": 0,
+            "buttonEventMs": 328,
+            "scriptMs": 8.83,
+            "ttfbMs": 221.7,
+            "requests": 7,
+            "transferBytes": 581554,
+            "images": [
+              {
+                "file": "sky-hina-rooftop.jpg",
+                "encodedBytes": 517986,
+                "transferBytes": 518286
+              }
+            ],
+            "exceptions": []
+          },
+          {
+            "lcpMs": 340,
+            "cls": 0,
+            "buttonEventMs": 56,
+            "scriptMs": 7.726,
+            "ttfbMs": 217.4,
+            "requests": 7,
+            "transferBytes": 581554,
+            "images": [
+              {
+                "file": "sky-hina-rooftop.jpg",
+                "encodedBytes": 517986,
+                "transferBytes": 518286
+              }
+            ],
+            "exceptions": []
+          },
+          {
+            "lcpMs": 188,
+            "cls": 0,
+            "buttonEventMs": 48,
+            "scriptMs": 7.872,
+            "ttfbMs": 80.2,
+            "requests": 7,
+            "transferBytes": 581554,
+            "images": [
+              {
+                "file": "sky-hina-rooftop.jpg",
+                "encodedBytes": 517986,
+                "transferBytes": 518286
+              }
+            ],
+            "exceptions": []
+          }
+        ],
+        "states": {
+          "sun": {
+            "durationMs": 1953.39,
+            "rendererCpuPercent": 0.971,
+            "gpuProcessCpuPercent": 1.791,
+            "canvasFrames": 0,
+            "canvasDrawMs": 0,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          },
+          "rain": {
+            "durationMs": 2007.19,
+            "rendererCpuPercent": 6.857,
+            "gpuProcessCpuPercent": 13.596,
+            "canvasFrames": 0,
+            "canvasDrawMs": 0,
+            "rasterTasks": {
+              "count": 7,
+              "ms": 0.628
+            }
+          }
+        },
+        "switchMemory": {
+          "warm": {
+            "heap": 955396,
+            "dom": {
+              "documents": 1,
+              "nodes": 264,
+              "jsEventListeners": 16
+            },
+            "images": 1,
+            "canvas": 0
+          },
+          "after50": {
+            "heap": 961676,
+            "dom": {
+              "documents": 1,
+              "nodes": 264,
+              "jsEventListeners": 16
+            },
+            "images": 1,
+            "canvas": 0
+          }
+        }
+      },
+      "after": {
+        "coldLoads": [
+          {
+            "lcpMs": 764,
+            "cls": 0,
+            "buttonEventMs": 32,
+            "scriptMs": 14.186,
+            "ttfbMs": 128.1,
+            "requests": 7,
+            "transferBytes": 345716,
+            "images": [
+              {
+                "file": "sunny.webp",
+                "encodedBytes": 271730,
+                "transferBytes": 272030
+              }
+            ],
+            "exceptions": []
+          },
+          {
+            "lcpMs": 272,
+            "cls": 0,
+            "buttonEventMs": 24,
+            "scriptMs": 10.962,
+            "ttfbMs": 156.8,
+            "requests": 7,
+            "transferBytes": 345870,
+            "images": [
+              {
+                "file": "sunny.webp",
+                "encodedBytes": 271730,
+                "transferBytes": 272030
+              }
+            ],
+            "exceptions": []
+          },
+          {
+            "lcpMs": 236,
+            "cls": 0,
+            "buttonEventMs": 24,
+            "scriptMs": 9.86,
+            "ttfbMs": 91.1,
+            "requests": 7,
+            "transferBytes": 345870,
+            "images": [
+              {
+                "file": "sunny.webp",
+                "encodedBytes": 271730,
+                "transferBytes": 272030
+              }
+            ],
+            "exceptions": []
+          }
+        ],
+        "states": {
+          "sun": {
+            "durationMs": 1949.86,
+            "rendererCpuPercent": 1.257,
+            "gpuProcessCpuPercent": 6.537,
+            "canvasFrames": 0,
+            "canvasDrawMs": 0,
+            "rasterTasks": {
+              "count": 7,
+              "ms": 0.5750000000000001
+            }
+          },
+          "rain": {
+            "durationMs": 1991.97,
+            "rendererCpuPercent": 4.832,
+            "gpuProcessCpuPercent": 6.124,
+            "canvasFrames": 40,
+            "canvasDrawMs": 3.6,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          },
+          "cloud": {
+            "durationMs": 1822.68,
+            "rendererCpuPercent": 0.554,
+            "gpuProcessCpuPercent": 0.265,
+            "canvasFrames": 0,
+            "canvasDrawMs": 0,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          },
+          "snow": {
+            "durationMs": 1986.63,
+            "rendererCpuPercent": 4.822,
+            "gpuProcessCpuPercent": 5.607,
+            "canvasFrames": 40,
+            "canvasDrawMs": 7.1,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          }
+        },
+        "switchMemory": {
+          "warm": {
+            "heap": 1023372,
+            "dom": {
+              "documents": 1,
+              "nodes": 233,
+              "jsEventListeners": 19
+            },
+            "images": 1,
+            "canvas": 1
+          },
+          "after50": {
+            "heap": 1047192,
+            "dom": {
+              "documents": 1,
+              "nodes": 233,
+              "jsEventListeners": 19
+            },
+            "images": 1,
+            "canvas": 1
+          }
+        }
+      }
+    },
+    "mobile": {
+      "emulation": {
+        "width": 390,
+        "height": 844,
+        "dpr": 2,
+        "cpuSlowdown": 1
+      },
+      "before": {
+        "coldLoads": [
+          {
+            "lcpMs": 320,
+            "cls": 0,
+            "buttonEventMs": 40,
+            "scriptMs": 9.265,
+            "ttfbMs": 196.2,
+            "requests": 7,
+            "transferBytes": 581554,
+            "images": [
+              {
+                "file": "sky-hina-rooftop.jpg",
+                "encodedBytes": 517986,
+                "transferBytes": 518286
+              }
+            ],
+            "exceptions": []
+          },
+          {
+            "lcpMs": 240,
+            "cls": 0,
+            "buttonEventMs": 24,
+            "scriptMs": 7.434,
+            "ttfbMs": 120.4,
+            "requests": 7,
+            "transferBytes": 581554,
+            "images": [
+              {
+                "file": "sky-hina-rooftop.jpg",
+                "encodedBytes": 517986,
+                "transferBytes": 518286
+              }
+            ],
+            "exceptions": []
+          },
+          {
+            "lcpMs": 224,
+            "cls": 0,
+            "buttonEventMs": 48,
+            "scriptMs": 8.534,
+            "ttfbMs": 102.4,
+            "requests": 7,
+            "transferBytes": 581554,
+            "images": [
+              {
+                "file": "sky-hina-rooftop.jpg",
+                "encodedBytes": 517986,
+                "transferBytes": 518286
+              }
+            ],
+            "exceptions": []
+          }
+        ],
+        "states": {
+          "sun": {
+            "durationMs": 1834.29,
+            "rendererCpuPercent": 0.165,
+            "gpuProcessCpuPercent": 0.57,
+            "canvasFrames": 0,
+            "canvasDrawMs": 0,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          },
+          "rain": {
+            "durationMs": 1992.51,
+            "rendererCpuPercent": 5.002,
+            "gpuProcessCpuPercent": 10.662,
+            "canvasFrames": 0,
+            "canvasDrawMs": 0,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          }
+        }
+      },
+      "after": {
+        "coldLoads": [
+          {
+            "lcpMs": 284,
+            "cls": 0,
+            "buttonEventMs": 48,
+            "scriptMs": 12.156,
+            "ttfbMs": 88.1,
+            "requests": 7,
+            "transferBytes": 215816,
+            "images": [
+              {
+                "file": "sunny-small.webp",
+                "encodedBytes": 141676,
+                "transferBytes": 141976
+              }
+            ],
+            "exceptions": []
+          },
+          {
+            "lcpMs": 256,
+            "cls": 0,
+            "buttonEventMs": 16,
+            "scriptMs": 10.919,
+            "ttfbMs": 165.7,
+            "requests": 7,
+            "transferBytes": 215816,
+            "images": [
+              {
+                "file": "sunny-small.webp",
+                "encodedBytes": 141676,
+                "transferBytes": 141976
+              }
+            ],
+            "exceptions": []
+          },
+          {
+            "lcpMs": 196,
+            "cls": 0,
+            "buttonEventMs": 24,
+            "scriptMs": 10.226,
+            "ttfbMs": 95.2,
+            "requests": 7,
+            "transferBytes": 215816,
+            "images": [
+              {
+                "file": "sunny-small.webp",
+                "encodedBytes": 141676,
+                "transferBytes": 141976
+              }
+            ],
+            "exceptions": []
+          }
+        ],
+        "states": {
+          "sun": {
+            "durationMs": 1830.28,
+            "rendererCpuPercent": 0.178,
+            "gpuProcessCpuPercent": 0.432,
+            "canvasFrames": 0,
+            "canvasDrawMs": 0,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          },
+          "rain": {
+            "durationMs": 1998.23,
+            "rendererCpuPercent": 5.164,
+            "gpuProcessCpuPercent": 5.658,
+            "canvasFrames": 47,
+            "canvasDrawMs": 4.5,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          },
+          "cloud": {
+            "durationMs": 1831.48,
+            "rendererCpuPercent": 0.293,
+            "gpuProcessCpuPercent": 0.228,
+            "canvasFrames": 0,
+            "canvasDrawMs": 0,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          },
+          "snow": {
+            "durationMs": 2006.76,
+            "rendererCpuPercent": 5.535,
+            "gpuProcessCpuPercent": 5.638,
+            "canvasFrames": 47,
+            "canvasDrawMs": 6.8,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          }
+        }
+      }
+    },
+    "low": {
+      "emulation": {
+        "width": 390,
+        "height": 844,
+        "dpr": 2,
+        "cpuSlowdown": 4,
+        "latencyMs": 70,
+        "downloadBytesPerSecond": 200000,
+        "uploadBytesPerSecond": 100000
+      },
+      "before": {
+        "coldLoads": [
+          {
+            "lcpMs": 680,
+            "cls": 0,
+            "buttonEventMs": 72,
+            "scriptMs": 43.016,
+            "ttfbMs": 172.7,
+            "requests": 7,
+            "transferBytes": 581554,
+            "images": [
+              {
+                "file": "sky-hina-rooftop.jpg",
+                "encodedBytes": 517986,
+                "transferBytes": 518286
+              }
+            ],
+            "exceptions": []
+          },
+          {
+            "lcpMs": 524,
+            "cls": 0,
+            "buttonEventMs": 64,
+            "scriptMs": 37.162,
+            "ttfbMs": 89.5,
+            "requests": 7,
+            "transferBytes": 581554,
+            "images": [
+              {
+                "file": "sky-hina-rooftop.jpg",
+                "encodedBytes": 517986,
+                "transferBytes": 518286
+              }
+            ],
+            "exceptions": []
+          },
+          {
+            "lcpMs": 604,
+            "cls": 0,
+            "buttonEventMs": 80,
+            "scriptMs": 37.953,
+            "ttfbMs": 101.9,
+            "requests": 7,
+            "transferBytes": 581554,
+            "images": [
+              {
+                "file": "sky-hina-rooftop.jpg",
+                "encodedBytes": 517986,
+                "transferBytes": 518286
+              }
+            ],
+            "exceptions": []
+          }
+        ],
+        "states": {
+          "sun": {
+            "durationMs": 1832.04,
+            "rendererCpuPercent": 98.432,
+            "gpuProcessCpuPercent": 0.407,
+            "canvasFrames": 0,
+            "canvasDrawMs": 0,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          },
+          "rain": {
+            "durationMs": 2005.52,
+            "rendererCpuPercent": 104.293,
+            "gpuProcessCpuPercent": 10.367,
+            "canvasFrames": 0,
+            "canvasDrawMs": 0,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          }
+        }
+      },
+      "after": {
+        "coldLoads": [
+          {
+            "lcpMs": 584,
+            "cls": 0,
+            "buttonEventMs": 664,
+            "scriptMs": 50.479,
+            "ttfbMs": 123.1,
+            "requests": 7,
+            "transferBytes": 215816,
+            "images": [
+              {
+                "file": "sunny-small.webp",
+                "encodedBytes": 141676,
+                "transferBytes": 141976
+              }
+            ],
+            "exceptions": []
+          },
+          {
+            "lcpMs": 592,
+            "cls": 0,
+            "buttonEventMs": 32,
+            "scriptMs": 53.408,
+            "ttfbMs": 115.8,
+            "requests": 7,
+            "transferBytes": 215816,
+            "images": [
+              {
+                "file": "sunny-small.webp",
+                "encodedBytes": 141676,
+                "transferBytes": 141976
+              }
+            ],
+            "exceptions": []
+          },
+          {
+            "lcpMs": 592,
+            "cls": 0,
+            "buttonEventMs": 40,
+            "scriptMs": 49.832,
+            "ttfbMs": 110.7,
+            "requests": 7,
+            "transferBytes": 215816,
+            "images": [
+              {
+                "file": "sunny-small.webp",
+                "encodedBytes": 141676,
+                "transferBytes": 141976
+              }
+            ],
+            "exceptions": []
+          }
+        ],
+        "states": {
+          "sun": {
+            "durationMs": 1827.5,
+            "rendererCpuPercent": 99.806,
+            "gpuProcessCpuPercent": 0.251,
+            "canvasFrames": 0,
+            "canvasDrawMs": 0,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          },
+          "rain": {
+            "durationMs": 1984.91,
+            "rendererCpuPercent": 103.769,
+            "gpuProcessCpuPercent": 4.893,
+            "canvasFrames": 39,
+            "canvasDrawMs": 16.8,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          },
+          "cloud": {
+            "durationMs": 1824.07,
+            "rendererCpuPercent": 99.652,
+            "gpuProcessCpuPercent": 0.255,
+            "canvasFrames": 0,
+            "canvasDrawMs": 0,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          },
+          "snow": {
+            "durationMs": 2004.72,
+            "rendererCpuPercent": 104.406,
+            "gpuProcessCpuPercent": 5.252,
+            "canvasFrames": 43,
+            "canvasDrawMs": 31.8,
+            "rasterTasks": {
+              "count": 0,
+              "ms": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "longSwitchRun": [
+    {
+      "switches": 0,
+      "heap": 960844,
+      "dom": {
+        "documents": 1,
+        "nodes": 233,
+        "jsEventListeners": 19
+      },
+      "images": 1,
+      "canvas": 1,
+      "os": {
+        "processes": 7,
+        "working": 345899008,
+        "privateBytes": 190144512
+      }
+    },
+    {
+      "switches": 50,
+      "heap": 1012196,
+      "dom": {
+        "documents": 1,
+        "nodes": 233,
+        "jsEventListeners": 19
+      },
+      "images": 1,
+      "canvas": 1,
+      "os": {
+        "processes": 3,
+        "working": 176922624,
+        "privateBytes": 81235968
+      }
+    },
+    {
+      "switches": 100,
+      "heap": 1016640,
+      "dom": {
+        "documents": 1,
+        "nodes": 233,
+        "jsEventListeners": 19
+      },
+      "images": 1,
+      "canvas": 1,
+      "os": {
+        "processes": 3,
+        "working": 177356800,
+        "privateBytes": 79732736
+      }
+    }
+  ],
+  "desktopCompositorEventsInTwoSeconds": {
+    "sun": {
+      "SkiaOutputSurfaceImplOnGpu::SwapBuffers": {
+        "count": 32,
+        "ms": 25.549999999999997
+      },
+      "DisplayScheduler::DrawAndSwap": {
+        "count": 32,
+        "ms": 12.937000000000001
+      },
+      "Display::DrawAndSwap": {
+        "count": 32,
+        "ms": 12.821000000000002
+      },
+      "DirectRenderer::DrawFrame": {
+        "count": 32,
+        "ms": 6.616000000000001
+      },
+      "DirectRenderer::DrawRenderPass": {
+        "count": 32,
+        "ms": 4.9559999999999995
+      },
+      "DirectRenderer::DrawFrame ProcessForOverlays": {
+        "count": 32,
+        "ms": 0.7870000000000004
+      },
+      "SkiaRenderer::SwapBuffers": {
+        "count": 32,
+        "ms": 0.7220000000000003
+      },
+      "RasterTask": {
+        "count": 7,
+        "ms": 0.6280000000000001
+      },
+      "SkiaOutputSurfaceImpl::FlushGpuTasks": {
+        "count": 35,
+        "ms": 0.4260000000000002
+      },
+      "DrawLayers.FrameViewerTracing": {
+        "count": 30,
+        "ms": 0.042000000000000016
+      }
+    },
+    "rain": {
+      "SkiaOutputSurfaceImplOnGpu::SwapBuffers": {
+        "count": 44,
+        "ms": 28.268000000000008
+      },
+      "DisplayScheduler::DrawAndSwap": {
+        "count": 44,
+        "ms": 13.483
+      },
+      "Display::DrawAndSwap": {
+        "count": 44,
+        "ms": 13.343
+      },
+      "DirectRenderer::DrawFrame": {
+        "count": 44,
+        "ms": 6.074
+      },
+      "DirectRenderer::DrawRenderPass": {
+        "count": 44,
+        "ms": 4.2810000000000015
+      },
+      "DirectRenderer::DrawFrame ProcessForOverlays": {
+        "count": 44,
+        "ms": 0.8690000000000004
+      },
+      "SkiaRenderer::SwapBuffers": {
+        "count": 44,
+        "ms": 0.7580000000000005
+      },
+      "RasterTask": {
+        "count": 9,
+        "ms": 0.631
+      },
+      "SkiaOutputSurfaceImpl::FlushGpuTasks": {
+        "count": 88,
+        "ms": 0.5980000000000003
+      },
+      "DrawLayers.FrameViewerTracing": {
+        "count": 42,
+        "ms": 0.05000000000000003
+      }
+    },
+    "cloudy": {},
+    "snowy": {
+      "SkiaOutputSurfaceImplOnGpu::SwapBuffers": {
+        "count": 41,
+        "ms": 27.162000000000003
+      },
+      "DisplayScheduler::DrawAndSwap": {
+        "count": 41,
+        "ms": 12.335999999999999
+      },
+      "Display::DrawAndSwap": {
+        "count": 41,
+        "ms": 12.187
+      },
+      "DirectRenderer::DrawFrame": {
+        "count": 41,
+        "ms": 5.179000000000002
+      },
+      "DirectRenderer::DrawRenderPass": {
+        "count": 41,
+        "ms": 3.6420000000000003
+      },
+      "SkiaRenderer::SwapBuffers": {
+        "count": 41,
+        "ms": 0.8830000000000006
+      },
+      "SkiaOutputSurfaceImpl::FlushGpuTasks": {
+        "count": 82,
+        "ms": 0.7290000000000004
+      },
+      "DirectRenderer::DrawFrame ProcessForOverlays": {
+        "count": 41,
+        "ms": 0.7170000000000004
+      },
+      "DrawLayers.FrameViewerTracing": {
+        "count": 39,
+        "ms": 0.050000000000000024
+      }
+    }
+  },
+  "lowCpuExtraRunsWithoutTracing": [
+    {
+      "first": [
+        [
+          "pointerdown",
+          8,
+          2.199999988079071,
+          0.10000002384185791
+        ]
+      ],
+      "events": [
+        [
+          "pointerup",
+          32,
+          0.699999988079071,
+          0.40000003576278687
+        ],
+        [
+          "click",
+          32,
+          1.300000011920929,
+          5.5
+        ]
+      ],
+      "lcp": [
+        [
+          576,
+          "H1"
+        ]
+      ],
+      "longTasks": []
+    },
+    {
+      "first": [
+        [
+          "pointerdown",
+          8,
+          2.800000011920929,
+          0.09999996423721313
+        ]
+      ],
+      "events": [
+        [
+          "pointerup",
+          40,
+          1.399999976158142,
+          0.5
+        ],
+        [
+          "click",
+          40,
+          2.099999964237213,
+          9.300000011920929
+        ]
+      ],
+      "lcp": [
+        [
+          620,
+          "H1"
+        ]
+      ],
+      "longTasks": []
+    },
+    {
+      "first": [
+        [
+          "pointerdown",
+          8,
+          2.399999976158142,
+          0.20000004768371582
+        ]
+      ],
+      "events": [
+        [
+          "pointerup",
+          32,
+          1,
+          0.3999999761581421
+        ],
+        [
+          "click",
+          32,
+          1.5999999642372131,
+          6.199999988079071
+        ]
+      ],
+      "lcp": [
+        [
+          640,
+          "H1"
+        ]
+      ],
+      "longTasks": []
+    },
+    {
+      "first": [
+        [
+          "pointerdown",
+          8,
+          2.300000011920929,
+          0.09999996423721313
+        ]
+      ],
+      "events": [
+        [
+          "pointerup",
+          32,
+          2.400000035762787,
+          0.3999999761581421
+        ],
+        [
+          "click",
+          32,
+          2.800000011920929,
+          6.100000023841858
+        ]
+      ],
+      "lcp": [
+        [
+          608,
+          "H1"
+        ]
+      ],
+      "longTasks": []
+    },
+    {
+      "first": [
+        [
+          "pointerdown",
+          8,
+          2.099999964237213,
+          0.19999998807907104
+        ]
+      ],
+      "events": [
+        [
+          "pointerup",
+          32,
+          0.699999988079071,
+          0.3999999761581421
+        ],
+        [
+          "click",
+          32,
+          1.300000011920929,
+          5.399999976158142
+        ]
+      ],
+      "lcp": [
+        [
+          556,
+          "H1"
+        ]
+      ],
+      "longTasks": []
+    },
+    {
+      "first": [
+        [
+          "pointerdown",
+          8,
+          3,
+          0.19999998807907104
+        ]
+      ],
+      "events": [
+        [
+          "pointerup",
+          64,
+          3.699999988079071,
+          0.699999988079071
+        ],
+        [
+          "click",
+          64,
+          4.600000023841858,
+          8.799999952316284
+        ]
+      ],
+      "lcp": [
+        [
+          608,
+          "H1"
+        ]
+      ],
+      "longTasks": []
+    },
+    {
+      "first": [
+        [
+          "pointerdown",
+          8,
+          2.100000023841858,
+          0.19999998807907104
+        ]
+      ],
+      "events": [
+        [
+          "pointerup",
+          40,
+          1.0999999642372131,
+          0.20000004768371582
+        ],
+        [
+          "click",
+          40,
+          1.5,
+          6.5
+        ]
+      ],
+      "lcp": [
+        [
+          544,
+          "H1"
+        ]
+      ],
+      "longTasks": []
+    }
+  ],
+  "functional": [
+    "Stored and old preferences select just the matching first-paint WebP",
+    "Blocked storage supports all four manual modes and reset",
+    "Snow event, manual opt-out and visitor preference priority",
+    "Automatic request follows window.load and initial image; disabled manual ignores storage",
+    "Cached manual suppresses query; reset starts automatic detection without navigation",
+    "Late forecast cannot replace a new manual choice",
+    "Timed-out request leaves default usable and does not retry on focus",
+    "Rapid switches and failed decodes preserve the last valid artwork",
+    "Reduced motion, global motion off and precipitation off keep a static scene",
+    "Canvas stops out of view, on reduced motion and during page freezing",
+    "50 completed changes keep a single canvas, one picture, stable listeners and RAF",
+    "Interior mastheads, NEWS, search, article and 404 keep their own assets",
+    "Failed initial image, skipped unavailable weather and manual rollback",
+    "No-JavaScript cold first paint uses only the responsive default image",
+    "Cross-tab preference updates and live expiration",
+    "Site-wide event on the existing NEWS masthead"
+  ]
+}

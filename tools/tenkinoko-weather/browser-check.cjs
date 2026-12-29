@@ -1,6 +1,7 @@
 // Local chromium acceptance test. Only the isolated context's storage and HTML are changed.
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const { chromium } = require('playwright-core');
+const animates = id => id === 'home' || process.env.TK_INNER_PARTICLES === '1';
 const site = process.env.TK_SITE || 'http://localhost/wordpress/';
 const pages = {home:'', news:'news/', post:process.env.TK_POST || '2026/12/14/layout-test-riverside-walk/'};
 
@@ -106,6 +107,12 @@ async function run(browser) {
 		assert.equal((await stats()).draws, 0);
 		assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').filter(r => r.name.includes('weather-particles')).length), 0);
 	};
+	const wet = async id => {
+		if (animates(id)) return running();
+		await noModule();
+		assert.equal(await page.locator('canvas').count(),0);
+		assert.equal(await page.evaluate(()=>!!(tenkinokoWeather.particles || tenkinokoWeather.effects)),false);
+	};
 	await goto('home');
 	const base = await page.evaluate(() => tenkinokoWeather.base);
 	await choose(base); // A running schedule can differ from the site's default.
@@ -128,24 +135,30 @@ async function run(browser) {
 	await running();
 	await page.locator('.sky-enter').click();
 	await scene('news','snowy');
-	await running();
+	await wet('news');
 	await page.locator('.tk-entry h2 a').first().click();
 	await scene('post','snowy');
-	await running();
+	await wet('post');
 	await page.goBack();
 	await scene('news','snowy');
-	await running();
+	await wet('news');
 	console.log('PASS navigation, back and manual preference');
 
 	for (const id in pages) {
 		await goto(id);
-		await running();
+		await wet(id);
 		await choose('rainy');
 		await scene(id,'rainy');
-		await running();
+		await wet(id);
 		if (id === 'home') await page.evaluate(() => {document.body.style.minHeight='300vh';});
 		for (const width of [390, 1440]) {
 			await page.setViewportSize({width, height:844});
+			if (!animates(id)) {
+				await page.evaluate(()=>scrollTo(0,innerHeight));
+				await wet(id);
+				await page.evaluate(()=>scrollTo(0,0));
+				continue;
+			}
 			await running();
 			const rect = await page.evaluate(() => {
 				const canvas = document.querySelector('canvas');
@@ -168,7 +181,7 @@ async function run(browser) {
 		await page.reload();
 		await noModule();
 		await page.emulateMedia({reducedMotion:'no-preference'});
-		await running();
+		await wet(id);
 		console.log('PASS bounds, offscreen and reduced motion', id);
 	}
 
@@ -184,6 +197,10 @@ async function run(browser) {
 	console.log('PASS delayed frames reduce population and resolution', full, reduced);
 
 	const memory = async () => {
+		// A previous navigation can still have a detached document on the
+		// first collection. Give the browser a turn to release those wrappers.
+		await cdp.send('HeapProfiler.collectGarbage');
+		await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
 		await cdp.send('HeapProfiler.collectGarbage');
 		const {usedSize} = await cdp.send('Runtime.getHeapUsage');
 		return {usedSize, ...await cdp.send('Memory.getDOMCounters')};
@@ -193,7 +210,11 @@ async function run(browser) {
 			await choose(mode);
 			await scene('home',mode);
 		}
-		await page.waitForTimeout(550);
+		// Sample after the dissolve has released the old image, not mid-blend.
+		await page.waitForFunction(() => document.querySelectorAll('.sky-backdrop picture').length === 1 &&
+			document.querySelector('.sky-backdrop picture[data-sky="rainy"] img')?.naturalWidth > 0 &&
+			document.querySelector('.weather canvas:not([hidden])')?.width > 1 &&
+			document.querySelector('.weather canvas').getAnimations().length === 0);
 	};
 	await cycle();
 	const before = await memory();
@@ -241,12 +262,12 @@ async function run(browser) {
 	for (const id in pages) {
 		await goto(id);
 		await scene(id,'rainy');
-		await running();
+		await wet(id);
 	}
 	assert.equal(requests,1);
 	await page.goBack();
 	await scene('news','rainy');
-	await running();
+	await wet('news');
 	assert.equal(requests,1);
 	console.log('PASS automatic weather across three pages with one request');
 	await page.goto(site + '?s=test');
@@ -284,10 +305,10 @@ async function visibility(browser) {
 	await send('Page.addScriptToEvaluateOnNewDocument', {
 		source:'(' + monitor.toString() + ')();localStorage.setItem(' + JSON.stringify('tenkinoko:weather:' + site) + ', "rain");'
 	});
-	for (const path of Object.values(pages)) {
+	for (const [id,path] of Object.entries(pages)) {
 		await send('Page.navigate', {url:site + path});
 		await wait(1800);
-		assert((await read()).draws > 0);
+		assert.equal((await read()).draws > 0, animates(id));
 		const other = await open();
 		await wait(250);
 		const hidden = await read();
@@ -298,7 +319,7 @@ async function visibility(browser) {
 		await c.send('Target.closeTarget', {targetId:other.targetId});
 		await send('Page.bringToFront');
 		await wait(500);
-		assert((await read()).draws > hidden.draws);
+		assert.equal((await read()).draws > hidden.draws, animates(id));
 	}
 	await c.send('Target.disposeBrowserContext', {browserContextId});
 	console.log('PASS background tabs cancel timers and frames, then resume');

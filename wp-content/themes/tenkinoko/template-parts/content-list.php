@@ -1,6 +1,5 @@
 <?php
-/** The post title links the entire row. Author and taxonomy links stay independent. */
-$is_news   = is_home();
+/** Archive rows retain their date column and trailing thumbnail. */
 $protected = post_password_required();
 $thumbnail = '';
 if ( ! $protected && has_post_thumbnail() ) {
@@ -13,12 +12,7 @@ if ( ! $protected && has_post_thumbnail() ) {
 		$sizes = $narrow . '160px';
 	}
 	$attributes = array( 'alt' => '', 'sizes' => $sizes );
-	if ( $is_news ) {
-		// The masthead takes priority over images in the scrolling list.
-		$attributes['loading']       = 'lazy';
-		$attributes['fetchpriority'] = 'low';
-	}
-	$thumbnail = get_the_post_thumbnail( get_the_ID(), 'medium_large', $attributes );
+	$thumbnail  = get_the_post_thumbnail( get_the_ID(), 'medium_large', $attributes );
 }
 $excerpt = $protected ? '' : html_entity_decode( wp_strip_all_tags( get_the_excerpt(), true ), ENT_QUOTES, get_bloginfo( 'charset' ) );
 $entry_class = 'tk-entry' . ( $thumbnail ? ' tk-entry-' . $shape : '' );
@@ -29,9 +23,6 @@ $entry_class = 'tk-entry' . ( $thumbnail ? ' tk-entry-' . $shape : '' );
 			<span><?php echo esc_html( get_the_date( 'Y' ) ); ?></span>
 			<strong><?php echo esc_html( get_the_date( 'm.d' ) ); ?></strong>
 		</time>
-		<?php if ( $is_news && is_sticky() ) : ?>
-			<span class="tk-sticky"><?php esc_html_e( '置顶', 'tenkinoko' ); ?></span>
-		<?php endif; ?>
 	</div>
 
 	<div class="tk-entry-copy">
@@ -39,9 +30,7 @@ $entry_class = 'tk-entry' . ( $thumbnail ? ' tk-entry-' . $shape : '' );
 			<?php if ( post_type_supports( get_post_type(), 'author' ) ) : ?>
 				<?php the_author_posts_link(); ?>
 			<?php endif; ?>
-			<?php if ( ! $is_news || ! $protected ) : ?>
-				<?php foreach ( tenkinoko_interior_taxonomies() as $taxonomy ) { tenkinoko_entry_terms( $taxonomy, 3 ); } ?>
-			<?php endif; ?>
+			<?php foreach ( tenkinoko_interior_taxonomies() as $taxonomy ) { tenkinoko_entry_terms( $taxonomy, 3 ); } ?>
 		</div>
 		<h2><a href="<?php the_permalink(); ?>"><?php echo esc_html( tenkinoko_entry_title() ); ?></a></h2>
 		<?php if ( '' !== trim( $excerpt ) ) : ?>

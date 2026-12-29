@@ -1,3 +1,17 @@
+// A failed NEWS cover leaves a normal text entry. Account for cached failures
+// before this footer script ran, and lazy images that can fail much later.
+(() => {
+	const list = document.querySelector('.tk-collection-news .tk-entries');
+	if (!list) return;
+	const removeCover = image => image.closest('.tk-news-image')?.remove();
+	list.addEventListener('error', event => {
+		if (event.target instanceof HTMLImageElement) removeCover(event.target);
+	}, true);
+	for (const image of list.querySelectorAll('.tk-news-image img')) {
+		if (image.complete && !image.naturalWidth) removeCover(image);
+	}
+})();
+
 (() => {
 	const nav = document.querySelector('.tk-filters');
 	if (!nav) return;

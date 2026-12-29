@@ -3,7 +3,10 @@
 if ( 'cli' !== PHP_SAPI ) {
 	exit;
 }
-$cases = array( 'sources', 'live', 'snow', 'fixed', 'schedule', 'lock', 'event', 'failure', 'budget', 'studio' );
+$cases = array( 'sources', 'live', 'snow', 'fixed', 'schedule', 'lock', 'event', 'failure', 'budget', 'studio', 'meteo' );
+if ( getenv( 'TK_DBIP_TEST_FILE' ) ) {
+	$cases[] = 'dbip';
+}
 if ( ! isset( $argv[1] ) ) {
 	foreach ( $cases as $case ) {
 		$job = proc_open( array( PHP_BINARY, __FILE__, $case ), array( STDIN, STDOUT, STDERR ), $pipes );
@@ -58,13 +61,14 @@ $calls = 0;
 $code  = 73;
 $age   = 0;
 $busy  = false;
-add_filter( 'pre_http_request', static function ( $pre, $args, $url ) use ( &$calls, &$code, &$age, &$busy ) {
+$expected_key = tenkinoko_meteo_server_key();
+add_filter( 'pre_http_request', static function ( $pre, $args, $url ) use ( &$calls, &$code, &$age, &$busy, &$expected_key ) {
 	++$calls;
-	$paid = defined( 'TENKINOKO_OPEN_METEO_KEY' ) && is_string( TENKINOKO_OPEN_METEO_KEY ) && '' !== TENKINOKO_OPEN_METEO_KEY;
+	$paid = '' !== $expected_key;
 	wx_expect( ( $paid ? 'customer-api.open-meteo.com' : 'api.open-meteo.com' ) === wp_parse_url( $url, PHP_URL_HOST ), 'Unexpected upstream' );
 	parse_str( wp_parse_url( $url, PHP_URL_QUERY ), $query );
 	if ( $paid ) {
-		wx_expect( ( $query['apikey'] ?? null ) === TENKINOKO_OPEN_METEO_KEY, 'Subscription key missing' );
+		wx_expect( ( $query['apikey'] ?? null ) === $expected_key, 'Subscription key missing' );
 		unset( $query['apikey'] );
 	}
 	wx_expect( array_keys( $query ) === array( 'latitude', 'longitude', 'current', 'timeformat' ) && 'weather_code' === $query['current'], 'Unexpected upstream parameters' );
@@ -89,6 +93,28 @@ function wx_response() {
 }
 
 switch ( $case ) {
+	case 'dbip':
+		$file = getenv( 'TK_DBIP_TEST_FILE' );
+		wx_expect( (bool) tenkinoko_dbip_month( $file ), 'Expected a readable DB-IP City Lite file' );
+		update_option( 'tenkinoko_dbip_mmdb', $file, false );
+		unset( $_SERVER['MM_LATITUDE'], $_SERVER['MM_LONGITUDE'] );
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '8.8.8.8';
+		foreach ( array( '127.0.0.1', '::1', '10.0.0.1', '192.168.1.1' ) as $ip ) {
+			$_SERVER['REMOTE_ADDR'] = $ip;
+			wx_expect( null === tenkinoko_weather_location(), 'Local or spoofed location accepted' );
+		}
+		$reader = tenkinoko_city_reader( $file );
+		foreach ( array( '8.8.8.8', '2001:4860:4860::8888' ) as $ip ) {
+			$_SERVER['REMOTE_ADDR'] = $ip;
+			$place = $reader->get( $ip )['location'];
+			$area = tenkinoko_weather_region( $place['latitude'], $place['longitude'] );
+			wx_expect( $area && $area === tenkinoko_weather_location() && $area === tenkinoko_weather_location(), 'IP lookup or region cache' );
+			wx_expect( ! str_contains( wp_json_encode( $wpdb->get_results( 'SELECT * FROM tk_weather_acceptance' ) ), $ip ), 'Full address persisted' );
+		}
+		$reader->close();
+		wx_expect( wx_response()['observed'] && 1 === $calls, 'DB-IP to mocked forecast' );
+		wx_expect( str_contains( tenkinoko_weather_privacy(), 'https://db-ip.com/' ), 'Missing location credit' );
+		break;
 	case 'sources':
 		foreach ( array( 'sunny' => array( 0, 1 ), 'cloudy' => array( 2, 3, 45, 48 ), 'rainy' => array( 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 68, 69, 80, 81, 82, 83, 84, 95, 96, 97, 99 ), 'snowy' => array( 71, 73, 75, 77, 85, 86 ) ) as $mode => $codes ) {
 			foreach ( $codes as $value ) {
@@ -161,6 +187,7 @@ switch ( $case ) {
 		}
 		wx_expect( 6 === $calls, 'More than six upstream requests' );
 		break;
+	case 'meteo':
 	case 'studio':
 		require_once get_template_directory() . '/inc/studio-admin.php';
 		$user = new WP_User();
@@ -185,6 +212,45 @@ switch ( $case ) {
 		$_POST['nonce'] = 'expired';
 		wx_expect( ! $save()['success'], 'Invalid nonce accepted' );
 		$_POST['nonce'] = $nonce;
+		if ( 'meteo' === $case ) {
+			$_POST = array( 'op' => 'meteo-save', 'api_key' => 'dummy-key-42', 'nonce' => $nonce );
+			wx_expect( ! $save()['success'], 'edit_theme_options alone must not change credentials' );
+			$user->allcaps['manage_options'] = true;
+			$_POST['nonce'] = 'expired';
+			wx_expect( ! $save()['success'], 'Expired nonce accepted for key management' );
+			$_POST['nonce'] = $nonce;
+			if ( '' !== $expected_key ) {
+				wx_expect( 'server' === tenkinoko_studio_meteo_status() && ! $save()['success'], 'Server key is not protected' );
+				break;
+			}
+			$revision = tenkinoko_studio_revision();
+			$expected_key = $_POST['api_key'];
+			$result = $save();
+			wx_expect( $result['success'] && 'saved' === $result['data'], 'Expected only a save status' );
+			wp_cache_flush_runtime();
+			$stored = get_option( 'tenkinoko_open_meteo_key' );
+			wx_expect( ! str_contains( $stored, $expected_key ) && ! isset( wp_load_alloptions()['tenkinoko_open_meteo_key'] ), 'Unprotected key storage' );
+			wx_expect( tenkinoko_meteo_key() === $expected_key && tenkinoko_studio_revision() === $revision, 'Key roundtrip or draft isolation' );
+			wx_expect( 'snowy' === tenkinoko_weather_observation( array( 30, 110 ) ) && 1 === $calls, 'Commercial endpoint check' );
+			foreach ( array( '', 'bad key', array( 'not-string' ), str_repeat( 'a', 513 ), 'https://example.org' ) as $invalid ) {
+				$_POST['api_key'] = $invalid;
+				wx_expect( ! $save()['success'] && tenkinoko_meteo_key() === $expected_key, 'Invalid key replaced the current key' );
+			}
+			update_option( 'tenkinoko_open_meteo_key', base64_encode( random_bytes( 72 ) ), false );
+			wx_expect( 'invalid' === tenkinoko_studio_meteo_status() && null === tenkinoko_weather_observation( array( 33, 115 ) ) && 1 === $calls, 'Bad key silently downgraded' );
+			$_POST = array( 'op' => 'meteo-delete', 'nonce' => $nonce );
+			wx_expect( $save()['success'] && 'empty' === tenkinoko_studio_meteo_status(), 'Delete failed' );
+			$expected_key = '';
+			wx_expect( 'snowy' === tenkinoko_weather_observation( array( 34, 116 ) ) && 2 === $calls, 'Free endpoint after explicit deletion' );
+			if ( ! defined( 'TENKINOKO_OPEN_METEO_KEY' ) ) {
+				update_option( 'tenkinoko_open_meteo_key', $stored, false );
+				$expected_key = 'server-dummy';
+				define( 'TENKINOKO_OPEN_METEO_KEY', $expected_key );
+				wx_expect( ! $save()['success'] && 'server' === tenkinoko_studio_meteo_status() && tenkinoko_meteo_key() === $expected_key, 'Server priority' );
+				wx_expect( 'snowy' === tenkinoko_weather_observation( array( 31, 118 ) ) && 3 === $calls, 'Server endpoint' );
+			}
+			break;
+		}
 		$_POST['json'] = wp_slash( wp_json_encode( array( 'weather_schedule' => array_merge( $draft['weather_schedule'], $draft['weather_schedule'] ) ) + $draft ) );
 		wx_expect( ! $save()['success'], 'Overlapping schedule saved' );
 		$_POST['json'] = wp_slash( wp_json_encode( $draft ) );

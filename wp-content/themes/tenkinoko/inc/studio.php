@@ -6,12 +6,22 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-const TENKINOKO_STUDIO_VERSION = 5;
+const TENKINOKO_STUDIO_VERSION = 12;
+const TENKINOKO_PHONE_SCENE = '(max-width:600px) and (orientation:portrait)';
 const TENKINOKO_IMAGE_TYPES    = array( 'image/jpeg', 'image/png', 'image/webp', 'image/avif' );
 const TENKINOKO_DEFAULT_IMAGE  = 'assets/images/weather/sunny.webp';
 
 function tenkinoko_weather_labels() {
 	return array( 'sunny' => __( '晴天', 'tenkinoko' ), 'rainy' => __( '雨天', 'tenkinoko' ), 'cloudy' => __( '阴天', 'tenkinoko' ), 'snowy' => __( '雪天', 'tenkinoko' ) );
+}
+
+// Sunny keeps the original media and focus keys, including in exported files.
+function tenkinoko_scene_prefix( $device, $mode ) {
+	return $device . '_' . ( 'sunny' === $mode ? '' : $mode . '_' );
+}
+
+function tenkinoko_scene_stock( $mode, $device ) {
+	return get_theme_file_uri( 'assets/images/weather/' . $mode . ( 'phone' === $device ? '-phone' : '' ) . '.webp' );
 }
 
 /** Share the same defaults between Studio and the schema-free front end. */
@@ -44,16 +54,19 @@ function tenkinoko_template_defaults() {
 			'particle_adaptive' => true,
 			'particle_home_enabled' => true,
 			'particle_home_intensity' => 100,
-			'particle_news_enabled' => true,
+			'particle_news_enabled' => false,
 			'particle_news_intensity' => 55,
-			'particle_post_enabled' => true,
+			'particle_post_enabled' => false,
 			'particle_post_intensity' => 30,
 			'weather_mode'   => 'fixed',
 			'weather_default' => 'sunny',
 			'weather_lock'    => 'off',
 			'weather_smart_snow' => false,
 			'weather_schedule_snow' => false,
-			'weather_light' => false,
+			'holidays_enabled' => false,
+			'christmas_enabled' => false,
+			'spring_enabled' => false,
+			'birthday_enabled' => false,
 			'weather_schedule' => array(
 				array( 'start' => '06:00', 'end' => '16:00', 'weather' => 'sunny' ),
 				array( 'start' => '16:00', 'end' => '19:00', 'weather' => 'cloudy' ),
@@ -75,8 +88,11 @@ function tenkinoko_template_defaults() {
 			'description'    => '',
 			'alt'            => '',
 		);
-		foreach ( array( 'desk_', 'phone_' ) as $p ) {
-			$defaults[ $p . 'background' ] = 0;
+		foreach ( array( 'desk', 'phone' ) as $device ) {
+			$p = $device . '_';
+			foreach ( array_keys( tenkinoko_weather_labels() ) as $mode ) {
+				$defaults[ tenkinoko_scene_prefix( $device, $mode ) . 'background' ] = 0;
+			}
 			$defaults[ $p . 'show_quote' ] = true;
 			$defaults[ $p . 'title' ]      = __( "此刻，\n{weather}。", 'tenkinoko' );
 			$defaults[ $p . 'sun_text' ]   = __( '天晴了', 'tenkinoko' );
@@ -151,7 +167,35 @@ function tenkinoko_migrate_studio( $config ) {
 	}
 	$version = $config['version'] ?? null;
 	$values  = $config['values'];
-	if ( TENKINOKO_STUDIO_VERSION === $version ) {
+	if ( is_int( $version ) && $version < 12 ) {
+		foreach ( array_keys( tenkinoko_avatar_catalog() ) as $series ) {
+			unset( $values[ 'avatar_pack_' . $series ] );
+		}
+	}
+	if ( is_int( $version ) && $version <= 10 ) {
+		// Interior colours now follow the existing weather state automatically.
+		unset( $values['weather_light'] );
+	}
+	if ( 8 === $version ) {
+		// Spring now owns its artwork and animation without a weather override.
+		unset( $values['spring_weather'], $values['spring_count'] );
+		return $values;
+	}
+	if ( in_array( $version, array( TENKINOKO_STUDIO_VERSION, 11, 10, 9, 7, 6 ), true ) ) {
+		return $values;
+	}
+	// Prior focus overrides applied to all four pictures. Split them in memory
+	// so the first edit to any one of the four cannot move the other three.
+	foreach ( array( 'desk', 'phone' ) as $device ) {
+		foreach ( array( 'focus_x', 'focus_y' ) as $key ) {
+			if ( isset( $values[ $device . '_' . $key ] ) ) {
+				foreach ( array( 'rainy', 'cloudy', 'snowy' ) as $mode ) {
+					$values[ tenkinoko_scene_prefix( $device, $mode ) . $key ] ??= $values[ $device . '_' . $key ];
+				}
+			}
+		}
+	}
+	if ( 5 === $version ) {
 		return $values;
 	}
 	if ( ! in_array( $version, array( 1, 2, 3, 4 ), true ) ) {
@@ -255,6 +299,15 @@ function tenkinoko_valid_schedule( $rows ) {
 	return true;
 }
 
+function tenkinoko_valid_monthday( $value, $lunar ) {
+	if ( ! is_string( $value ) || ! preg_match( '/^([0-9]{2})-([0-9]{2})$/D', $value, $parts ) ) {
+		return false;
+	}
+	$month = (int) $parts[1];
+	$day   = (int) $parts[2];
+	return $lunar ? ( $month >= 1 && $month <= 12 && $day >= 1 && $day <= 30 ) : checkdate( $month, $day, 2000 );
+}
+
 function tenkinoko_validate_studio( $input, $strict = true ) {
 	$fields = tenkinoko_studio_schema()['fields'];
 	if ( ! is_array( $input ) || ( $strict && array_diff_key( $input, $fields ) ) ) {
@@ -264,6 +317,10 @@ function tenkinoko_validate_studio( $input, $strict = true ) {
 	foreach ( array_intersect_key( $input, $fields ) as $key => $value ) {
 		$f = $fields[ $key ];
 		switch ( $f['type'] ) {
+			case 'monthday':
+				$lunar = 'birthday_date' === $key ? 'lunar' === ( $input['birthday_calendar'] ?? '' ) : ! empty( $f['lunar'] );
+				$valid = ( 'birthday_date' === $key && '' === $value ) || tenkinoko_valid_monthday( $value, $lunar );
+				break;
 			case 'schedule':
 				$valid = tenkinoko_valid_schedule( $value );
 				if ( ! $valid && $strict ) {
@@ -303,6 +360,9 @@ function tenkinoko_validate_studio( $input, $strict = true ) {
 				// Public requests resolve files only in the component consuming them.
 				$valid = is_int( $value ) && $value >= 0
 					&& ( ! $value || ( ! $strict && ! is_admin() ) || tenkinoko_studio_media( $value, $f['type'] ) );
+				if ( $valid && $value && 'image' === $f['type'] && ( $strict || is_admin() ) ) {
+					$valid = tenkinoko_avatar_valid_slot( $key, $value );
+				}
 				break;
 			default:
 				$valid = is_string( $value ) && mb_strlen( $value ) <= ( 'text' === $f['type'] ? 120 : 600 );
@@ -317,6 +377,12 @@ function tenkinoko_validate_studio( $input, $strict = true ) {
 		if ( $valid && $value !== $f['default'] && ! ( 'range' === $f['type'] && (float) $value === (float) $f['default'] ) ) {
 			$out[ $key ] = $value;
 		}
+	}
+	if ( ! empty( $out['birthday_enabled'] ) && empty( $out['birthday_date'] ) ) {
+		if ( $strict ) {
+			return tenkinoko_studio_error( __( '请先填写公开的站长生日', 'tenkinoko' ) );
+		}
+		unset( $out['birthday_enabled'] );
 	}
 	$all = $out + tenkinoko_defaults();
 	foreach ( $out as $key => $value ) {
@@ -367,6 +433,9 @@ function tenkinoko_preview_request() {
 		wp_die( esc_html( $data->get_error_message() ), '', array( 'response' => 400 ) );
 	}
 	define( 'TENKINOKO_STUDIO_PREVIEW', true );
+	if ( in_array( $_POST['tk_holiday'] ?? '', array( 'christmas', 'spring', 'birthday' ), true ) ) {
+		define( 'TENKINOKO_PREVIEW_HOLIDAY', sanitize_key( wp_unslash( $_POST['tk_holiday'] ) ) );
+	}
 	if ( isset( $_POST['tk_weather'] ) && is_string( $_POST['tk_weather'] ) && isset( tenkinoko_weather_labels()[ $_POST['tk_weather'] ] ) ) {
 		define( 'TENKINOKO_PREVIEW_WEATHER', sanitize_key( wp_unslash( $_POST['tk_weather'] ) ) );
 	}
@@ -387,7 +456,7 @@ function tenkinoko_preview_request() {
 }
 add_action( 'init', 'tenkinoko_preview_request', 1 );
 
-/** Seed an autoloaded record on activation and when upgrading an active theme. */
+/** Seed a new installation. Existing versions are persisted only on explicit save. */
 function tenkinoko_studio_install() {
 	if ( ! current_user_can( 'edit_theme_options' ) ) {
 		return;
@@ -395,16 +464,6 @@ function tenkinoko_studio_install() {
 	$stored = get_option( 'tenkinoko_studio' );
 	if ( false === $stored ) {
 		add_option( 'tenkinoko_studio', array( 'version' => TENKINOKO_STUDIO_VERSION, 'values' => array() ), '', true );
-		return;
-	}
-	if ( ! is_array( $stored ) || ! in_array( $stored['version'] ?? null, array( 1, 2, 3, 4 ), true ) ) {
-		return;
-	}
-	$values = tenkinoko_migrate_studio( $stored );
-	if ( ! is_wp_error( $values ) ) {
-		// Preserve valid preferences. Never delete the attachments they referenced.
-		$values = tenkinoko_validate_studio( $values, false );
-		update_option( 'tenkinoko_studio', array( 'version' => TENKINOKO_STUDIO_VERSION, 'values' => $values ), true );
 	}
 }
 add_action( 'after_switch_theme', 'tenkinoko_studio_install' );

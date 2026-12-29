@@ -3,11 +3,53 @@
 	isolation: isolate;
 	display: flex;
 	flex-direction: column;
-	min-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px));
-	min-height: calc(100dvh - var(--wp-admin--admin-bar--height, 0px));
+	min-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px) - var(--icp-space, 0px));
+	min-height: calc(100dvh - var(--wp-admin--admin-bar--height, 0px) - var(--icp-space, 0px));
 	background: #24445a;
 	color: white;
 }
+/* Reserve a row in the viewport. Keep the original canvas and copy coordinates. */
+.sky-stage:has(+ .sky-icp) {
+	--icp-space: calc(30px + var(--tk-bottom));
+	overflow: clip;
+}
+/* Only lift bottom-anchored stock art when the row exceeds its empty edge. */
+:root[data-holiday="spring"]:not([data-holiday-upload]) .sky-stage:has(+ .sky-icp) .sky-image {
+	translate: 0 min(0px, min(4.5vw, 8svh) - var(--icp-space));
+}
+@media (max-aspect-ratio: 1/1) {
+	:root:is([data-holiday="spring"],[data-holiday="birthday"]) .sky-stage:has(+ .sky-icp) .weather-controls {
+		display: none;
+	}
+	:root[data-holiday="spring"]:not([data-holiday-upload]) .sky-stage:has(+ .sky-icp) .sky-image {
+		translate: 0 min(0px, min(7.7vw, 4.6svh) - var(--icp-space));
+	}
+	:root[data-holiday="birthday"]:not([data-holiday-upload]) .sky-stage:has(+ .sky-icp) .sky-image {
+		translate: 0 min(0px, 6svh - var(--icp-space));
+	}
+}
+.sky-icp {
+	display: flex;
+	justify-content: center;
+	padding: 0 var(--tk-edge) var(--tk-bottom);
+	background: #102d45;
+	color: #eef5fa;
+	font: 12px/1.5 var(--tk-sans);
+	text-align: center;
+}
+[data-weather="rainy"] .sky-icp { background: #0c2236; }
+[data-weather="cloudy"] .sky-icp { background: #1a3246; }
+[data-weather="snowy"] .sky-icp { background: #263f56; }
+[data-holiday="christmas"] .sky-icp { background: #103e36; }
+[data-holiday="spring"] .sky-icp { background: #70292c; }
+[data-holiday="birthday"] .sky-icp { background: #233955; }
+.sky-icp a {
+	padding: 6px 12px;
+	color: inherit;
+	text-decoration: none;
+}
+.sky-icp a:is(:hover, :focus-visible) { text-decoration: underline; }
+.sky-icp a:focus-visible { outline-color: currentColor; outline-offset: -2px; }
 .sky-backdrop, .sky-backdrop picture, .sky-image, .weather, .weather canvas, .sky-stage::after {
 	position: absolute;
 	inset: 0;
@@ -15,8 +57,18 @@
 	height: 100%;
 	pointer-events: none;
 }
-.sky-backdrop, .weather, .sky-stage::after { z-index: -1; }
+.sky-backdrop, .weather, .sky-stage::after {
+	z-index: -1;
+	height: calc(100% + var(--icp-space, 0px));
+}
 .sky-backdrop { overflow: hidden; }
+/* Keep the painting and particle buffer stable as browser chrome retracts.
+   The controls above them remain in normal flow at the visible height. */
+@supports (overflow: clip) and (height: 100lvh) {
+	.sky-stage { overflow: clip; }
+	.sky-backdrop, .sky-stage .weather { min-height: calc(100lvh - var(--wp-admin--admin-bar--height, 0px)); }
+}
+.sky-backdrop img[aria-hidden="true"] { visibility: hidden; }
 .sky-image {
 	--roof-focus: 48% 65%;
 	object-fit: cover;
@@ -29,7 +81,7 @@
 }
 .sky-stage::after {
 	content: "";
-	background: linear-gradient(180deg,#09283ed4,transparent 22%,transparent 70%,#061d32b8),
+	background: linear-gradient(180deg,#09283ed4,transparent 19%,transparent 72%,#061d32b8),
 		linear-gradient(90deg,#092e49b3,#1035548a 24%,transparent 54%);
 }
 .weather { overflow: hidden; }
@@ -40,7 +92,7 @@
 	min-height: clamp(72px, 8vw, 110px);
 }
 .sky-stage .tk-nav > ul { justify-content: flex-end; }
-.sky-stage .tk-nav > ul > li > .tk-submenu-button + ul { inset: 100% 0 auto auto; }
+.sky-stage .tk-nav:not(.tk-compact) > ul > li > .tk-submenu-button + ul { inset: 100% 0 auto auto; }
 .sky-stage .tk-site-search summary::before {
 	content: "";
 	height: 18px;
@@ -51,11 +103,18 @@
 @media (max-width:760px) {
 	.sky-stage .tk-site-search summary::before { margin-right: 10px; }
 }
-.sky-stage .tk-nav > ul > li > :is(a,button),
+.sky-stage .tk-nav:not(.tk-compact) > ul > li > :is(a,button),
 .sky-stage .tk-site-search summary { color: white; text-shadow: 0 1px 5px #102f48bf; }
-.tk-interior .sky-stage .tk-nav > ul > li > a:is([aria-current],:hover), .tk-interior .sky-stage .tk-site-search summary:hover, .tk-interior .sky-stage .tk-site-search[open] summary { color: white; text-decoration-color: var(--sun); }
+.tk-interior .sky-stage .tk-nav:not(.tk-compact) > ul > li > a,
+.tk-interior .sky-stage .tk-nav:not(.tk-compact) > ul > li.current-menu-ancestor > a,
+.tk-interior .sky-stage .tk-site-search[open] summary { color: white; text-decoration-color: var(--sun); }
 .sky-stage :focus-visible { outline-color: currentColor; }
-.sky-content { flex: 1 0 auto; display: flex; flex-direction: column; }
+.sky-content {
+	flex: 1 0 auto;
+	display: flex;
+	flex-direction: column;
+	margin-bottom: calc(0px - var(--icp-space, 0px));
+}
 .sky-copy { padding: 5vh 0 6vh 4%; margin-block: auto; text-shadow: 0 2px 18px #13354a55; }
 .sky-copy h1 {
 	font: 560 clamp(60px,min(7.1vw,11vh),120px)/1.29 var(--tk-serif);
@@ -63,11 +122,15 @@
 	margin: .23em 0 .53em -.04em;
 }
 .sky-copy h1 b { font-weight: inherit; }
-[data-weather]:not([data-weather="sunny"]) :is(.sky-copy,.weather-switch) .sun,
-[data-weather]:not([data-weather="rainy"]) :is(.sky-copy,.weather-switch) .rain,
-[data-weather]:not([data-weather="cloudy"]) :is(.sky-copy,.weather-switch) .cloudy,
-[data-weather]:not([data-weather="snowy"]) :is(.sky-copy,.weather-switch) .snowy { display: none; }
-.sky-copy h1 span { color: var(--sun); }
+[data-weather]:not([data-weather="sunny"]) .sky-copy .sun,
+[data-weather]:not([data-weather="rainy"]) .sky-copy .rain,
+[data-weather]:not([data-weather="cloudy"]) .sky-copy .cloudy,
+[data-weather]:not([data-weather="snowy"]) .sky-copy .snowy { display: none; }
+.sky-copy h1 span:not(.tk-quote) { color: var(--sun); }
+:root:not([data-holiday="christmas"]) .sky-copy .tk-quote-christmas,
+:root:not([data-holiday="spring"]) .sky-copy .tk-quote-spring,
+:root:not([data-holiday="birthday"]) .sky-copy .tk-quote-birthday,
+:root[data-holiday] .sky-copy .tk-quote-weather { display: none; }
 .sky-stage a { text-decoration: none; }
 .sky-enter {
 	display: inline-flex;
@@ -82,16 +145,23 @@
 	-webkit-tap-highlight-color: #ffda8540;
 }
 .sky-enter:focus-visible { outline: 3px solid var(--sun); outline-offset: 5px; }
-.sky-enter:hover { background: var(--sun); color: #162e40; }
-.sky-enter:is(:hover,:focus-visible) svg { transform: translateX(6px); }
+.sky-enter:active { background: var(--sun); color: #162e40; }
 .weather-controls {
+	--controls-gap: max(clamp(18px,4vh,56px),var(--tk-bottom));
 	position: relative;
 	display: flex;
 	align-items: center;
 	align-self: flex-end;
 	gap: 20px;
 	min-height: 44px;
-	margin-bottom: max(clamp(18px,4vh,56px),env(safe-area-inset-bottom));
+	margin-bottom: var(--controls-gap);
+}
+/* Short screens may not have enough empty space below an enabled switch. */
+.weather-controls:has(> button:not([hidden])) {
+	bottom: max(0px, var(--icp-space, 0px) + 1px - var(--controls-gap));
+}
+.weather-controls:has(> .weather-credit:not([hidden])) {
+	bottom: max(0px, var(--icp-space, 0px) + 4px - var(--controls-gap));
 }
 .weather-controls button {
 	display: flex;
@@ -124,8 +194,29 @@
 	text-shadow: 0 1px 4px #102f48;
 }
 .weather-controls [hidden] { display: none; }
-@media (hover:hover) {
-	.weather-controls button:hover { color: var(--sun); }
+.sky-stage .weather-credit a { color: inherit; text-underline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+	:where(html:not(.tk-touch)) .sky-enter:hover { background: var(--sun); color: #162e40; }
+	:where(html:not(.tk-touch)) .weather-controls button:hover,
+	:where(html:not(.tk-touch)) .sky-stage .tk-site-search summary:hover { color: var(--sun); }
+}
+.weather-controls button:active { color: var(--sun); }
+.weather-switch svg > * { opacity: 0; }
+[data-weather="sunny"] .weather-switch .sun,
+[data-weather="rainy"] .weather-switch .rain,
+[data-weather="cloudy"] .weather-switch .cloudy,
+[data-weather="snowy"] .weather-switch .snowy { opacity: 1; }
+.weather-status {
+	position: absolute;
+	inset: auto 0 calc(100% + 2px) auto;
+	color: white;
+	white-space: nowrap;
+	font: 13px/1.5 var(--tk-sans);
+	letter-spacing: .05em;
+	text-shadow: 0 1px 4px #102f48, 0 0 8px #102f48;
+}
+@media (max-width: 600px) and (orientation: portrait) {
+	.weather-status { left: 0; right: auto; }
 }
 .weather-switch::after { content: ""; width: 32px; height: 18px; border-radius: 12px; border: 1px solid currentColor; background: radial-gradient(circle at 8px center, var(--sun) 5px,transparent 6px); }
 [data-weather="rainy"] .weather-switch::after { background: radial-gradient(circle at 22px center, #c0f7ff 5px,transparent 6px); }
@@ -136,48 +227,67 @@
 	.sky-image { --roof-focus: center 40%; }
 }
 @media (max-aspect-ratio: 1/1) {
-	.sky-image { --roof-focus: 48% 50%; }
+	/* The figure sits at 55.6% in all four paintings. Keep the tablet controls clear. */
+	.sky-image { --roof-focus: 55.5% 50%; }
 	.sky-copy { margin-block: 12svh auto; padding: 0 0 60px 2%; }
 	.sky-copy h1 { font-size: clamp(40px,10vw,75px); margin-block: .45em .8em; }
 	.sky-stage::after { background: linear-gradient(#0a283db0,transparent 22%,transparent 73%,#061d32bd),linear-gradient(90deg,#092e49ad,transparent 78%); }
 }
 @media (max-width: 600px) {
-	.sky-image { --roof-focus: 51% 50%; }
-	.sky-copy { margin-top: 9svh; }
-	.sky-stage::after { background: linear-gradient(#0a283db0,transparent 22%,transparent 73%,#061d32bd),linear-gradient(90deg,#092e49bd, #092e494a 50%,transparent 76%); }
+	.sky-stage::after { background: linear-gradient(#0a283db0,transparent 22%,transparent 73%,#061d32bd),linear-gradient(90deg,#092e49bd, #092e4963 42%,transparent 74%); }
 	.sky-enter { font-size: 13px; padding: 14px 18px; gap: 18px; }
 	.sky-enter svg { width: 32px; }
 	.sky-copy h1 { font-size: clamp(38px,11.5vw,60px); }
 }
 /* Keep the controls clear of the figure in narrow portrait crops. */
 @media (max-width: 600px) and (orientation: portrait) {
-	.weather-controls { align-self: stretch; justify-content: space-between; margin-left: 2%; }
+	.sky-image { --roof-focus: 51% 50%; }
+	.sky-stage .tk-site-bar { min-height: clamp(60px, 8.5svh, 72px); }
+	.sky-copy {
+		margin-top: clamp(14px, calc(12svh - 31px - var(--tk-top) * .5), 104px);
+		padding-bottom: 26px;
+	}
+	.sky-copy h1 {
+		font-size: clamp(36px, min(11.8vw, 6.2svh), 60px);
+		margin-block: .26em .68em;
+	}
+	.sky-enter { font-size: 14px; min-height: 46px; }
+	.weather-controls {
+		align-self: stretch;
+		justify-content: space-between;
+		margin-left: 2%;
+		--controls-gap: max(4svh, var(--tk-bottom) + 10px);
+	}
 	.weather-controls .weather-auto { order: 0; }
 }
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
 	.sky-copy { margin-block: auto; padding-block: 6px; }
 	.sky-copy h1 { font-size: 38px; margin-block: .23em .53em; }
 	.sky-stage .tk-site-bar { min-height: 56px; }
 	.sky-enter { padding-block: 10px; min-height: 44px; }
-	.weather-controls { margin-bottom: max(5px,env(safe-area-inset-bottom)); }
+	.weather-controls { --controls-gap: calc(9px + var(--tk-bottom)); }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+	.sky-image { --roof-focus: 50% 74%; }
+	.sky-stage .tk-site-search summary { font-size: 0; gap: 4px; justify-content: center; }
+	.sky-enter { padding-inline: 18px; font-size: 13px; gap: 18px; }
+	.sky-copy h1 { font-size: clamp(28px, 9svh, 38px); }
+	.sky-stage .tk-site-bar { padding-block: 4px; }
+	.weather-controls { gap: 12px; }
 }
 @media (prefers-reduced-motion: no-preference) {
 	.sky-copy { animation: arrive .75s ease-out both; }
-	[data-weather="sunny"] .sky-stage .weather::before {
-		content: "";
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(115deg,#162f43bf,#ffe8b0a6 50%,#1c4b5e73);
-		animation: clearing 1.2s ease-out both;
+	.tk-interact .sky-enter { transition: background-color var(--tk-fast), transform var(--tk-press); }
+	.tk-interact .sky-enter svg { transition: transform var(--tk-standard); }
+	.tk-interact .sky-enter:active { transform: scale(.985); }
+	.tk-interact .weather-controls button { transition: color var(--tk-fast); }
+	.tk-interact .weather-switch svg > * { transition: opacity var(--tk-fast); }
+	.tk-interact .weather-switch[aria-busy="true"] ~ .weather-status {
+		animation: tk-wait var(--tk-fast) 160ms backwards;
 	}
-	@keyframes clearing {
-		from { opacity: .38; }
-		40% { opacity: .12; }
-		to { opacity: 0; }
+	@keyframes tk-wait { from { opacity: 0; } }
+	@media (hover: hover) and (pointer: fine) {
+		:where(html:not(.tk-touch)) .tk-interact .sky-enter:hover svg { transform: translateX(var(--tk-shift)); }
 	}
-	.sky-enter { transition: background-color .25s, transform .15s; }
-	.sky-enter svg { transition: transform .3s ease; }
-	.sky-enter:active { transform: translateY(2px); }
-	.weather-controls button { transition: color .25s; }
 	@keyframes arrive { from { transform: translateY(12px); opacity: .55; } }
 }

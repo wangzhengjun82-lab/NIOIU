@@ -1,26 +1,27 @@
 // Per-scene limits are ceilings, applied in addition to the editor's count.
 const scenes = {
-	home: {limit:300, pixels:1800000, rate:45, size:1, pace:1},
+	home: {limit:300, pixels:1500000, rate:45, size:1, pace:1},
 	news: {limit:108, pixels:580000, rate:26, size:.85, pace:.79},
 	post: {limit:48, pixels:280000, rate:20, size:.76, pace:.65}
 };
 
-// Each cell contains its own halo. No shadows, filters or gradients in the draw loop.
+// These tiny atlases are painted once and read on every frame. Prefer a
+// software backing here to avoid cold gradient shader stalls on the first
+// transition. The large, visible canvas keeps its default acceleration.
 function snowAtlas(lightSky) {
 	const atlas = document.createElement('canvas');
 	atlas.width = 128;
 	atlas.height = 32;
-	const ctx = atlas.getContext('2d');
+	const ctx = atlas.getContext('2d', {willReadFrequently:true});
 	for (let i = 0; i < 4; i++) {
 		ctx.save();
 		ctx.translate(16 + 32 * i, 16);
 		ctx.rotate(i * 1.1);
-		const glow = ctx.createRadialGradient(-1, -1, 1, 0, 0, 15);
-		glow.addColorStop(0, 'rgba(250,254,255,.96)');
-		// A cool refracted rim keeps the flake visible against the pale post sky.
-		glow.addColorStop(.5, lightSky ? 'rgba(94,142,183,.52)' : 'rgba(220,240,255,.42)');
-		glow.addColorStop(1, lightSky ? 'rgba(94,142,183,0)' : 'rgba(176,216,255,0)');
-		ctx.fillStyle = glow;
+		const flake = ctx.createRadialGradient(0, 0, 1, 0, 0, 15);
+		flake.addColorStop(0, '#f4faff');
+		flake.addColorStop(.38, lightSky ? 'rgba(116,154,187,.56)' : 'rgba(227,241,251,.72)');
+		flake.addColorStop(i === 3 ? 1 : .83, lightSky ? 'rgba(94,142,183,0)' : 'rgba(214,232,249,0)');
+		ctx.fillStyle = flake;
 		ctx.fillRect(-16, -16, 32, 32);
 		// The occasional flake close to the lens is entirely out of focus.
 		if (i !== 3) {
@@ -33,14 +34,6 @@ function snowAtlas(lightSky) {
 			ctx.lineTo(0, 5);
 			ctx.lineTo(-6, 3);
 			ctx.fill();
-			if (i === 1) {
-				ctx.strokeStyle = 'rgba(248,253,255,.8)';
-				ctx.lineWidth = 2;
-				ctx.beginPath();
-				ctx.moveTo(-10, 2); ctx.lineTo(9, -2);
-				ctx.moveTo(-3, -9); ctx.lineTo(3, 10);
-				ctx.stroke();
-			}
 		}
 		ctx.restore();
 	}
@@ -51,22 +44,22 @@ function rainAtlas(lightSky) {
 	const atlas = document.createElement('canvas');
 	atlas.width = 48;
 	atlas.height = 64;
-	const ctx = atlas.getContext('2d');
+	const ctx = atlas.getContext('2d', {willReadFrequently:true});
 	for (let i = 0; i < 4; i++) {
 		ctx.save();
 		ctx.translate(6 + 12 * i, 0);
-		// A trailing veil, a tapered silver core and a glint at the leading end.
+		// Keep the leading edge translucent even against dark storm clouds.
 		ctx.scale(1, 5);
 		const halo = ctx.createRadialGradient(lightSky ? -2 : 0, 7, 0, 0, 7, 6);
-		halo.addColorStop(0, lightSky ? 'rgba(51,100,145,.94)' : 'rgba(216,240,255,.72)');
+		halo.addColorStop(0, lightSky ? 'rgba(51,100,145,.94)' : 'rgba(184,218,241,.50)');
 		halo.addColorStop(1, lightSky ? 'rgba(51,100,145,0)' : 'rgba(184,221,255,0)');
 		ctx.fillStyle = halo;
 		ctx.fillRect(-6, 0, 12, 13);
 		ctx.scale(1, .2);
 		const trail = ctx.createLinearGradient(0, 0, 0, 64);
 		trail.addColorStop(0, 'rgba(186,222,255,0)');
-		trail.addColorStop(.48 + .05 * i, 'rgba(216,238,255,.74)');
-		trail.addColorStop(.78 + .04 * i, '#f4fcff');
+		trail.addColorStop(.43 + .05 * i, 'rgba(201,228,245,.63)');
+		trail.addColorStop(.77 + .03 * i, 'rgba(224,242,252,.92)');
 		trail.addColorStop(1, 'rgba(209,230,246,0)');
 		ctx.fillStyle = trail;
 		if (i === 3) ctx.globalAlpha = .35;
@@ -82,6 +75,9 @@ function rainAtlas(lightSky) {
 }
 
 const clamp = value => Math.max(0, Math.min(1, value));
+// Interleave distances so small crops still have depth. Only one soft near
+// flake per group, with most of the movement in the two quieter planes.
+const planes = [1, 0, 1, 0, 2, 0, 1, 0, 3, 1, 0, 1, 2, 0, 1, 0];
 
 export function createPrecipitation(layer) {
 	const canvas = layer.querySelector('canvas[data-weather-canvas]') || document.createElement('canvas');
@@ -91,62 +87,75 @@ export function createPrecipitation(layer) {
 	const constrained = navigator.connection?.saveData || navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
 	const pool = [];
 	const textures = {};
-	let sprite;
+	let sprite, snowStyle, decoration;
 	let mode = '';
-	let params, quality, adaptive, previewMobile, profile, strength;
+	let params, quality, adaptive, previewMobile, profile, strength, lightSky;
 	let low, baseInterval, interval, ratioCap;
 	let speed, scale, opacity, wind;
 	let width = 0;
 	let height = 0;
 	let count = 0;
+	let drawing = 0;
+	let rebalancing = false;
 	let seeded = 0;
 	let ratio = 0;
 	let frame = 0;
 	let timer = 0;
 	let last = 0;
+	let time = 0;
 	let visible = false;
 	let budget = 1, budgetChanged = false;
 	let lag = 0;
 	let sampleStart = 0, samples = 0, slow = 0, stable = 0;
 
-	function seed(i) {
+	function seed(i, initial) {
 		const p = pool[i] || (pool[i] = {});
-		// Stagger the focal planes even for small counts. Soft foreground is rare.
-		const depth = i % 11 === 6 ? 3 : (i + 1) % 3;
-		const near = (depth + Math.random() * .8) / 3.8;
+		const depth = planes[i % planes.length];
+		const near = (Math.min(2, depth) + Math.random()) / 3;
 		p.depth = depth;
 		p.x = Math.random() * width;
-		p.y = Math.random() * height;
+		p.y = initial ? Math.random() * height : -Math.random() * 8;
 		p.phase = Math.random() * Math.PI * 2;
-		p.rate = .65 + Math.random() * .75;
-		p.alpha = depth === 3 ? .72 : .54 + near * .39 + Math.random() * .14;
+		p.rate = .46 + Math.random() * .77;
+		p.alpha = depth === 3 ? .59 : .44 + near * .46 + Math.random() * .10;
 		if (mode === 'rain') {
-			p.speed = 215 + near * 600;
-			p.size = p.speed * (.036 + Math.random() * .018);
-			p.span = 2.5 + near * 3.8;
+			p.speed = 235 + near * 475;
+			p.size = p.speed * (.047 + Math.random() * .017);
+			p.span = 3 + near * 2.7;
 		} else {
-			p.speed = 11 + near * 55;
-			p.size = 4 + near * 10 + (depth === 3 ? 10 : 0);
-			p.drift = 5 + near * 15;
+			p.speed = 10 + near * 46;
+			p.size = 4.5 + near * 8 + (depth === 3 ? 6 : 0);
+			p.drift = 3 + near * 11;
+			p.response = .55 + Math.random() * .65;
 		}
 	}
 
 	function applyBudget() {
 		budgetChanged = false;
-		const mobile = previewMobile ?? (width <= 600);
-		const target = Math.min(300, params.count) * (mobile ? params.mobile / 100 : 1);
+		// A rotated phone should retain the mobile density and pixel budget.
+		const mobile = previewMobile ?? (width <= 600 || (width <= 960 && innerHeight <= 500));
+		const target = params ? Math.min(300, params.count) * (mobile ? params.mobile / 100 : 1) : 0;
 		// The Studio sample stands in for the selected viewport.
 		const area = mobile ? 300000 : 1100000;
 		const density = previewMobile === undefined && (adaptive || profile !== scenes.home)
 			? Math.min(1, Math.sqrt(width * height / area)) : 1;
 		const factor = low && adaptive ? .62 : 1;
-		const limit = Math.min(profile.limit, low ? 120 : 300, target * density);
-		count = Math.max(1, Math.round(limit * strength * factor * budget));
+		// Large snow settings otherwise crowd narrow crops and short headers.
+		const snowLimit = adaptive && mode === 'snowy' && previewMobile === undefined
+			? Math.sqrt(width * height) / 6 : 300;
+		const limit = Math.min(profile.limit, low ? 120 : 300, snowLimit, target * density);
+		const next = target ? Math.max(1, Math.round(limit * strength * factor * budget)) : 0;
+		decoration?.resize(layer, width, height, mobile, factor * budget);
+		if (next !== count) rebalancing = drawing > 0;
+		count = next;
 		interval = baseInterval * (2 - budget);
-		while (seeded < count) seed(seeded++);
+		while (seeded < count) seed(seeded++, true);
+		for (let i = drawing; i < count; i++) pool[i].weight = drawing ? 0 : 1;
+		drawing = Math.max(drawing, count);
 
-		const ceiling = Math.min(devicePixelRatio || 1, ratioCap, 2048 / Math.max(width, height),
-			Math.sqrt(profile.pixels / (width * height)));
+		const pixels = mode === 'snowy' ? Math.min(profile.pixels, 1200000) : profile.pixels;
+		const ceiling = Math.min(devicePixelRatio || 1, mobile ? Math.min(1.25, ratioCap) : ratioCap, 2048 / Math.max(width, height),
+			Math.sqrt(pixels / (width * height)));
 		// Coarse steps prevent repeated bitmap reallocations as quality recovers.
 		const dpr = ceiling * (budget < .5 ? .65 : budget < .85 ? .82 : 1);
 		const w = Math.max(1, Math.round(width * dpr));
@@ -182,22 +191,20 @@ export function createPrecipitation(layer) {
 		samples = slow = 0;
 	}
 
-	function move(p, dx, dy) {
+	function move(i, p, dx, dy) {
 		p.y += dy;
 		p.x += dx;
-		if (p.y > height + 12) {
-			p.y = -12;
-			p.x = Math.random() * width;
-		}
-		if (p.x < -12) p.x = width + 12;
-		else if (p.x > width + 12) p.x = -12;
+		// Resample only beyond the edge, never at a visible point in the sky.
+		if (p.y > height) seed(i, false);
+		else if (p.x < 0) p.x += width;
+		else if (p.x > width) p.x -= width;
 	}
 
 	// Attenuate moving highlights around the NEWS caption, the centred post
 	// heading and the paper fade. Never put a full-size mask over the artwork.
 	function light(p) {
 		const x = p.x / width, y = p.y / height;
-		const edge = clamp(y * 10) * clamp((1 - y) * 8);
+		const edge = clamp(y * 10) * clamp((1 - y) * 8) * clamp(Math.min(p.x, width - p.x) / 26);
 		if (profile === scenes.home) return edge;
 		if (profile === scenes.news) {
 			const title = clamp((.48 - x) * 7) * clamp(2 - Math.abs(y - .54) * 7);
@@ -207,38 +214,51 @@ export function createPrecipitation(layer) {
 		return edge * clamp((.92 - y) * 3) * (1 - (1 - margin) * clamp((y - .25) * 4));
 	}
 
-	function drawRain(dt, time, gust) {
-		for (let plane = 0; plane < 3; plane++) {
-			const slant = wind * (.68 + plane * .09 + gust * .09);
-			// One shear per plane keeps the glint aligned with its fall vector.
-			ctx.setTransform(ratio, 0, slant * ratio, ratio, 0, 0);
-			for (let i = plane; i < count; i += 3) {
-				const p = pool[i];
-				const fall = p.speed * speed * dt;
-				move(p, fall * slant, fall);
-				const length = p.size * scale;
-				const span = p.span * scale;
-				const shimmer = .87 + .13 * Math.sin(time * p.rate * 3 + p.phase);
-				ctx.globalAlpha = p.alpha * opacity * shimmer * light(p);
-				ctx.drawImage(sprite, p.depth * 12, 0, 12, 64,
-					p.x - p.y * slant - span / 2, p.y - length, span, length);
-			}
+	function drawRain(dt, gust) {
+		const slant = wind * (.77 + gust * .08);
+		ctx.setTransform(ratio, 0, slant * ratio, ratio, 0, 0);
+		for (let i = 0; i < drawing; i++) {
+			const p = pool[i];
+			const fall = p.speed * speed * dt;
+			move(i, p, fall * slant, fall);
+			const length = p.size * scale;
+			const span = p.span * scale;
+			ctx.globalAlpha = p.weight * p.alpha * opacity * light(p);
+			ctx.drawImage(sprite, p.depth * 12, 0, 12, 64,
+				p.x - p.y * slant - span / 2, p.y - length, span, length);
 		}
 	}
 
-	function drawSnow(dt, time, gust) {
+	function drawSnow(dt, gust) {
 		ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-		for (let i = 0; i < count; i++) {
+		for (let i = 0; i < drawing; i++) {
 			const p = pool[i];
 			const phase = time * p.rate + p.phase;
 			const sway = Math.sin(phase);
-			const turn = Math.cos(phase * 1.73);
-			const size = p.size * scale;
-			const span = size * (.78 + .22 * turn);
-			const drift = wind * (32 + p.drift) + p.drift * (sway + gust * .53);
-			move(p, drift * dt * profile.pace, p.speed * speed * dt * (1 + .13 * turn));
-			ctx.globalAlpha = p.alpha * opacity * (.84 + .16 * turn) * light(p);
+			const turn = Math.cos(phase * 1.61 + p.phase);
+			const size = p.size * scale * (snowStyle ? snowStyle.size[p.depth] : 1);
+			const span = size * (.88 + .12 * turn);
+			const drift = wind * (31 + p.drift) + p.drift * (sway + gust * p.response);
+			move(i, p, drift * dt * profile.pace, p.speed * speed * dt * (1 + .09 * turn));
+			const alpha = p.weight * p.alpha * opacity * (.91 + .09 * turn) * light(p);
+			ctx.globalAlpha = snowStyle ? Math.min(1, alpha * snowStyle.opacity[p.depth] * snowStyle.light(p.x, p.y)) : alpha;
 			ctx.drawImage(sprite, p.depth * 32, 0, 32, 32, p.x - span / 2, p.y - size / 2, span, size);
+		}
+	}
+
+	// Only visit the extra pass during a change of density or quality tier.
+	function rebalance(dt) {
+		rebalancing = false;
+		for (let i = drawing - 1; i >= 0; i--) {
+			const p = pool[i];
+			if (i >= count) {
+				p.weight = Math.max(0, p.weight - dt * 3);
+				if (!p.weight && i === drawing - 1) drawing--;
+				else rebalancing = true;
+			} else if (p.weight < 1) {
+				p.weight = Math.min(1, p.weight + dt * 2);
+				rebalancing = true;
+			}
 		}
 	}
 
@@ -249,13 +269,15 @@ export function createPrecipitation(layer) {
 		const elapsed = last ? start - last : 0;
 		const dt = Math.min(elapsed / 1000, .09);
 		last = start;
-		// Wall time keeps the wind phase continuous over a document change.
-		const time = Date.now() * .001;
-		const gust = Math.sin(time * .51) * .7 + Math.sin(time * .93) * .3;
+		if (rebalancing) rebalance(dt);
+		time += dt;
+		const breeze = Date.now() * .001;
+		const gust = Math.sin(breeze * .37) * .66 + Math.sin(breeze * .83) * .34;
 		ctx.resetTransform();
 		ctx.clearRect(0, 0, canvas.width, canvas.height);
-		if (mode === 'rain') drawRain(dt, time, gust);
-		else drawSnow(dt, time, gust);
+		if (mode === 'rain') drawRain(dt, gust);
+		else if (mode === 'snowy') drawSnow(dt, gust);
+		decoration?.draw(ctx, dt, ratio);
 		const cost = performance.now() - start;
 		if (adaptive) adapt(start, elapsed, cost);
 		// Sleep between useful frames, including on 120/144 Hz displays.
@@ -288,9 +310,15 @@ export function createPrecipitation(layer) {
 			width = w;
 			height = h;
 		}
-		const lightSky = profile === scenes.post;
-		const key = lightSky ? mode + '-light' : mode;
-		sprite = textures[key] ??= mode === 'rain' ? rainAtlas(lightSky) : snowAtlas(lightSky);
+		if (!params) {
+			sprite = null;
+		} else if (snowStyle) {
+			snowStyle.measure(layer);
+			sprite = snowStyle.sprite;
+		} else {
+			const key = lightSky ? mode + '-light' : mode;
+			sprite = textures[key] ??= mode === 'rain' ? rainAtlas(lightSky) : snowAtlas(lightSky);
+		}
 		applyBudget();
 		if (!timer && !frame) frame = requestAnimationFrame(draw);
 	}
@@ -324,30 +352,41 @@ export function createPrecipitation(layer) {
 	if (!observer) window.addEventListener('resize', resize);
 
 	return {
-		setMode(next, config) {
+		setMode(next, config, overlay = null) {
 			const settings = config?.effects?.[next];
-			if (!ctx || !(settings?.count > 0) || config.intensity === 0) {
+			const weather = settings?.count > 0 && config.intensity !== 0;
+			if (!ctx || !(weather || overlay)) {
 				if (!mode) return;
 				stop();
 				mode = '';
+				snowStyle = null;
+				decoration = null;
 				canvas.hidden = true;
-				width = height = seeded = count = 0;
+				width = height = seeded = count = drawing = 0;
 				canvas.width = canvas.height = 1;
 				return;
 			}
 			const scene = scenes[config.scene] || scenes.home;
-			const restart = next !== mode || quality !== config.quality || adaptive !== config.adaptive || scene !== profile;
-			if (next !== mode) seeded = 0;
+			const lightBackground = scene === scenes.post || !!config.paintedHoliday && !document.documentElement.hasAttribute('data-holiday-upload');
+			const style = next === 'snowy' ? config.snowStyle : null;
+			const restart = next !== mode || quality !== config.quality || adaptive !== config.adaptive ||
+				scene !== profile || lightSky !== lightBackground || style !== snowStyle || decoration !== overlay;
+			decoration = overlay;
+			snowStyle = style;
+			lightSky = lightBackground;
+			if (next !== mode) seeded = drawing = 0;
 			mode = next;
 			profile = scene;
 			params = settings;
 			// Divide intensity between population and alpha, leaving enough
 			// motion in low-density crops without exceeding the saved count.
 			strength = Math.sqrt((config.intensity ?? 100) / 100);
-			speed = params.speed / 100 * profile.pace;
-			scale = params.scale / 100 * profile.size;
-			opacity = params.opacity / 100 * strength;
-			wind = params.wind / 100;
+			if (params) {
+				speed = params.speed / 100 * profile.pace;
+				scale = params.scale / 100 * profile.size;
+				opacity = params.opacity / 100 * strength;
+				wind = params.wind / 100;
+			}
 			previewMobile = config.previewMobile;
 			if (!restart) {
 				if (visible && width && height) applyBudget();
@@ -360,7 +399,7 @@ export function createPrecipitation(layer) {
 			low = quality === 'eco' || (quality === 'auto' && constrained);
 			const high = quality === 'high' && previewMobile === undefined;
 			ratioCap = low ? .75 : high ? 1.5 : 1;
-			baseInterval = 1000 / Math.min(profile.rate, low ? 20 : high ? 45 : 30);
+			baseInterval = 1000 / Math.min(profile.rate, low ? 20 : high && mode === 'rain' ? 45 : 30);
 			canvas.hidden = false;
 			resize();
 		},
@@ -374,6 +413,7 @@ export function createPrecipitation(layer) {
 			}
 			if (!observer) window.removeEventListener('resize', resize);
 			mode = '';
+			decoration = null;
 			canvas.width = canvas.height = 1;
 			canvas.remove();
 			pool.length = 0;

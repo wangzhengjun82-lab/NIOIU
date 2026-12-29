@@ -1,0 +1,684 @@
+{
+  "version": "159.0.4402.55",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1060 3GB (0x00001C02) Direct3D11 vs_5_0 ps_5_0, D3D11-30.0.14.7212)",
+  "rows": [
+    {
+      "device": "desktop",
+      "mode": "snowy",
+      "scene": "home",
+      "i": 0,
+      "steady": {
+        "heap": 1653820,
+        "pixels": [
+          [
+            1440,
+            900
+          ]
+        ],
+        "renderer": 11.475,
+        "gpuProcess": 12.76,
+        "fps": 41.993,
+        "drawMs": 0.774
+      },
+      "lcp": 1280,
+      "cls": 0,
+      "bytes": 302031,
+      "event": 40
+    },
+    {
+      "device": "desktop",
+      "mode": "snowy",
+      "scene": "home",
+      "i": 1,
+      "lcp": 264,
+      "cls": 0,
+      "bytes": 302031,
+      "event": 40
+    },
+    {
+      "device": "desktop",
+      "mode": "snowy",
+      "scene": "home",
+      "i": 2,
+      "lcp": 212,
+      "cls": 0,
+      "bytes": 302031,
+      "event": 40
+    },
+    {
+      "device": "desktop",
+      "mode": "snowy",
+      "scene": "news",
+      "i": 0,
+      "steady": {
+        "heap": 1573412,
+        "pixels": [],
+        "renderer": 0.1,
+        "gpuProcess": 0.403,
+        "fps": 0,
+        "drawMs": null
+      },
+      "lcp": 772,
+      "cls": 0,
+      "bytes": 747220,
+      "event": 96,
+      "scroll": {
+        "y": 720,
+        "frames": 62,
+        "p95": 16.800000000000182,
+        "slow": 0,
+        "offscreenDraws": 0
+      }
+    },
+    {
+      "device": "desktop",
+      "mode": "snowy",
+      "scene": "news",
+      "i": 1,
+      "lcp": 268,
+      "cls": 0,
+      "bytes": 747220,
+      "event": 24
+    },
+    {
+      "device": "desktop",
+      "mode": "snowy",
+      "scene": "news",
+      "i": 2,
+      "lcp": 260,
+      "cls": 0,
+      "bytes": 747220,
+      "event": 32
+    },
+    {
+      "device": "desktop",
+      "mode": "snowy",
+      "scene": "post",
+      "i": 0,
+      "steady": {
+        "heap": 1577712,
+        "pixels": [],
+        "renderer": 0.112,
+        "gpuProcess": 0.289,
+        "fps": 0,
+        "drawMs": null
+      },
+      "lcp": 732,
+      "cls": 0.00011618655692729767,
+      "bytes": 1067390,
+      "event": 32,
+      "scroll": {
+        "y": 720,
+        "frames": 60,
+        "p95": 16.800000000000182,
+        "slow": 0,
+        "offscreenDraws": 0
+      }
+    },
+    {
+      "device": "desktop",
+      "mode": "snowy",
+      "scene": "post",
+      "i": 1,
+      "lcp": 304,
+      "cls": 0,
+      "bytes": 1067390,
+      "event": 32
+    },
+    {
+      "device": "desktop",
+      "mode": "snowy",
+      "scene": "post",
+      "i": 2,
+      "lcp": 288,
+      "cls": 0,
+      "bytes": 1067390,
+      "event": 24
+    },
+    {
+      "device": "desktop",
+      "mode": "rain",
+      "scene": "home",
+      "i": 0,
+      "steady": {
+        "heap": 1615796,
+        "pixels": [
+          [
+            1440,
+            900
+          ]
+        ],
+        "renderer": 5.743,
+        "gpuProcess": 8.969,
+        "fps": 41.008,
+        "drawMs": 0.068
+      },
+      "lcp": 204,
+      "cls": 0,
+      "bytes": 281139,
+      "event": 24
+    },
+    {
+      "device": "desktop",
+      "mode": "rain",
+      "scene": "home",
+      "i": 1,
+      "lcp": 284,
+      "cls": 0,
+      "bytes": 281139,
+      "event": 40
+    },
+    {
+      "device": "desktop",
+      "mode": "rain",
+      "scene": "home",
+      "i": 2,
+      "lcp": 208,
+      "cls": 0,
+      "bytes": 281139,
+      "event": 48
+    },
+    {
+      "device": "desktop",
+      "mode": "rain",
+      "scene": "news",
+      "i": 0,
+      "steady": {
+        "heap": 1573412,
+        "pixels": [],
+        "renderer": 0.1,
+        "gpuProcess": 0.259,
+        "fps": 0,
+        "drawMs": null
+      },
+      "lcp": 284,
+      "cls": 0,
+      "bytes": 683070,
+      "event": 24,
+      "scroll": {
+        "y": 720,
+        "frames": 62,
+        "p95": 16.800000000000182,
+        "slow": 0,
+        "offscreenDraws": 0
+      }
+    },
+    {
+      "device": "desktop",
+      "mode": "rain",
+      "scene": "news",
+      "i": 1,
+      "lcp": 332,
+      "cls": 0,
+      "bytes": 683070,
+      "event": 32
+    },
+    {
+      "device": "desktop",
+      "mode": "rain",
+      "scene": "news",
+      "i": 2,
+      "lcp": 252,
+      "cls": 0,
+      "bytes": 683070,
+      "event": 32
+    },
+    {
+      "device": "desktop",
+      "mode": "rain",
+      "scene": "post",
+      "i": 0,
+      "steady": {
+        "heap": 1576372,
+        "pixels": [],
+        "renderer": 0.094,
+        "gpuProcess": 0.109,
+        "fps": 0,
+        "drawMs": null
+      },
+      "lcp": 300,
+      "cls": 0,
+      "bytes": 1070090,
+      "event": 24,
+      "scroll": {
+        "y": 720,
+        "frames": 62,
+        "p95": 16.800000000000182,
+        "slow": 0,
+        "offscreenDraws": 0
+      }
+    },
+    {
+      "device": "desktop",
+      "mode": "rain",
+      "scene": "post",
+      "i": 1,
+      "lcp": 308,
+      "cls": 0,
+      "bytes": 1070090,
+      "event": 32
+    },
+    {
+      "device": "desktop",
+      "mode": "rain",
+      "scene": "post",
+      "i": 2,
+      "lcp": 268,
+      "cls": 0,
+      "bytes": 1070090,
+      "event": 24
+    },
+    {
+      "device": "mobile",
+      "mode": "snowy",
+      "scene": "home",
+      "i": 0,
+      "steady": {
+        "heap": 1663012,
+        "pixels": [
+          [
+            585,
+            1266
+          ]
+        ],
+        "renderer": 9.128,
+        "gpuProcess": 10.434,
+        "fps": 41.152,
+        "drawMs": 0.435
+      },
+      "lcp": 188,
+      "cls": 0,
+      "bytes": 230615,
+      "event": 24
+    },
+    {
+      "device": "mobile",
+      "mode": "snowy",
+      "scene": "home",
+      "i": 1,
+      "lcp": 188,
+      "cls": 0,
+      "bytes": 230615,
+      "event": 24
+    },
+    {
+      "device": "mobile",
+      "mode": "snowy",
+      "scene": "home",
+      "i": 2,
+      "lcp": 152,
+      "cls": 0,
+      "bytes": 230615,
+      "event": 24
+    },
+    {
+      "device": "mobile",
+      "mode": "snowy",
+      "scene": "news",
+      "i": 0,
+      "steady": {
+        "heap": 1599544,
+        "pixels": [],
+        "renderer": 0.092,
+        "gpuProcess": 0.207,
+        "fps": 0,
+        "drawMs": null
+      },
+      "lcp": 564,
+      "cls": 0,
+      "bytes": 1210481,
+      "event": 24,
+      "scroll": {
+        "y": 720,
+        "frames": 62,
+        "p95": 16.800000000000182,
+        "slow": 0,
+        "offscreenDraws": 0
+      }
+    },
+    {
+      "device": "mobile",
+      "mode": "snowy",
+      "scene": "news",
+      "i": 1,
+      "lcp": 356,
+      "cls": 0,
+      "bytes": 1210481,
+      "event": 24
+    },
+    {
+      "device": "mobile",
+      "mode": "snowy",
+      "scene": "news",
+      "i": 2,
+      "lcp": 280,
+      "cls": 0,
+      "bytes": 1210481,
+      "event": 32
+    },
+    {
+      "device": "mobile",
+      "mode": "snowy",
+      "scene": "post",
+      "i": 0,
+      "steady": {
+        "heap": 1602472,
+        "pixels": [],
+        "renderer": 0.089,
+        "gpuProcess": 0.115,
+        "fps": 0,
+        "drawMs": null
+      },
+      "lcp": 300,
+      "cls": 0,
+      "bytes": 1027418,
+      "event": 24,
+      "scroll": {
+        "y": 720,
+        "frames": 62,
+        "p95": 16.800000000000182,
+        "slow": 0,
+        "offscreenDraws": 0
+      }
+    },
+    {
+      "device": "mobile",
+      "mode": "snowy",
+      "scene": "post",
+      "i": 1,
+      "lcp": 340,
+      "cls": 0,
+      "bytes": 1027418,
+      "event": 24
+    },
+    {
+      "device": "mobile",
+      "mode": "snowy",
+      "scene": "post",
+      "i": 2,
+      "lcp": 268,
+      "cls": 0,
+      "bytes": 1027418,
+      "event": 24
+    },
+    {
+      "device": "mobile",
+      "mode": "rain",
+      "scene": "home",
+      "i": 0,
+      "steady": {
+        "heap": 1639596,
+        "pixels": [
+          [
+            585,
+            1266
+          ]
+        ],
+        "renderer": 5.485,
+        "gpuProcess": 8.258,
+        "fps": 38.624,
+        "drawMs": 0.054
+      },
+      "lcp": 168,
+      "cls": 0,
+      "bytes": 212749,
+      "event": 32
+    },
+    {
+      "device": "mobile",
+      "mode": "rain",
+      "scene": "home",
+      "i": 1,
+      "lcp": 200,
+      "cls": 0,
+      "bytes": 212749,
+      "event": 48
+    },
+    {
+      "device": "mobile",
+      "mode": "rain",
+      "scene": "home",
+      "i": 2,
+      "lcp": 164,
+      "cls": 0,
+      "bytes": 212749,
+      "event": 24
+    },
+    {
+      "device": "mobile",
+      "mode": "rain",
+      "scene": "news",
+      "i": 0,
+      "steady": {
+        "heap": 1599528,
+        "pixels": [],
+        "renderer": 0.091,
+        "gpuProcess": 0.17,
+        "fps": 0,
+        "drawMs": null
+      },
+      "lcp": 272,
+      "cls": 0,
+      "bytes": 1146331,
+      "event": 24,
+      "scroll": {
+        "y": 720,
+        "frames": 62,
+        "p95": 16.800000000000182,
+        "slow": 0,
+        "offscreenDraws": 0
+      }
+    },
+    {
+      "device": "mobile",
+      "mode": "rain",
+      "scene": "news",
+      "i": 1,
+      "lcp": 288,
+      "cls": 0,
+      "bytes": 1146331,
+      "event": 32
+    },
+    {
+      "device": "mobile",
+      "mode": "rain",
+      "scene": "news",
+      "i": 2,
+      "lcp": 276,
+      "cls": 0,
+      "bytes": 1146331,
+      "event": 24
+    },
+    {
+      "device": "mobile",
+      "mode": "rain",
+      "scene": "post",
+      "i": 0,
+      "steady": {
+        "heap": 1602472,
+        "pixels": [],
+        "renderer": 0.079,
+        "gpuProcess": 0.082,
+        "fps": 0,
+        "drawMs": null
+      },
+      "lcp": 280,
+      "cls": 0,
+      "bytes": 1028434,
+      "event": 24,
+      "scroll": {
+        "y": 720,
+        "frames": 63,
+        "p95": 16.800000000000182,
+        "slow": 0,
+        "offscreenDraws": 0
+      }
+    },
+    {
+      "device": "mobile",
+      "mode": "rain",
+      "scene": "post",
+      "i": 1,
+      "lcp": 284,
+      "cls": 0,
+      "bytes": 1028434,
+      "event": 32
+    },
+    {
+      "device": "mobile",
+      "mode": "rain",
+      "scene": "post",
+      "i": 2,
+      "lcp": 252,
+      "cls": 0,
+      "bytes": 1028434,
+      "event": 24
+    },
+    {
+      "device": "slow",
+      "mode": "snowy",
+      "scene": "home",
+      "i": 0,
+      "steady": {
+        "heap": 1673920,
+        "pixels": [
+          [
+            585,
+            1266
+          ]
+        ],
+        "renderer": 104.859,
+        "gpuProcess": 5.992,
+        "fps": 21.188,
+        "drawMs": 4.11
+      },
+      "lcp": 388,
+      "cls": 0,
+      "bytes": 230615,
+      "event": 48
+    },
+    {
+      "device": "slow",
+      "mode": "snowy",
+      "scene": "news",
+      "i": 0,
+      "steady": {
+        "heap": 1600108,
+        "pixels": [],
+        "renderer": 99.436,
+        "gpuProcess": 0.104,
+        "fps": 0,
+        "drawMs": null
+      },
+      "lcp": 808,
+      "cls": 0,
+      "bytes": 1210481,
+      "event": 32,
+      "scroll": {
+        "y": 720,
+        "frames": 62,
+        "p95": 16.800000000000182,
+        "slow": 0,
+        "offscreenDraws": 0
+      }
+    },
+    {
+      "device": "slow",
+      "mode": "snowy",
+      "scene": "post",
+      "i": 0,
+      "steady": {
+        "heap": 1603376,
+        "pixels": [],
+        "renderer": 99.749,
+        "gpuProcess": 0.133,
+        "fps": 0,
+        "drawMs": null
+      },
+      "lcp": 828,
+      "cls": 0,
+      "bytes": 1027418,
+      "event": 40,
+      "scroll": {
+        "y": 720,
+        "frames": 63,
+        "p95": 16.800000000000182,
+        "slow": 0,
+        "offscreenDraws": 0
+      }
+    },
+    {
+      "device": "slow",
+      "mode": "rain",
+      "scene": "home",
+      "i": 0,
+      "steady": {
+        "heap": 1632176,
+        "pixels": [
+          [
+            585,
+            1266
+          ]
+        ],
+        "renderer": 103.106,
+        "gpuProcess": 4.914,
+        "fps": 21.944,
+        "drawMs": 0.449
+      },
+      "lcp": 360,
+      "cls": 0,
+      "bytes": 212749,
+      "event": 32
+    },
+    {
+      "device": "slow",
+      "mode": "rain",
+      "scene": "news",
+      "i": 0,
+      "steady": {
+        "heap": 1598780,
+        "pixels": [],
+        "renderer": 99.615,
+        "gpuProcess": 0.092,
+        "fps": 0,
+        "drawMs": null
+      },
+      "lcp": 736,
+      "cls": 0,
+      "bytes": 1146331,
+      "event": 32,
+      "scroll": {
+        "y": 720,
+        "frames": 62,
+        "p95": 16.800000000000182,
+        "slow": 0,
+        "offscreenDraws": 0
+      }
+    },
+    {
+      "device": "slow",
+      "mode": "rain",
+      "scene": "post",
+      "i": 0,
+      "steady": {
+        "heap": 1603376,
+        "pixels": [],
+        "renderer": 99.73,
+        "gpuProcess": 0.144,
+        "fps": 0,
+        "drawMs": null
+      },
+      "lcp": 788,
+      "cls": 0,
+      "bytes": 1028434,
+      "event": 40,
+      "scroll": {
+        "y": 720,
+        "frames": 60,
+        "p95": 16.800000000000182,
+        "slow": 1,
+        "offscreenDraws": 0
+      }
+    }
+  ]
+}

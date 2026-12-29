@@ -15,7 +15,8 @@
 | 允许雪天参与时段 | 默认关闭。关闭后保留已编辑的雪天时段，期间改用默认天气。 |
 | 智能雪天识别 | 独立开关。只有有效的当前降雪代码能触发雪景，其他观测沿用基础模式。关闭后实时模式遇到降雪回退到默认天气。固定或时段模式仅在主动开启智能识别且可能改变画面时查询。 |
 | 全站雪天活动 | 默认关闭，开启后优先于强制天气、访客手动偏好、智能识别和运行模式。 |
-| 轻量天气氛围 | 默认关闭。开启后搜索、404 和普通独立页在浅色偏好下局部调色，保留自定义配色和原图。无天气背景、粒子模块或持续动画。 |
+| 搜索、404 插画 | 搜索页首和 404 背景随首页的四种天气或当前节日切换。仅取当前视口的一张图，两个页面均不加载粒子模块。 |
+| 内页天气配色 | 浅色偏好下自动生效。NEWS、搜索和 404 同步调整背景及强调色，文章只调整页首过渡。归档和独立页仅读取缓存、时段和偏好。保留自定义配色，节日采用各自配色。 |
 
 首页、NEWS 和普通文章共享状态。偏好保存在按站点隔离的 `localStorage` 中，兼容旧的 `sun` 和 `rain`。禁用存储时仅保留本页的选择。后台预览隔离访客偏好与实时查询，使用草稿模拟。修改后记得保存设置。
 
@@ -23,7 +24,11 @@
 
 ## 全站天气粒子
 
-在 **外观 → 主题设置 → 天气设置 → 全站天气粒子** 设置各页面开关和 0–100% 的氛围强度。首页默认 100%，NEWS 页首 55%，文章页首 30%。设为 0 或关闭该页开关时，背景仍会随天气变化。原雨雪总开关和主题动效开关继续生效。
+在 **外观 → 主题设置 → 天气设置 → 全站天气粒子** 设置各页面开关和 0–100% 的氛围强度。默认只有首页开启，强度为 100%。NEWS 和文章页首保留四种天气插画、配色与淡入淡出，默认不加载粒子脚本，也不创建画布。两页可以分别开启普通雨雪，初始强度分别为 55% 和 30%，已保存的自定义值继续生效。设为 0 或关闭该页开关可恢复静态插画。
+
+节日页首始终不绘制雨雪。NEWS 的一次入场由对应节日单独控制，文章页首静止。首页保留原来的天气、圣诞雪花、春节红包与生日星星。网站只维护一个天气计时器，默认内页直接用它切换插画。关闭主题动效或启用系统减少动态效果时，切换不做渐变。
+
+使用可手动切换天气的隔离测试站运行 `browser-check.cjs` 和 `masthead-check.cjs`。默认检查静态页首。若在 Studio 开启两个内页的普通雨雪，请在运行测试时设置环境变量 `TK_INNER_PARTICLES=1`，以检查可选的动态页首。节日边界测试使用默认静态页首。
 
 展开「雨雪高级参数」，选择「雨滴」或「雪花」，拖动滑块或输入数值。小窗可切换页面和设备，调整移动端比例会自动切到手机预览。需要对照插画时，在右侧首页预览中选择天气，再切到 NEWS 或文章预览。
 
@@ -120,9 +125,20 @@
 
 | 已有设施 | 接入方式 |
 | --- | --- |
+| DB-IP City Lite | 取 [DB-IP 官方免费城市库](https://db-ip.com/db/download/ip-to-city-lite) 的 MMDB 版，解压并核对官方校验值，放在网站公开目录之外。站点选项 `tenkinoko_dbip_mmdb` 保存文件绝对路径，也可以用服务器常量 `TENKINOKO_DBIP_DB` 指定，常量优先。 |
 | Cloudflare 直连源站 | 启用 **Add visitor location headers**。在服务端把 `TENKINOKO_CF_PROXIES` 定义为部署方同步维护的官方 IPv4/IPv6 CIDR 数组。只有连接对端 `REMOTE_ADDR` 匹配该数组才读取 `CF-IPLatitude` 和 `CF-IPLongitude`。如源站已重写连接地址，请采用下方的服务器 GeoIP 路径。[位置头](https://developers.cloudflare.com/rules/transform/managed-transforms/reference/) · [官方网段](https://www.cloudflare.com/ips/) |
 | Apache / FastCGI 的本地 GeoIP | 将可信服务器查出的城市经纬度导出到 `MM_LATITUDE` 和 `MM_LONGITUDE`。Apache 的 `mod_maxminddb` 支持下方配置，要求主机已维护城市数据库。直接访问站点的客户端不能用普通 HTTP 头替代这两个服务器变量。[Apache 模块示例](https://github.com/maxmind/mod_maxminddb#city-database) |
 | 已装 MaxMind PHP 读取器 | 主机已提供 `MaxMind\Db\Reader` 时，在 `wp-config.php` 定义 `TENKINOKO_GEOLITE_DB`，值为位于公网目录之外的本地 City MMDB 绝对路径。主题只用连接对端 IP 做本地查询。数据库下载、更新及使用许可由部署方管理。[GeoLite 数据库说明](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data/) |
+
+### 免费定位与署名
+
+[IP Geolocation by DB-IP](https://db-ip.com/) · [DB-IP City Lite](https://db-ip.com/db/download/ip-to-city-lite) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。定位数据仅在服务器本地读取。页面使用实况或智能雪天观测结果时，在原天气区或内页页脚中显示 DB-IP 和 Open-Meteo 署名。手动天气、强制天气和节日不使用观测数据。仅有回环地址或内网地址时不会从客户端转发头猜测位置。
+
+Studio 在「天气设置 → 天气运行模式」显示本地库月份和当前天气方案。「免费订阅」表示没有商用密钥，使用 Open-Meteo 非商业免费接口。状态不代表已连通上游。城市库和天气接口相互独立。可信代理、服务器坐标优先于本地库。主题附带 [MaxMind DB Reader for PHP](https://github.com/maxmind/MaxMind-DB-Reader-php) 1.15.0 读取 MMDB 文件，无需 MaxMind 账号。
+
+DB-IP 每月发布新版。本站没有自动下载任务。更新时核对新文件后替换同一路径的文件，文件修改时间参与定位缓存键。迁移站点时另行部署城市库。设置环境变量 `TK_DBIP_TEST_FILE` 指向已解压的文件后，执行 `php tools/tenkinoko-weather/check.php dbip` 验证公网 IPv4、IPv6、内网回退及模拟天气接口。
+
+### Apache 本地坐标示例
 
 ```apache
 MaxMindDBEnable On
@@ -133,8 +149,17 @@ MaxMindDBEnv MM_LONGITUDE CITY_DB/location/longitude
 
 服务器向 Open-Meteo 请求 `current=weather_code` 和 Unix 时间，只发送取整到 0.1 度的区域坐标。客户端只收到天气标识和数据是否可用。免费端点适用于符合条款的非商业使用。商业站点可将订阅密钥放入服务端配置，主题会选择 `customer-api.open-meteo.com`。识别成功时在原按钮区域标示数据来源，已发布的隐私政策页和 WordPress 隐私指引均包含天气说明。主机、CDN 自身的访问日志由部署方管理。[天气 API](https://open-meteo.com/en/docs) · [使用条款](https://open-meteo.com/en/terms) · [商业端点](https://open-meteo.com/en/pricing) · [署名要求](https://open-meteo.com/en/licence)
 
+### 配置 Open-Meteo 商用密钥
+
+在 **外观 → 主题设置 → 天气设置 → 天气运行模式** 中找到 **Open-Meteo 商用 API 密钥**，粘贴订阅密钥后点 **保存密钥**。也可以在 Studio 地址末尾加 `#weather` 直达。需要同时拥有 `manage_options` 和 `edit_theme_options` 权限。线上请通过 HTTPS 操作。
+
+密钥独立保存，随下一次需要查询上游的请求生效。保存时不联网验订阅，也不清除已有天气缓存。「已配置」仅表示能从本站读出密钥。可重新填写并单独保存来替换，留空、重置天气或导入配置都不会清除它。明确删除后才回到免费接口。商用部署请确认订阅有效。IP 定位仍需单独配置可信的 GeoIP 来源。
+
+Studio 使用 WordPress 提供的 Sodium 接口加密密钥，保存在不自动加载的站点选项 `tenkinoko_open_meteo_key`。解密依赖站点 ID 和 WordPress 认证盐。迁移或轮换后若无法解密，将暂停上游请求，需在后台重新填写。草稿、预览及 JSON 导出都不含密钥。请保护站点配置和数据库备份，并对出站日志中的 `apikey` 脱敏。
+
+已在服务器配置非空 `TENKINOKO_OPEN_METEO_KEY` 时，该值优先且后台只显示来源。部署方也可以这样从环境变量读取订阅密钥。
+
 ```php
-// 商业订阅可从部署环境的密钥管理读取。
 define( 'TENKINOKO_OPEN_METEO_KEY', getenv( 'OPEN_METEO_API_KEY' ) );
 ```
 

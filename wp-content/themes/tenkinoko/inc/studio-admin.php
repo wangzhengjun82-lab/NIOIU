@@ -5,6 +5,8 @@
  * @package Tenkinoko
  */
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/weather-key.php';
+require_once __DIR__ . '/avatar-admin.php';
 
 function tenkinoko_studio_menu() {
 	$title = __( '主题设置', 'tenkinoko' );
@@ -49,13 +51,55 @@ function tenkinoko_studio_revision() {
 	return hash( 'sha256', wp_json_encode( tenkinoko_stored_studio() ) );
 }
 
+function tenkinoko_studio_meteo_status() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return 'restricted';
+	}
+	if ( '' !== tenkinoko_meteo_server_key() ) {
+		return 'server';
+	}
+	$key = tenkinoko_meteo_key();
+	return false === $key ? 'invalid' : ( '' === $key ? 'empty' : 'saved' );
+}
+
+/** Only reached after the Studio capability and nonce checks. */
+function tenkinoko_studio_meteo_update( $op ) {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( __( '只有站点管理员可以管理订阅密钥。', 'tenkinoko' ), 403 );
+	}
+	if ( '' !== tenkinoko_meteo_server_key() ) {
+		wp_send_json_error( __( '服务器已配置 Open-Meteo 密钥，请在服务器上管理。', 'tenkinoko' ), 409 );
+	}
+	if ( 'meteo-delete' === $op ) {
+		delete_option( 'tenkinoko_open_meteo_key' );
+		$expected = 'empty';
+	} else {
+		$input = $_POST['api_key'] ?? '';
+		$key   = is_string( $input ) ? trim( wp_unslash( $input ) ) : '';
+		if ( ! preg_match( '/^[\x21-\x7e]{1,512}$/D', $key ) || str_contains( $key, '://' ) ) {
+			wp_send_json_error( __( '请只填写订阅密钥，最多 512 个字符，请勿包含空格或接口网址。', 'tenkinoko' ), 400 );
+		}
+		$nonce  = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+		$sealed = sodium_crypto_secretbox( $key, $nonce, tenkinoko_meteo_storage_key() );
+		if ( ! update_option( 'tenkinoko_open_meteo_key', base64_encode( $nonce . $sealed ), false ) ) {
+			wp_send_json_error( __( '订阅密钥保存失败。', 'tenkinoko' ), 500 );
+		}
+		$expected = 'saved';
+	}
+	if ( tenkinoko_studio_meteo_status() !== $expected ) {
+		wp_send_json_error( __( '无法确认订阅密钥状态，请刷新后重试。', 'tenkinoko' ), 500 );
+	}
+	wp_send_json_success( $expected );
+}
+
 function tenkinoko_studio_assets() {
 	$dir = get_template_directory() . '/assets/studio/';
 	$url = get_template_directory_uri() . '/assets/studio/';
 	wp_enqueue_media();
 	wp_enqueue_style( 'tk-studio', $url . 'studio.css', array( 'dashicons' ), filemtime( $dir . 'studio.css' ) );
 	wp_enqueue_script( 'tk-schedule', get_theme_file_uri( 'assets/js/weather-schedule.js' ), array(), filemtime( get_theme_file_path( 'assets/js/weather-schedule.js' ) ), true );
-	wp_enqueue_script( 'tk-studio', $url . 'studio.js', array( 'wp-i18n', 'tk-schedule' ), filemtime( $dir . 'studio.js' ), true );
+	wp_enqueue_script( 'tk-avatars', $url . 'avatars.js', array( 'wp-i18n' ), filemtime( $dir . 'avatars.js' ), true );
+	wp_enqueue_script( 'tk-studio', $url . 'studio.js', array( 'wp-i18n', 'tk-schedule', 'tk-avatars' ), filemtime( $dir . 'studio.js' ), true );
 	wp_set_script_translations( 'tk-studio', 'tenkinoko', get_template_directory() . '/languages' );
 
 	$pages = array( 'home' => home_url( '/' ), 'news' => tenkinoko_news_permalink() );
@@ -69,12 +113,15 @@ function tenkinoko_studio_assets() {
 	$changes         = tenkinoko_changes();
 	$data            = array(
 		'nonce'      => wp_create_nonce( 'tk_studio' ),
+		'meteo'      => tenkinoko_studio_meteo_status(),
+		'dbip'       => tenkinoko_dbip_path() ? tenkinoko_dbip_month( tenkinoko_dbip_path() ) : null,
 		'revision'   => tenkinoko_studio_revision(),
 		'version'    => TENKINOKO_STUDIO_VERSION,
 		'pages'      => array_filter( $pages ),
-		'original'   => get_theme_file_uri( TENKINOKO_DEFAULT_IMAGE ),
 		'particles'  => tenkinoko_particle_module_url(),
 		'imageTypes' => TENKINOKO_IMAGE_TYPES,
+		'avatarNonce' => tenkinoko_avatar_admin() ? wp_create_nonce( 'tk_avatar_library' ) : '',
+		'avatarBase' => trailingslashit( get_theme_file_uri( 'assets/images/avatars' ) ),
 		'media'      => tenkinoko_studio_media_list( $changes ),
 		'values'     => $changes + tenkinoko_defaults(),
 		'readOnly'   => is_wp_error( $stored ),
@@ -166,6 +213,9 @@ function tenkinoko_studio_ajax() {
 		wp_send_json_error( __( '权限不足或登录已过期，请刷新页面。', 'tenkinoko' ), 403 );
 	}
 	$op = isset( $_POST['op'] ) && is_string( $_POST['op'] ) ? sanitize_key( wp_unslash( $_POST['op'] ) ) : '';
+	if ( in_array( $op, array( 'meteo-save', 'meteo-delete' ), true ) ) {
+		tenkinoko_studio_meteo_update( $op );
+	}
 	if ( 'font' === $op ) {
 		tenkinoko_studio_font_upload();
 	}
@@ -198,7 +248,46 @@ function tenkinoko_studio_ajax() {
 	if ( ( $_POST['revision'] ?? '' ) !== tenkinoko_studio_revision() || is_wp_error( tenkinoko_migrate_studio( tenkinoko_stored_studio() ) ) ) {
 		wp_send_json_error( __( '已保存的配置或版本有变动。请先导出草稿，再刷新页面。', 'tenkinoko' ), 409 );
 	}
-	if ( ! update_option( 'tenkinoko_studio', $config, true ) && $config !== tenkinoko_stored_studio() ) {
+	$avatar_change = false;
+	foreach ( array_merge( tenkinoko_avatar_slots(), array( 'avatar_library' ) ) as $slot ) {
+		if ( $doc[ $slot ] !== tenkinoko_setting( $slot ) ) {
+			$avatar_change = true;
+			break;
+		}
+	}
+	if ( $avatar_change && ! tenkinoko_avatar_admin() ) {
+		wp_send_json_error( __( '没有管理本地头像的权限。', 'tenkinoko' ), 403 );
+	}
+	// An unrelated first save must not discard the old selection before it has been pinned.
+	if ( ! get_option( 'tenkinoko_avatar_ready' ) && ( tenkinoko_stored_studio()['version'] ?? 0 ) < 12 ) {
+		try {
+			$ready = tenkinoko_avatar_write( 'tenkinoko_prepare_avatars' );
+		} catch ( RuntimeException $error ) {
+			wp_send_json_error( $error->getMessage(), 409 );
+		}
+		if ( true !== $ready ) {
+			wp_send_json_error( __( '请先由管理员打开本地头像库，完成原头像引用检查。', 'tenkinoko' ), 409 );
+		}
+	}
+	$save = static function () use ( $config, $avatar_change ) {
+		if ( $avatar_change ) {
+			foreach ( tenkinoko_avatar_slots() as $slot ) {
+				$id = $config['values'][ $slot ] ?? 0;
+				if ( $id ) {
+					wp_cache_delete( $id, 'post_meta' );
+					if ( ! tenkinoko_avatar_valid_slot( $slot, $id ) ) {
+						return new WP_Error( 'avatar_changed', __( '头像已变更，请重新选择。', 'tenkinoko' ) );
+					}
+				}
+			}
+		}
+		return update_option( 'tenkinoko_studio', $config, true ) || $config === tenkinoko_stored_studio();
+	};
+	$saved = $avatar_change ? tenkinoko_avatar_write( $save ) : $save();
+	if ( is_wp_error( $saved ) ) {
+		wp_send_json_error( $saved->get_error_message(), 409 );
+	}
+	if ( ! $saved ) {
 		wp_send_json_error( __( '保存失败，草稿仍然保留。', 'tenkinoko' ), 500 );
 	}
 	wp_send_json_success( array( 'values' => $values + tenkinoko_defaults(), 'revision' => tenkinoko_studio_revision() ) );

@@ -5,8 +5,23 @@
 	padding: 50px 0 clamp(160px,24vh,450px) 5%;
 }
 .tk-interior.error404 {
-	background: linear-gradient(110deg,#f3fafcf5 8%,#f3fafc99 38%,transparent 68%),url(../images/interior/lost-waterfront-wide.webp) center bottom/cover;
+	--lost-art: url(../images/interior/lost-waterfront-wide.webp);
+	background:
+		linear-gradient(var(--lost-top, #f3fafceb),transparent 120px),
+		linear-gradient(110deg,var(--lost-start, #f3fafcf5) 8%,var(--lost-mid, #f3fafcc7) 38%,transparent 68%),
+		#e8f1f7 var(--lost-art) 68% bottom/cover;
 }
+@supports (color: color-mix(in srgb, white, transparent)) {
+	@media (prefers-color-scheme: light) {
+		:root[data-weather]:not([data-holiday]) .tk-interior.error404 {
+			--lost-top: color-mix(in srgb, var(--tk-paper) 92%, transparent);
+			--lost-start: color-mix(in srgb, var(--tk-paper) 96%, transparent);
+			--lost-mid: color-mix(in srgb, var(--tk-paper) 78%, transparent);
+		}
+	}
+}
+:root[data-masthead] .tk-interior.error404 { --lost-art: var(--masthead-image, none); }
+:root[data-masthead="cloudy"] .tk-interior.error404 { background-position: center, center, 50% bottom; }
 .tk-interior.error404 .tk-site-head { border: 0; }
 .tk-interior.error404 .tk-site-foot {
 	color: white;
@@ -21,7 +36,60 @@
 .tk-lost-news { font-weight: 600; }
 .tk-lost-actions .site-search { margin-top: 22px; }
 @media(max-width:760px) {
-	.tk-interior.error404 { background: linear-gradient(#f4fdffed 10%,#f4fdff9c 52%,transparent 74%),url(../images/interior/lost-waterfront.webp) center bottom/cover; }
+	.tk-interior.error404 {
+		--lost-art: url(../images/interior/lost-waterfront.webp);
+		background: linear-gradient(var(--lost-top, #f4fdffed) 10%,var(--lost-mid, #f4fdffca) 55%,transparent 77%), #e8f1f7 var(--lost-art) 71% bottom/cover;
+	}
+	:root[data-masthead="cloudy"] .tk-interior.error404 { background-position: center, 50% bottom; }
 	.tk-interior.error404 .tk-main { padding: 28px 0 36svh; }
 	.tk-lost-actions nav { gap: 16px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 960px) {
+	.tk-interior.error404 .tk-main { padding: 8px 0 32px 3%; }
+	.tk-lost .tk-title-mark { display: inline-block; font-size: clamp(48px, 8vw, 70px); margin: 0 .35em 0 0; }
+	.tk-lost h1 { font-size: 22px; }
+	.tk-lost p { margin-block: 10px 14px; }
+	.tk-lost-actions nav { gap: 16px; }
+	.tk-lost-actions .site-search { margin-top: 12px; max-width: 320px; }
+}
+
+/* Reserve a separate area for the birthday balloons, toy train or lantern. */
+:root[data-holiday]:not([data-holiday-upload]) .tk-interior.error404 .tk-site-foot {
+	color: var(--tk-deep);
+	background: none;
+	text-shadow: none;
+}
+:root[data-holiday]:not([data-holiday-upload]) .tk-interior.error404 {
+	background: var(--holiday-page, var(--tk-paper));
+}
+:root[data-holiday]:not([data-holiday-upload]) .error404 .tk-main {
+	grid-template-columns: 46% 54%;
+	align-items: center;
+	padding-block: 24px 7svh;
+}
+:root[data-holiday]:not([data-holiday-upload]) .error404 .tk-main::after {
+	content: "";
+	width: 100%;
+	height: min(46vw, 64svh, 670px);
+	background: var(--lost-art) center / contain no-repeat;
+	mask-image: radial-gradient(ellipse closest-side, black 78%, transparent);
+	pointer-events: none;
+}
+@media(max-width:760px) and (orientation:portrait), (max-width:580px) {
+	:root[data-holiday]:not([data-holiday-upload]) .error404 .tk-main {
+		grid-template-columns: 100%;
+		padding: 16px 0;
+	}
+	:root[data-holiday]:not([data-holiday-upload]) .error404 .tk-main::after {
+		height: clamp(170px, 34svh, 390px);
+		background-size: auto 120%;
+	}
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 581px) and (max-width: 960px) {
+	:root[data-holiday]:not([data-holiday-upload]) .error404 .tk-main {
+		grid-template-columns: 56% 44%;
+		padding-block: 8px 24px;
+	}
+	:root[data-holiday] .tk-lost h1 { font-size: clamp(17px, 2.45vw, 22px); }
+	:root[data-holiday] .tk-lost .tk-title-mark { font-size: 6.6vw; }
 }
