@@ -67,6 +67,7 @@ function tenkinoko_template_defaults() {
 			'christmas_enabled' => false,
 			'spring_enabled' => false,
 			'birthday_enabled' => false,
+			'anniversary_enabled' => false,
 			'weather_schedule' => array(
 				array( 'start' => '06:00', 'end' => '16:00', 'weather' => 'sunny' ),
 				array( 'start' => '16:00', 'end' => '19:00', 'weather' => 'cloudy' ),
@@ -319,7 +320,7 @@ function tenkinoko_validate_studio( $input, $strict = true ) {
 		switch ( $f['type'] ) {
 			case 'monthday':
 				$lunar = 'birthday_date' === $key ? 'lunar' === ( $input['birthday_calendar'] ?? '' ) : ! empty( $f['lunar'] );
-				$valid = ( 'birthday_date' === $key && '' === $value ) || tenkinoko_valid_monthday( $value, $lunar );
+				$valid = ( in_array( $key, array( 'birthday_date', 'anniversary_date' ), true ) && '' === $value ) || tenkinoko_valid_monthday( $value, $lunar );
 				break;
 			case 'schedule':
 				$valid = tenkinoko_valid_schedule( $value );
@@ -378,6 +379,12 @@ function tenkinoko_validate_studio( $input, $strict = true ) {
 			$out[ $key ] = $value;
 		}
 	}
+	if ( ! empty( $out['anniversary_enabled'] ) && empty( $out['anniversary_date'] ) ) {
+		if ( $strict ) {
+			return tenkinoko_studio_error( __( '请先填写网站周年日期', 'tenkinoko' ) );
+		}
+		unset( $out['anniversary_enabled'] );
+	}
 	if ( ! empty( $out['birthday_enabled'] ) && empty( $out['birthday_date'] ) ) {
 		if ( $strict ) {
 			return tenkinoko_studio_error( __( '请先填写公开的站长生日', 'tenkinoko' ) );
@@ -433,7 +440,10 @@ function tenkinoko_preview_request() {
 		wp_die( esc_html( $data->get_error_message() ), '', array( 'response' => 400 ) );
 	}
 	define( 'TENKINOKO_STUDIO_PREVIEW', true );
-	if ( in_array( $_POST['tk_holiday'] ?? '', array( 'christmas', 'spring', 'birthday' ), true ) ) {
+	if ( in_array( $_POST['tk_holiday'] ?? '', array( 'christmas', 'spring', 'birthday', 'anniversary' ), true ) ) {
+		if ( 'anniversary' === $_POST['tk_holiday'] && ! current_user_can( 'manage_options' ) ) {
+			wp_die( '', '', array( 'response' => 403 ) );
+		}
 		define( 'TENKINOKO_PREVIEW_HOLIDAY', sanitize_key( wp_unslash( $_POST['tk_holiday'] ) ) );
 	}
 	if ( isset( $_POST['tk_weather'] ) && is_string( $_POST['tk_weather'] ) && isset( tenkinoko_weather_labels()[ $_POST['tk_weather'] ] ) ) {

@@ -125,9 +125,16 @@
 	};
 	const framing = el('div', 'ts-framing');
 	framing.append(switcher, composition);
-	const holidayView = options({christmas:__('预览圣诞节', 'tenkinoko'), spring:__('预览春节', 'tenkinoko'), birthday:__('预览生日', 'tenkinoko'), normal:__('对照普通主题', 'tenkinoko')});
+	const holidays = {
+		christmas: __('预览圣诞节', 'tenkinoko'),
+		spring: __('预览春节', 'tenkinoko'),
+		birthday: __('预览生日', 'tenkinoko')
+	};
+	if (tkStudio.canAnniversary) holidays.anniversary = __('预览网站周年', 'tenkinoko');
+	const holidayView = options({...holidays, normal:__('对照普通主题', 'tenkinoko')});
 	holidayView.setAttribute('aria-label', __('节日预览', 'tenkinoko'));
-	if (['#spring','#birthday'].includes(location.hash)) holidayView.value = location.hash.slice(1);
+	const holidayHash = Object.keys(holidays).includes(location.hash.slice(1));
+	if (holidayHash) holidayView.value = location.hash.slice(1);
 	holidayView.onchange = () => {
 		openTab('holidays');
 		refresh(0);
@@ -202,6 +209,7 @@
 		status.classList.toggle('is-dirty', dirty);
 		const badDate = keys.some(key => {
 			if (fields[key].type !== 'monthday') return false;
+			if (key === 'anniversary_date' && !draft[key]) return draft.anniversary_enabled;
 			if (key === 'birthday_date' && !draft[key]) return draft.birthday_enabled;
 			const lunar = fields[key].lunar || (key === 'birthday_date' && draft.birthday_calendar === 'lunar');
 			if (lunar) return !/^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|30)$/.test(draft[key]);
@@ -237,6 +245,12 @@
 		previewChanges(previous);
 	}
 	function replace(next, key = '') {
+		// A reset or a configuration import must preserve administrator-only values.
+		if (!tkStudio.canAnniversary) {
+			for (const name of keys) {
+				if (name === 'holidays_enabled' || name.startsWith('anniversary_')) next[name] = saved[name];
+			}
+		}
 		if (!changed(next, draft)) return;
 		const time = performance.now();
 		if (!key || key !== last || time - lastTime > 650) {
@@ -366,10 +380,10 @@
 					if (!pic.hidden && pic.getAttribute('src') !== src) pic.src = src;
 					return;
 				}
-				if (['christmas_art','spring_art','birthday_art'].includes(f.group)) {
+				if (['christmas_art','spring_art','birthday_art','anniversary_art'].includes(f.group)) {
 					const src = media[value]?.url || f.stock;
 					pic.loading = 'lazy';
-					name.textContent = media[value]?.name || ({birthday_art:__('生日插画','tenkinoko'),spring_art:__('春节插画','tenkinoko'),christmas_art:__('圣诞插画','tenkinoko')})[f.group];
+					name.textContent = media[value]?.name || ({anniversary_art:__('周年插画','tenkinoko'),birthday_art:__('生日插画','tenkinoko'),spring_art:__('春节插画','tenkinoko'),christmas_art:__('圣诞插画','tenkinoko')})[f.group];
 					if (pic.getAttribute('src') !== src) pic.src = src;
 					return;
 				}
@@ -428,6 +442,7 @@
 			write = value => { node.value = hex.value = value; };
 		} else if (f.type === 'toggle') {
 			node = input('checkbox', f.label);
+			if (key === 'holidays_enabled' && !tkStudio.canAnniversary) node.disabled = true;
 			node.setAttribute('role', 'switch');
 			node.onchange = () => set(node.checked);
 			box.append(node);
@@ -985,7 +1000,7 @@
 	}
 	picker.onchange = () => refresh(0);
 	setDevice('desk');
-	openTab(location.hash === '#weather' ? 'weather' : ['#holidays', '#spring', '#birthday'].includes(location.hash) ? 'holidays' : 'home');
+	openTab(location.hash === '#weather' ? 'weather' : location.hash === '#holidays' || holidayHash ? 'holidays' : 'home');
 	showPreview(root.clientWidth >= 1050);
 	if (tkStudio.readOnly) notice(__('存储版本不兼容。为保护原配置，已停用保存。', 'tenkinoko'), true);
 	if (tkStudio.recovered) notice(__('部分已保存的设置失效，已回退至默认值。请核对媒体。', 'tenkinoko'), true);

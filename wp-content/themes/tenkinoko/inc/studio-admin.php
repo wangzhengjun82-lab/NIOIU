@@ -121,6 +121,7 @@ function tenkinoko_studio_assets() {
 		'particles'  => tenkinoko_particle_module_url(),
 		'imageTypes' => TENKINOKO_IMAGE_TYPES,
 		'avatarNonce' => tenkinoko_avatar_admin() ? wp_create_nonce( 'tk_avatar_library' ) : '',
+		'canAnniversary' => current_user_can( 'manage_options' ),
 		'avatarBase' => trailingslashit( get_theme_file_uri( 'assets/images/avatars' ) ),
 		'media'      => tenkinoko_studio_media_list( $changes ),
 		'values'     => $changes + tenkinoko_defaults(),
@@ -247,6 +248,13 @@ function tenkinoko_studio_ajax() {
 	}
 	if ( ( $_POST['revision'] ?? '' ) !== tenkinoko_studio_revision() || is_wp_error( tenkinoko_migrate_studio( tenkinoko_stored_studio() ) ) ) {
 		wp_send_json_error( __( '已保存的配置或版本有变动。请先导出草稿，再刷新页面。', 'tenkinoko' ), 409 );
+	}
+	if ( ! current_user_can( 'manage_options' ) ) {
+		foreach ( $doc as $key => $value ) {
+			if ( ( 'holidays_enabled' === $key || str_starts_with( $key, 'anniversary_' ) ) && $value !== tenkinoko_setting( $key ) ) {
+				wp_send_json_error( __( '只有站点管理员可以修改网站周年和节日总开关。', 'tenkinoko' ), 403 );
+			}
+		}
 	}
 	$avatar_change = false;
 	foreach ( array_merge( tenkinoko_avatar_slots(), array( 'avatar_library' ) ) as $slot ) {

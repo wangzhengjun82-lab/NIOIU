@@ -147,7 +147,7 @@ function tenkinoko_build_studio_schema() {
 		$range( $prefix . 'mobile', __( '移动端数量比例', 'tenkinoko' ), $params['mobile'], 10, 100, '%' );
 	}
 
-	$section( 'holidays', 'holiday_calendar', __( '节日开关与日历', 'tenkinoko' ), __( '北京时间逐年循环。优先顺序为个人生日、春节、圣诞节、站长公开生日。总开关也控制个人生日。', 'tenkinoko' ) );
+	$section( 'holidays', 'holiday_calendar', __( '节日开关与日历', 'tenkinoko' ), __( '北京时间逐年循环。优先顺序为个人生日、春节、圣诞节、站长公开生日、网站周年。总开关也控制个人生日。', 'tenkinoko' ) );
 	$add( 'holidays_enabled', __( '启用节日主题', 'tenkinoko' ), 'toggle', $native['holidays_enabled'] );
 	$add( 'christmas_enabled', __( '启用圣诞节', 'tenkinoko' ), 'toggle', $native['christmas_enabled'] );
 	$add( 'christmas_start', __( '圣诞节开始', 'tenkinoko' ), 'monthday', '12-24' );
@@ -215,6 +215,22 @@ function tenkinoko_build_studio_schema() {
 	$range( 'birthday_star_scale', __( '星星大小', 'tenkinoko' ), 100, 50, 180, '%' );
 	$range( 'birthday_star_opacity', __( '星星不透明度', 'tenkinoko' ), 100, 0, 100, '%' );
 	$add( 'birthday_intro', __( 'NEWS 插画淡入一次', 'tenkinoko' ), 'toggle', true );
+
+	$section( 'holidays', 'anniversary_calendar', __( '网站周年 · 日期与展示', 'tenkinoko' ), __( '开启节日总开关和网站周年后，每年公历当天按北京时间全站展示。2 月 29 日仅在闰年生效。', 'tenkinoko' ) );
+	$add( 'anniversary_date', __( '周年日期（月-日）', 'tenkinoko' ), 'monthday', '' );
+	$add( 'anniversary_enabled', __( '启用网站周年', 'tenkinoko' ), 'toggle', $native['anniversary_enabled'] );
+	$section( 'holidays', 'anniversary_quote', __( '网站周年 · 首页台词', 'tenkinoko' ) );
+	$add( 'anniversary_title', __( '周年台词', 'tenkinoko' ), 'textarea', __( "此刻，\n周年快乐。", 'tenkinoko' ) );
+	$section( 'holidays', 'anniversary_art', __( '网站周年 · 场景插画', 'tenkinoko' ), __( '首页使用周年题字，其他页面沿用内置蛋糕系列插画。', 'tenkinoko' ) );
+	foreach ( tenkinoko_holiday_scenes() as $scene => $label ) {
+		foreach ( array( 'desk' => __( '桌面', 'tenkinoko' ), 'phone' => __( '手机', 'tenkinoko' ) ) as $device => $device_label ) {
+			$add( "anniversary_{$scene}_{$device}", $label . ' · ' . $device_label, 'image', 0, array( 'stock' => tenkinoko_holiday_stock( 'anniversary', $scene, $device ) ) );
+		}
+	}
+	$section( 'holidays', 'anniversary_palette', __( '网站周年 · 配色', 'tenkinoko' ) );
+	$add( 'anniversary_ink', __( '墨蓝 · 按钮与标题', 'tenkinoko' ), 'color', '#1e385b' );
+	$add( 'anniversary_rose', __( '莓果粉 · 高亮', 'tenkinoko' ), 'color', '#ad4261' );
+	$add( 'anniversary_cream', __( '奶油白 · 按钮文字', 'tenkinoko' ), 'color', '#fffaf3' );
 
 	$section( 'avatars', 'avatar_pool', __( '本地头像库', 'tenkinoko' ) );
 	$section( 'avatars', 'avatar_settings', __( '分配与默认头像', 'tenkinoko' ), __( '从已启用的头像中选择。站长优先于文章作者。关闭自动分配时，新访客使用默认头像。已有评论保留原头像。', 'tenkinoko' ) );

@@ -15,6 +15,9 @@ function tenkinoko_holiday_scenes() {
 }
 
 function tenkinoko_holiday_stock( $holiday, $scene, $device ) {
+	if ( 'anniversary' === $holiday && 'home' !== $scene ) {
+		$holiday = 'birthday';
+	}
 	// The flat background lets CSS separate the two bands of the same original
 	// on small screens. Both bands share the responsive picture's single URL.
 	if ( 'christmas' !== $holiday && 'home' === $scene ) {
@@ -56,7 +59,7 @@ function tenkinoko_holiday_config( $scene ) {
 	$personal = null;
 	if ( $preview ? defined( 'TENKINOKO_PREVIEW_HOLIDAY' ) : tenkinoko_setting( 'holidays_enabled' ) ) {
 		$personal = $preview ? null : tenkinoko_birthday_status();
-		foreach ( array( 'spring', 'christmas', 'birthday' ) as $id ) {
+		foreach ( array( 'spring', 'christmas', 'birthday', 'anniversary' ) as $id ) {
 			$private = 'birthday' === $id && $personal;
 			if ( $preview ? TENKINOKO_PREVIEW_HOLIDAY === $id : ( $private || tenkinoko_setting( $id . '_enabled' ) ) ) {
 				$rules[] = tenkinoko_holiday_rule( $id, $scene, $preview );
@@ -77,9 +80,11 @@ function tenkinoko_holiday_config( $scene ) {
 }
 
 function tenkinoko_holiday_rule( $id, $scene, $preview ) {
-	$spring = 'spring' === $id;
-	$birthday = 'birthday' === $id;
-	$art    = array();
+	$spring      = 'spring' === $id;
+	$birthday    = 'birthday' === $id;
+	$anniversary = 'anniversary' === $id;
+	$cake        = $birthday || $anniversary;
+	$art         = array();
 	foreach ( array( 'desk', 'phone' ) as $device ) {
 		$media = tenkinoko_setting( "{$id}_{$scene}_{$device}" );
 		$image = $media ? tenkinoko_studio_media( $media, 'image' ) : false;
@@ -94,16 +99,22 @@ function tenkinoko_holiday_rule( $id, $scene, $preview ) {
 		if ( 'christmas' === $id && is_readable( get_theme_file_path( $snow ) ) ) {
 			$art['snowStyle'] = add_query_arg( 'ver', filemtime( get_theme_file_path( $snow ) ), get_theme_file_uri( $snow ) );
 		}
-		if ( $birthday ) {
+		if ( $cake ) {
+			// Share the preset, never the site owner's birthday overrides.
+			$settings = $anniversary ? tenkinoko_defaults() : tenkinoko_changes() + tenkinoko_defaults();
 			$stars = 'assets/js/birthday-stars.mjs';
-			if ( tenkinoko_setting( 'motion' ) && tenkinoko_setting( 'birthday_stars_enabled' ) && tenkinoko_setting( 'birthday_star_count' )
-				&& tenkinoko_setting( 'birthday_star_opacity' ) && is_readable( get_theme_file_path( $stars ) ) ) {
+			if ( tenkinoko_setting( 'motion' ) && $settings['birthday_stars_enabled'] && $settings['birthday_star_count']
+				&& $settings['birthday_star_opacity'] && is_readable( get_theme_file_path( $stars ) ) ) {
 				$art['stars'] = array( 'url' => add_query_arg( 'ver', filemtime( get_theme_file_path( $stars ) ), get_theme_file_uri( $stars ) ) );
 				foreach ( array( 'count', 'speed', 'scale', 'opacity' ) as $key ) {
-					$art['stars'][ $key ] = tenkinoko_setting( 'birthday_star_' . $key );
+					$art['stars'][ $key ] = $settings[ 'birthday_star_' . $key ];
 				}
 			}
-			$art['alt'] = isset( $art['stock'] ) ? __( '生日首页插画', 'tenkinoko' ) : __( '生日蛋糕上点缀着彩色星星，旁边放着礼物，上方写着 Happy Birthday。', 'tenkinoko' );
+			if ( $anniversary ) {
+				$art['alt'] = isset( $art['stock'] ) ? __( '网站周年插画', 'tenkinoko' ) : __( '星星、礼物和周年蛋糕，上方写着 Happy Anniversary。', 'tenkinoko' );
+			} else {
+				$art['alt'] = isset( $art['stock'] ) ? __( '生日首页插画', 'tenkinoko' ) : __( '生日蛋糕上点缀着彩色星星，旁边放着礼物，上方写着 Happy Birthday。', 'tenkinoko' );
+			}
 		} elseif ( $spring ) {
 			$packets = 'assets/js/spring-packets.mjs';
 			$count   = tenkinoko_setting( 'spring_packet_count' );
@@ -122,20 +133,20 @@ function tenkinoko_holiday_rule( $id, $scene, $preview ) {
 			$art['alt'] = isset( $art['stock'] ) ? __( '圣诞节首页插画', 'tenkinoko' ) : __( '米白底上的蓝色圣诞树、粉色壁炉与礼物，上方写着 Merry Christmas。', 'tenkinoko' );
 		}
 	}
-	$file   = "assets/css/{$id}.css";
+	$file   = $cake ? 'assets/css/birthday.css' : "assets/css/{$id}.css";
 	$colors = array();
-	$palette = $birthday ? array( 'ink', 'rose', 'cream' ) : array( $spring ? 'red' : 'pine', 'gold', 'white' );
+	$palette = $cake ? array( 'ink', 'rose', 'cream' ) : array( $spring ? 'red' : 'pine', 'gold', 'white' );
 	foreach ( $palette as $key ) {
 		$colors[ $key ] = tenkinoko_setting( $id . '_' . $key );
 	}
-	$public_date = $birthday && tenkinoko_setting( 'birthday_enabled' ) ? tenkinoko_setting( 'birthday_date' ) : '';
+	$public_date = $cake && tenkinoko_setting( $id . '_enabled' ) ? tenkinoko_setting( $id . '_date' ) : '';
 	$rule = array(
 		'id'      => $id,
 		'preview' => $preview,
-		'lunar'   => $spring || ( $public_date && 'lunar' === tenkinoko_setting( 'birthday_calendar' ) ),
-		'start'   => $birthday ? $public_date : tenkinoko_setting( $id . '_start' ),
-		'end'     => $birthday ? $public_date : tenkinoko_setting( $id . '_end' ),
-		'intro'   => 'news' === $scene && tenkinoko_setting( 'motion' ) && tenkinoko_setting( $id . '_intro' ),
+		'lunar'   => $spring || ( $birthday && $public_date && 'lunar' === tenkinoko_setting( 'birthday_calendar' ) ),
+		'start'   => $cake ? $public_date : tenkinoko_setting( $id . '_start' ),
+		'end'     => $cake ? $public_date : tenkinoko_setting( $id . '_end' ),
+		'intro'   => 'news' === $scene && tenkinoko_setting( 'motion' ) && ( $anniversary || tenkinoko_setting( $id . '_intro' ) ),
 		'art'     => $art,
 		'css'     => add_query_arg( 'ver', filemtime( get_theme_file_path( $file ) ), get_theme_file_uri( $file ) ),
 		'colors'  => $colors,

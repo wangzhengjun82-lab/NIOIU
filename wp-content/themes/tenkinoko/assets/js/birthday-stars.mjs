@@ -40,13 +40,14 @@ export function createStars({count, speed, scale, opacity}) {
 				const l = rect.left - origin.left, t = rect.top - origin.top;
 				if (rect.width && rect.height) clear.push([l+x*rect.width, t+y*rect.height, l+right*rect.width, t+bottom*rect.height]);
 			}
-			for (const el of stage.querySelectorAll('.tk-quote-birthday,.sky-enter,.tk-site-bar a,.tk-site-bar button,.tk-site-bar summary')) {
+			for (const el of stage.querySelectorAll('.tk-quote-birthday,.tk-quote-anniversary,.sky-enter,.tk-site-bar a,.tk-site-bar button,.tk-site-bar summary')) {
 				for (const rect of el.getClientRects()) reserve(rect);
 			}
 			const art = stage.querySelector('picture:last-of-type .sky-image');
 			if (art && !document.documentElement.hasAttribute('data-holiday-upload')) {
 				const rect = art.getBoundingClientRect();
-				reserve(rect, .645, .206, .81, .268);
+				if (document.documentElement.dataset.holiday === 'anniversary') reserve(rect, .624, .206, .828, .268);
+				else reserve(rect, .645, .206, .81, .268);
 				reserve(rect, .615, .35, .82, .6);
 				reserve(rect, .565, .58, .969, .78);
 			}
