@@ -1,0 +1,250 @@
+/* The discussion follows the reading column, including on pages without a sidebar. */
+.tk-comments {
+	--face: 44px;
+	--space: 16px;
+	max-width: var(--tk-column, 740px);
+	margin: clamp(36px, 5vw, 60px) auto 0;
+	padding-top: clamp(24px, 3vw, 32px);
+	border-top: 1px solid var(--tk-rule);
+	overflow-wrap: anywhere;
+}
+/* Navigation and the last related entry already supply a divider. */
+.tk-reading-end:has(> .post-navigation, > .tk-related) + .tk-comments {
+	margin-top: 0;
+	padding-top: clamp(34px, 5vw, 56px);
+	border: 0;
+}
+.tk-comments > h2 {
+	margin: 0 0 26px;
+	letter-spacing: .06em;
+	font: 650 clamp(22px, 2vw, 25px)/1.4 var(--tk-serif);
+}
+.tk-comments > h2::before {
+	content: "";
+	display: inline-block;
+	width: .3em;
+	height: .3em;
+	margin-inline-end: .6em;
+	border-radius: 50%;
+	background: #ffbd59;
+	vertical-align: .22em;
+}
+.tk-comments > h2 span {
+	margin-inline-start: .35em;
+	color: var(--tk-meta);
+	font: normal 19px/1 Georgia, serif;
+	letter-spacing: .025em;
+}
+.tk-comment-list, .tk-comment-list .children { list-style: none; margin: 0; padding: 0; }
+.tk-comment-list > li + li { border-top: 1px solid var(--tk-rule); padding-top: 28px; }
+.tk-comment-list > li { padding-bottom: 28px; }
+.tk-comment-list .children > li { padding-top: 28px; }
+/* Indent twice, regardless of the WordPress reply depth. */
+.tk-comment-list > li > .children { padding-inline-start: 36px; }
+.tk-comment-list > li > .children > li > .children { padding-inline-start: 22px; }
+.tk-comment-list .comment-body { min-width: 0; }
+.tk-comment-list li:target > .comment-body .fn {
+	text-decoration: underline 2px #dca24d;
+	text-underline-offset: .35em;
+}
+.tk-comment-list .comment-meta {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space);
+	font: 15px/1.55 var(--tk-sans);
+}
+.tk-avatar {
+	flex: none;
+	width: var(--face);
+	height: var(--face);
+	position: relative;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--tk-faint);
+}
+.tk-avatar::before {
+	content: "";
+	position: absolute;
+	inset: 22%;
+	background: var(--tk-blue);
+	opacity: .7;
+	mask: url(../images/interior/daybreak.svg) center/contain no-repeat;
+}
+.tk-avatar img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+.tk-comment-byline { flex: 1; min-width: 0; }
+.tk-comment-list .comment-author { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+.tk-comment-list .fn { font-weight: 650; letter-spacing: .025em; min-width: 0; }
+.tk-comment-list .fn a { color: inherit; }
+.tk-writer { color: var(--tk-blue); font-size: 12px; letter-spacing: .08em; font-weight: 600; }
+.tk-comment-list .tk-parent { color: var(--tk-muted); font-size: 13px; }
+.tk-comment-list .comment-metadata {
+	margin-top: 2px;
+	font-size: 13px;
+	color: var(--tk-meta);
+	font-variant-numeric: tabular-nums;
+}
+.tk-comment-list .comment-metadata time { color: var(--tk-meta); }
+.tk-comment-list .edit-link { margin-inline-start: 9px; }
+.tk-comment-list .comment-meta a { text-decoration: none; }
+.tk-comment-list .reply { flex: none; }
+.tk-comment-list .reply a, .tk-comments #cancel-comment-reply-link, .tk-draft button {
+	display: inline-flex;
+	justify-content: center;
+	align-items: center;
+	min-width: 44px;
+	min-height: 44px;
+	font: 14px/1.5 var(--tk-sans);
+	text-decoration: none;
+}
+.tk-comment-list .reply a { justify-content: flex-end; }
+.tk-comments .comment-meta a:is(:active,:focus-visible),
+.tk-comments #cancel-comment-reply-link:is(:active,:focus-visible) { text-decoration: underline; }
+.tk-comment-list .comment-content {
+	margin-top: 10px;
+	font-size: 16px;
+	line-height: 1.85;
+	letter-spacing: .016em;
+}
+.tk-comment-list .comment-content > * { margin-block: 0 .7em; }
+.tk-comment-list .comment-content > :last-child { margin-bottom: 0; }
+.tk-comment-list .comment-content img { max-width: 100%; height: auto; }
+.tk-comment-list .comment-content blockquote {
+	margin-inline: 0;
+	padding-inline-start: 1em;
+	border-inline-start: 2px solid var(--tk-rule);
+	color: var(--tk-muted);
+}
+.tk-comment-list blockquote > p { margin: 0; }
+.tk-comment-list .comment-content code { font: .9em/1.65 var(--tk-mono); }
+.tk-comment-list .comment-content pre { overflow: auto; background: var(--tk-faint); padding: 12px; }
+.tk-comment-list :is(.pingback,.trackback) { font-size: 14px; color: var(--tk-meta); }
+@media (min-width: 641px) {
+	.tk-comment-list .comment-body:has(.tk-avatar) > :is(.comment-content,.comment-awaiting-moderation) {
+		margin-inline-start: calc(var(--face) + var(--space));
+	}
+}
+
+/* Native comment pagination, with the NEWS underline and full touch targets. */
+.tk-comments .comments-pagination { margin: 0 0 26px; }
+.tk-comments .comments-pagination .nav-links { justify-content: center; margin: 0; gap: 4px; }
+.tk-comments .comments-pagination .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding-inline: 7px;
+	border: 0;
+	background: none;
+	font: 17px/1.4 Georgia, serif;
+	color: var(--tk-meta);
+}
+.tk-comments .comments-pagination .current {
+	font-weight: 700;
+	color: var(--tk-blue);
+	text-decoration: underline 2px #dca24d;
+	text-underline-offset: 9px;
+}
+.tk-comments .comments-pagination .dots { min-width: 16px; padding: 0; }
+.tk-comments .tk-page-label { font: 14px/1.4 var(--tk-sans); }
+
+.tk-comments .comment-respond { min-width: 0; }
+.tk-comments > .tk-comment-list ~ .comment-respond {
+	border-top: 1px solid var(--tk-rule);
+	padding-top: 28px;
+}
+.tk-comment-list .comment-respond { margin: 18px 0 8px; }
+.tk-comments .comment-reply-title {
+	margin: 0 0 8px;
+	letter-spacing: .04em;
+	font: 650 20px/1.5 var(--tk-serif);
+}
+.tk-comments > h2 + .comment-respond > .comment-reply-title:not(:has(a[href^="#comment-"])) { display: none; }
+.tk-comments .comment-reply-title small { display: inline-block; margin-inline-start: 12px; }
+.tk-comment-list .comment-reply-title { font: 600 15px/1.6 var(--tk-sans); }
+.tk-comments :is(.comment-notes,.must-log-in,.logged-in-as,.comment-awaiting-moderation,.tk-comments-closed,.tk-submit-status,.tk-draft,#tk-received) {
+	font: 14px/1.75 var(--tk-sans);
+	color: var(--tk-muted);
+}
+.tk-comments :is(.comment-awaiting-moderation,#tk-received,.tk-submit-status:not(:empty)) {
+	margin-block: 12px;
+	border-inline-start: 2px solid #dca24d;
+	padding-inline-start: 12px;
+	color: var(--tk-ink);
+}
+.tk-comments #tk-received { margin-block: 0 24px; }
+.tk-comments .tk-comments-closed { margin: 0; padding-top: 20px; border-top: 1px solid var(--tk-rule); }
+.tk-comment-form { --tk-field-border: #a9bfc5; }
+.tk-comments .tk-comment-form {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	align-items: start;
+	gap: 16px 20px;
+}
+.tk-comment-form > * { min-width: 0; grid-column: 1 / -1; }
+.tk-comment-form > p { margin: 0; }
+.tk-comment-form .tk-submit-status:empty,
+.tk-comment-form[aria-busy="true"] .tk-submit-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+.tk-comment-form label:not([for="wp-comment-cookies-consent"]) { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.tk-comment-form .comment-form-cookies-consent { display: flex; gap: 9px; align-items: baseline; font: 14px/1.8 var(--tk-sans); }
+.tk-comment-form input[type=checkbox] { accent-color: var(--tk-blue); margin: 0; }
+.tk-comment-form :is(textarea,input[type=text],input[type=email],input[type=url]) {
+	display: block;
+	border-radius: 7px;
+	font-size: 16px;
+	padding: 11px 14px;
+	background: var(--tk-sheet);
+}
+.tk-comment-form :is(input,textarea):focus-visible { outline-offset: 2px; }
+.tk-comment-form textarea { min-height: 144px; height: 9em; resize: vertical; line-height: 1.8; scroll-margin-block: 7rem 4rem; }
+.tk-comment-form ::placeholder { color: var(--tk-muted); opacity: 1; }
+.tk-comment-form .form-submit { justify-self: end; }
+.tk-comment-form .submit { min-width: 130px; padding-inline: 24px; min-height: 48px; border-radius: 6px; }
+.tk-comment-form[aria-busy] .submit { cursor: progress; opacity: 1; }
+.tk-comment-form .tk-draft {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	column-gap: 16px;
+	padding: 2px 12px;
+	background: var(--tk-faint);
+	border-radius: 6px;
+}
+.tk-draft span { margin-inline-end: auto; }
+.tk-draft button { cursor: pointer; padding: 0; border: 0; background: none; color: var(--tk-blue); }
+.tk-draft details { width: 100%; }
+.tk-draft summary { cursor: pointer; padding-block: 8px; }
+.tk-draft p { max-height: 10em; white-space: pre-wrap; overflow: auto; }
+@media (hover: hover) and (pointer: fine) {
+	:where(html:not(.tk-touch)) .tk-comments :is(.comment-meta a,#cancel-comment-reply-link,.tk-draft button):hover { text-decoration: underline; }
+	:where(html:not(.tk-touch)) .tk-comments .comments-pagination a:hover { color: var(--tk-blue); background: var(--tk-faint); }
+}
+@media (min-width: 641px) {
+	.tk-comment-form:has(.comment-form-email) .comment-form-author { grid-column: 1; }
+	.tk-comment-form .comment-form-email { grid-column: 2; }
+	.tk-guest-form .comment-form-author { grid-column: 1; }
+	.tk-guest-form .form-submit { grid-column: 2; }
+}
+@media (max-width: 640px) {
+	.tk-comments { --face: 36px; --space: 12px; }
+	.tk-comments > h2 { margin-bottom: 20px; }
+	.tk-comment-list > li { padding-bottom: 24px; }
+	.tk-comment-list > li + li, .tk-comment-list .children > li { padding-top: 24px; }
+	.tk-comment-list > li > .children { padding-inline-start: 16px; }
+	.tk-comment-list > li > .children > li > .children { padding-inline-start: 6px; }
+	.tk-comment-list .comment-meta { font-size: 14px; }
+	.tk-comment-list .comment-metadata, .tk-comment-list .tk-parent { font-size: 12px; }
+	.tk-comment-list .comment-content { font-size: 15.5px; line-height: 1.82; margin-top: 6px; }
+	.tk-comment-form .form-submit, .tk-comment-form .submit { width: 100%; }
+	.tk-comment-form .submit { scroll-margin-block-end: calc(18px + var(--tk-bottom)); }
+	.tk-draft span { flex-basis: 100%; padding-top: 9px; }
+	.tk-draft [data-discard] { color: var(--tk-muted); }
+	.tk-comments .comments-pagination .nav-links { gap: 0; }
+	.tk-comments .comments-pagination .tk-page-label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+	.tk-comments .comments-pagination:has(.page-numbers:nth-child(8)) a.page-numbers:not(.prev,.next,:first-child,:last-child,.prev + a,:has(+ .next)) { display: none; }
+}

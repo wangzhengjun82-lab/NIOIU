@@ -1,6 +1,7 @@
 // Local Edge/Chromium regression. Use a post with a guest comment form and threaded replies.
 // Only the isolated browser profile is changed. No comment is sent.
-const {chromium} = require('playwright');
+const {chromium} = require('playwright-core');
+const particles = process.env.TK_INNER_PARTICLES === '1';
 const assert = require('node:assert/strict');
 const site = process.env.TK_SITE || 'http://localhost/wordpress/';
 const paths = {news:'news/', post:process.env.TK_POST || '2026/12/14/layout-test-riverside-walk/'};
@@ -30,13 +31,18 @@ const choose = (p,mode)=>p.evaluate(m=>tenkinokoWeather.choose(m),mode);
 const painted = (p,mode)=>p.waitForFunction(m=>document.documentElement.dataset.masthead===m &&
 	document.querySelector('.tk-sky-fade')?.hidden,mode).then(h=>h.dispose());
 const draws = p=>p.evaluate(()=>weatherDraws);
-const running = async p=>(await p.waitForFunction(n=>weatherDraws>n+2, await draws(p))).dispose();
+async function checkLayer(p) {
+	if (particles) return (await p.waitForFunction(n=>weatherDraws>n+2, await draws(p))).dispose();
+	assert.equal(await draws(p),0);
+	assert.equal(await p.locator('.tk-post-sky canvas,.tk-news-sky canvas').count(),0);
+	assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>/\/weather(?:-particles)?\.m?js\b/.test(r.name))),false);
+}
 const online = p=>p.evaluate(()=>window.dispatchEvent(new Event('online')));
 
 async function comments(browser) {
 	const {page,errors} = await open(browser,'post','sunny');
 	const cdp = await page.context().newCDPSession(page);
-	const {result:form} = await cdp.send('Runtime.evaluate',{expression:'document.getElementById("commentform")'});
+	const {result:form} = await cdp.send('Runtime.evaluate',{expression:'document.querySelector("form.tk-comment-form")'});
 	assert(form.objectId,'Use a post with comments open');
 	await page.evaluate(()=>{
 		const layer = document.querySelector('.tk-post-sky');
@@ -60,22 +66,22 @@ async function comments(browser) {
 		const mode = ['rainy','cloudy','snowy','sunny'][(i-1)%4];
 		await choose(page,mode);
 		await painted(page,mode);
-		if (i===1 || i===3) await running(page);
+		if (i===1 || i===3) await checkLayer(page);
 		if (i%20===0) await sample(i);
 	}
 	assert.equal(await page.evaluate(()=>addedLayers),0);
 	assert.equal(samples.at(-1).jsEventListeners,samples[1].jsEventListeners);
 	assert.equal(samples.at(-1).nodes,samples[1].nodes);
-	assert.equal(await page.locator('.tk-post-sky canvas').count(),1);
-	// Count native Ctrl+Enter activations locally, without dispatching a click or submitting.
+	assert.equal(await page.locator('.tk-post-sky canvas').count(),Number(particles));
+	// Trigger the shortcut from the textarea, without submitting anything.
 	const activations = await page.evaluate(()=>{
-		const form = document.getElementById('commentform');
-		const submit = form.elements.namedItem('submit');
+		const form = document.querySelector('form.tk-comment-form');
+		const submit = form.querySelector('[type="submit"]');
 		let calls = 0;
 		const original = submit.click;
 		submit.click = ()=>calls++;
 		try {
-			form.dispatchEvent(new KeyboardEvent('keydown',{ctrlKey:true,keyCode:13,bubbles:true,cancelable:true}));
+			form.querySelector('textarea').dispatchEvent(new KeyboardEvent('keydown',{ctrlKey:true,key:'Enter',keyCode:13,bubbles:true,cancelable:true}));
 		} finally { submit.click = original; }
 		return calls;
 	});
@@ -93,7 +99,7 @@ async function failures(browser, scene) {
 		attempts++;
 		return fail ? route.abort() : route.continue();
 	});
-	await running(page);
+	await checkLayer(page);
 	const outage = async ()=>{
 		const count = attempts;
 		await choose(page,'sunny');
@@ -117,7 +123,7 @@ async function failures(browser, scene) {
 	await page.waitForTimeout(350);
 	assert.equal(attempts,4);
 	await choose(page,'snowy');
-	await running(page);
+	await checkLayer(page);
 	// An earlier failed selection must not win after the visitor changes their mind.
 	await outage();
 	await choose(page,'cloudy');
@@ -127,7 +133,7 @@ async function failures(browser, scene) {
 	assert.equal(attempts,6);
 	await choose(page,'snowy');
 	await painted(page,'snowy');
-	await running(page);
+	await checkLayer(page);
 	await outage();
 	fail = false;
 	await online(page);
@@ -138,8 +144,8 @@ async function failures(browser, scene) {
 		for (const mode of ['rainy','sunny','snowy','cloudy','rainy']) tenkinokoWeather.choose(mode);
 	});
 	await painted(page,'rainy');
-	await running(page);
-	assert.equal(await page.locator('canvas').count(),1);
+	await checkLayer(page);
+	assert.equal(await page.locator('canvas').count(),Number(particles));
 	assert.deepEqual(errors,[]);
 	console.log('PASS '+scene+': double failure, draw suspension, retry bound, supersession, recovery and rapid changes');
 	await page.close();

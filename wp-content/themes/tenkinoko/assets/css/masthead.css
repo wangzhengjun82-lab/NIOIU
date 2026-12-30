@@ -11,7 +11,7 @@
 }
 :root[data-masthead="snowy"] .tk-news-sky {
 	--sky-shade: linear-gradient(90deg,#092e51aa,#103a60a6 31%,transparent 60%);
-	background-size: 100% 20%, 100% calc(var(--tk-bar-height) + 32px), auto, cover;
+	background-size: 100% 20%, 100% calc(var(--tk-bar-height) + var(--tk-top) + 32px), auto, cover;
 }
 @media (max-width: 680px) {
 	:root[data-masthead="cloudy"] .tk-news-sky { --sky-focus: 81% 50%; }
@@ -24,9 +24,17 @@
 :root[data-masthead] .single-post .tk-site-head::before {
 	--post-sky: var(--masthead-image, linear-gradient(#d8e4ee, var(--tk-paper)));
 }
+/* Leave the article paper untouched. The final stop meets it without a seam. */
+@supports (color: color-mix(in srgb, white, transparent)) {
+	@media (prefers-color-scheme: light) {
+		:root[data-weather]:not([data-holiday]) .single-post .tk-site-head::before {
+			--post-fade: color-mix(in srgb, var(--weather-paper, var(--tk-paper)) 65%, transparent) 85%, var(--tk-paper);
+		}
+	}
+}
 :root:is([data-masthead="cloudy"],[data-masthead="snowy"]) .single-post .tk-site-head::before {
 	background-image:
-		linear-gradient(#f1f7fb88, transparent 34%, transparent 70%, var(--tk-paper)),
+		linear-gradient(#f1f7fb88, transparent 34%, transparent 70%, var(--post-fade, var(--tk-paper))),
 		radial-gradient(ellipse 39% 75% at 50% 65%, #eff6fb88, transparent),
 		var(--post-sky);
 	background-position: center, center, center 60%;
@@ -35,7 +43,4 @@
 }
 :root:is([data-masthead="cloudy"],[data-masthead="snowy"]) .single-post :is(.tk-site-head,.tk-post-intro) {
 	--tk-blue: #104964;
-}
-@media (max-width: 600px) {
-	:root[data-masthead] .single-post .tk-site-head::before { background-size: 100% 100%; }
 }

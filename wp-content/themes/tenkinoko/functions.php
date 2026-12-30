@@ -10,6 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once get_template_directory() . '/inc/studio.php';
+require_once get_template_directory() . '/inc/holidays.php';
+require_once get_template_directory() . '/inc/birthday.php';
+require_once get_template_directory() . '/inc/avatars.php';
 require_once get_template_directory() . '/inc/styles.php';
 require_once get_template_directory() . '/inc/interior.php';
 require_once get_template_directory() . '/inc/weather.php';

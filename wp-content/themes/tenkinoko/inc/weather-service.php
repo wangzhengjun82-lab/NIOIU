@@ -1,6 +1,7 @@
 <?php
 /** Anonymous, read-only weather lookup. Never called from an HTML template. */
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/weather-key.php';
 
 function tenkinoko_weather_region( $lat, $lon ) {
 	if ( ! is_numeric( $lat ) || ! is_numeric( $lon ) || ! is_finite( (float) $lat ) || ! is_finite( (float) $lon )
@@ -46,19 +47,28 @@ function tenkinoko_weather_location() {
 	}
 	// mod_maxminddb/FastCGI server variables. HTTP_* and forwarding headers are never substitutes.
 	$region = tenkinoko_weather_region( $_SERVER['MM_LATITUDE'] ?? $_SERVER['REDIRECT_MM_LATITUDE'] ?? null, $_SERVER['MM_LONGITUDE'] ?? $_SERVER['REDIRECT_MM_LONGITUDE'] ?? null );
-	if ( $region || ! defined( 'TENKINOKO_GEOLITE_DB' ) || ! class_exists( 'MaxMind\Db\Reader' )
-		|| ! filter_var( $peer, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
+	if ( $region || ! filter_var( $peer, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
 		return $region;
+	}
+	$file = tenkinoko_dbip_path();
+	if ( '' === $file && defined( 'TENKINOKO_GEOLITE_DB' ) ) {
+		$file = TENKINOKO_GEOLITE_DB;
+	}
+	if ( ! is_string( $file ) || '' === $file || wp_is_stream( $file ) || ! is_readable( $file ) ) {
+		return null;
 	}
 	$addr   = inet_pton( $peer );
 	$prefix = substr( $addr, 0, 4 === strlen( $addr ) ? 3 : 7 );
-	$key    = 'tk_geo_' . hash_hmac( 'sha256', $prefix, wp_salt() );
+	$key    = 'tk_geo_' . hash_hmac( 'sha256', $file . '|' . filemtime( $file ) . '|' . $prefix, wp_salt() );
 	$cached = get_transient( $key );
 	if ( false !== $cached ) {
 		return is_array( $cached ) ? $cached : null;
 	}
 	try {
-		$reader = new \MaxMind\Db\Reader( TENKINOKO_GEOLITE_DB );
+		$reader = tenkinoko_city_reader( $file );
+		if ( ! $reader ) {
+			return null;
+		}
 		try {
 			$city   = $reader->get( $peer )['location'] ?? array();
 			$region = tenkinoko_weather_region( $city['latitude'] ?? null, $city['longitude'] ?? null );
@@ -127,11 +137,15 @@ function tenkinoko_weather_observation( $region ) {
 	if ( 6 === $i ) {
 		return null;
 	}
+	$api_key = tenkinoko_meteo_key();
+	if ( false === $api_key ) {
+		return null;
+	}
 	$args = array( 'latitude' => $region[0], 'longitude' => $region[1], 'current' => 'weather_code', 'timeformat' => 'unixtime' );
 	$host = 'api.open-meteo.com';
-	if ( defined( 'TENKINOKO_OPEN_METEO_KEY' ) && is_string( TENKINOKO_OPEN_METEO_KEY ) && '' !== TENKINOKO_OPEN_METEO_KEY ) {
+	if ( '' !== $api_key ) {
 		$host           = 'customer-api.open-meteo.com';
-		$args['apikey'] = TENKINOKO_OPEN_METEO_KEY;
+		$args['apikey'] = $api_key;
 	}
 	$response = wp_safe_remote_get( 'https://' . $host . '/v1/forecast?' . http_build_query( $args, '', '&', PHP_QUERY_RFC3986 ), array(
 		'timeout' => 2.5, 'redirection' => 0, 'limit_response_size' => 8192,

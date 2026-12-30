@@ -8,7 +8,7 @@ while ( have_posts() ) :
 	$with_tools    = ! $protected && ! $is_attachment;
 	$cover         = '';
 	if ( tenkinoko_show_reading_cover() ) {
-		$sizes = '(max-width: 760px) 90vw, 700px';
+		$sizes = '(max-width: 760px) calc(100vw - 40px), (max-width: 999px) 92vw, min(56vw, 736px)';
 		if ( ! $is_post ) {
 			$shape = tenkinoko_cover_shape();
 			$sizes = array(
@@ -27,15 +27,22 @@ while ( have_posts() ) :
 				'loading'       => 'eager',
 			)
 		);
+		if ( $is_post ) {
+			$cover = tenkinoko_phone_cover( $cover );
+		}
 	}
 	$minutes       = $is_post && ! $protected && tenkinoko_setting( 'minutes' ) ? tenkinoko_post_minutes() : 0;
 	$parent_id     = wp_get_post_parent_id( get_the_ID() );
 	$modified      = get_post_modified_time( 'U', true ) > get_post_time( 'U', true );
 	$same_day      = get_the_modified_date( 'Y-m-d' ) === get_the_date( 'Y-m-d' );
+	$title         = tenkinoko_entry_title();
 	?>
+	<?php if ( $is_post && ! $protected && tenkinoko_setting( 'motion' ) && tenkinoko_setting( 'progress' ) ) : ?>
+		<div class="tk-reading-progress" aria-hidden="true" hidden></div>
+	<?php endif; ?>
 	<article id="post-<?php the_ID(); ?>" <?php post_class( 'tk-reading' ); ?>>
 		<?php if ( $is_post ) : ?>
-			<div class="tk-post-intro">
+			<div class="tk-post-intro<?php echo preg_match( '/.{32}/us', $title ) ? ' tk-long-title' : ''; ?>">
 		<?php elseif ( $cover ) : ?>
 			<div class="tk-illustrated tk-cover-<?php echo esc_attr( $shape ); ?>">
 		<?php endif; ?>
@@ -46,7 +53,7 @@ while ( have_posts() ) :
 			<?php if ( $is_post && ! $protected ) : ?>
 				<span class="tk-post-category"><?php tenkinoko_entry_terms( 'category' ); ?></span>
 			<?php endif; ?>
-			<h1><?php echo esc_html( tenkinoko_entry_title() ); ?></h1>
+			<h1><?php echo esc_html( $title ); ?></h1>
 
 			<?php if ( $is_article ) : ?>
 				<div class="tk-byline">
@@ -57,13 +64,13 @@ while ( have_posts() ) :
 						<time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
 					</a>
 					<?php if ( $minutes ) : ?>
-						<span class="tk-post-time">
+						<span class="tk-reading-time">
 							<svg aria-hidden="true" width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35">
 								<circle cx="9" cy="9" r="7.25"/><path d="M9 4.5V9l3 2"/>
 							</svg>
 							<?php
 							/* translators: %s: estimated reading time in minutes. */
-							printf( esc_html__( '约 %s 分钟', 'tenkinoko' ), esc_html( number_format_i18n( $minutes ) ) );
+							printf( esc_html__( '预计阅读约 %s 分钟', 'tenkinoko' ), esc_html( number_format_i18n( $minutes ) ) );
 							?>
 						</span>
 					<?php elseif ( $modified && ( ! $is_post || $protected ) ) : ?>
@@ -84,6 +91,8 @@ while ( have_posts() ) :
 		<?php endif; ?>
 		<?php if ( $cover ) : ?>
 			<?php get_template_part( 'template-parts/cover', null, array( 'image' => $cover ) ); ?>
+		<?php elseif ( $is_post && tenkinoko_has_post_images() ) : ?>
+			<?php get_template_part( 'template-parts/viewer' ); ?>
 		<?php endif; ?>
 		<?php if ( $cover && ! $is_post ) : ?>
 			</div>
@@ -91,7 +100,7 @@ while ( have_posts() ) :
 
 		<div class="tk-reading-layout"<?php if ( $with_tools ) { echo ' data-reading'; } ?>>
 			<?php if ( $with_tools ) : ?>
-				<div class="tk-reading-side">
+				<div class="tk-reading-side"<?php if ( $is_post && tenkinoko_expect_post_index() ) { echo ' data-toc-space'; } ?>>
 					<details class="tk-toc" data-toc hidden>
 						<summary><?php esc_html_e( '本文目录', 'tenkinoko' ); ?></summary>
 						<nav aria-label="<?php esc_attr_e( '本文目录', 'tenkinoko' ); ?>"><ol></ol></nav>
@@ -99,7 +108,12 @@ while ( have_posts() ) :
 					<?php get_sidebar(); ?>
 				</div>
 			<?php endif; ?>
-			<div class="tk-prose" data-reading-body>
+			<div class="tk-prose" data-reading-body
+				<?php if ( $is_post && ! $protected ) : ?>
+					data-copy-code="<?php esc_attr_e( '复制代码', 'tenkinoko' ); ?>"
+					data-copied="<?php esc_attr_e( '已复制', 'tenkinoko' ); ?>"
+					data-copy-failed="<?php esc_attr_e( '复制失败，请手动选择', 'tenkinoko' ); ?>"
+				<?php endif; ?>>
 				<?php
 				if ( $is_attachment && ! $protected ) {
 					get_template_part( 'template-parts/attachment-media' );

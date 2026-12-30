@@ -3,7 +3,7 @@
 	<?php if ( is_singular( 'post' ) ) : ?>
 		<span class="tk-post-sky" aria-hidden="true">
 			<span class="tk-sky-fade" hidden></span>
-			<?php if ( wp_script_is( 'comment-reply', 'enqueued' ) ) : ?>
+			<?php if ( wp_script_is( 'comment-reply', 'enqueued' ) && tenkinoko_weather_controller_needed( 'post' ) ) : ?>
 				<?php // Reserve an empty slot before comment-reply observes inserted nodes. ?>
 				<canvas hidden width="0" height="0" data-weather-canvas></canvas>
 			<?php endif; ?>
@@ -11,6 +11,7 @@
 	<?php endif; ?>
 	<div class="tk-frame tk-site-bar">
 		<nav class="tk-nav" aria-label="<?php esc_attr_e( '主导航', 'tenkinoko' ); ?>"
+			data-menu-label="<?php esc_attr_e( '菜单', 'tenkinoko' ); ?>"
 			data-submenu-label="<?php esc_attr_e( '子菜单', 'tenkinoko' ); ?>">
 			<?php
 			wp_nav_menu(

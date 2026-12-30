@@ -48,13 +48,16 @@ function tenkinoko_build_studio_schema() {
 	$type_note = __( '字号、字重和行高的 0 表示沿用主题。默认采用当前页面的系统字体栈，本地字体缺字时自动回退。', 'tenkinoko' );
 	foreach ( array( 'desk', 'phone' ) as $device ) {
 		$p = $device . '_';
-		$section( 'home', $p . 'scene', __( '首页主图', 'tenkinoko' ), __( '人物和天空在同一张图片中。更换整图或调整裁切焦点可以改变人物构图。焦点只在有裁切或留白的方向生效，拉伸时无效。', 'tenkinoko' ), $device );
-		$add( $p . 'background', __( '晴天人物与背景', 'tenkinoko' ), 'image', $native[ $p . 'background' ] );
-		$select( $p . 'fit', __( '填充方式', 'tenkinoko' ), 'cover', array(
+		$section( 'home', $p . 'scene', __( '首页主图', 'tenkinoko' ), __( '按天气分别取景。手机竖屏未选图时沿用同天气桌面自选图或内置竖图。焦点仅在有裁切或留白的方向生效。', 'tenkinoko' ), $device );
+		foreach ( tenkinoko_weather_labels() as $mode => $name ) {
+			$prefix = tenkinoko_scene_prefix( $device, $mode );
+			$add( $prefix . 'background', $name . __( '主图', 'tenkinoko' ), 'image', 0, array( 'stock' => tenkinoko_scene_stock( $mode, $device ) ) );
+			$range( $prefix . 'focus_x', __( '水平焦点', 'tenkinoko' ), 'desk' === $device ? 48 : 51, 0, 100, '%' );
+			$range( $prefix . 'focus_y', __( '垂直焦点', 'tenkinoko' ), 'desk' === $device ? 65 : 50, 0, 100, '%' );
+		}
+		$select( $p . 'fit', __( '全部天气填充方式', 'tenkinoko' ), 'cover', array(
 			'cover' => __( '铺满裁切', 'tenkinoko' ), 'contain' => __( '完整显示', 'tenkinoko' ), 'fill' => __( '拉伸', 'tenkinoko' ),
 		) );
-		$range( $p . 'focus_x', __( '水平焦点', 'tenkinoko' ), 'desk' === $device ? 48 : 51, 0, 100, '%' );
-		$range( $p . 'focus_y', __( '垂直焦点', 'tenkinoko' ), 'desk' === $device ? 65 : 50, 0, 100, '%' );
 		$section( 'home', $p . 'weather', __( '天气色调', 'tenkinoko' ), __( '晴天沿用原图色调。雨天使用独立插画，可按需叠加淡色雨幕。', 'tenkinoko' ), $device );
 		$range( $p . 'saturation', __( '晴天饱和度', 'tenkinoko' ), 118, 0, 250, '%' );
 		$range( $p . 'brightness', __( '晴天亮度', 'tenkinoko' ), 100, 0, 200, '%' );
@@ -75,6 +78,9 @@ function tenkinoko_build_studio_schema() {
 		) );
 		$type( $p . 'quote_', 0, 560, 1.29, .065 );
 	}
+	$section( 'home', 'home_footer', __( '首页页脚', 'tenkinoko' ), __( '桌面和手机共用。备案号显示在首页主图下方，点击可访问工信部备案网站。留空隐藏。', 'tenkinoko' ) );
+	$add( 'icp_number', __( 'ICP备案号', 'tenkinoko' ), 'text', '' );
+
 	$section( 'colors', 'palette', __( '主题配色', 'tenkinoko' ), __( '默认色保留各页面与天气的局部配色。修改后统一应用相应颜色。', 'tenkinoko' ) );
 	foreach ( array(
 		'primary'   => array( __( '主题主色', 'tenkinoko' ), '#106b80' ),
@@ -121,7 +127,7 @@ function tenkinoko_build_studio_schema() {
 	$add( 'weather_smart_snow', __( '智能雪天识别', 'tenkinoko' ), 'toggle', $native['weather_smart_snow'] );
 	$add( 'weather_event', __( '全站雪天活动', 'tenkinoko' ), 'toggle', $native['weather_event'] );
 
-	$section( 'weather', 'particles', __( '全站天气粒子', 'tenkinoko' ), __( '强度控制雨雪的密度和透明度。内页仅在页首显示。智能适配会按实际表现调整数量、分辨率和帧率。', 'tenkinoko' ) );
+	$section( 'weather', 'particles', __( '全站天气粒子', 'tenkinoko' ), __( '默认仅首页飘落雨雪。NEWS 和文章页首随天气切换插画与配色，可分别开启普通天气粒子。节日页首不飘落雨雪，NEWS 入场动画在「节日主题」设置。', 'tenkinoko' ) );
 	$select( 'weather_quality', __( '动画性能等级', 'tenkinoko' ), $native['weather_quality'], array( 'auto' => __( '自动适配', 'tenkinoko' ), 'eco' => __( '节能模式', 'tenkinoko' ), 'high' => __( '高画质模式', 'tenkinoko' ) ) );
 	$add( 'rain', __( '启用雨雪粒子', 'tenkinoko' ), 'toggle', $native['rain'] );
 	$add( 'particle_adaptive', __( '智能性能适配', 'tenkinoko' ), 'toggle', $native['particle_adaptive'] );
@@ -140,8 +146,82 @@ function tenkinoko_build_studio_schema() {
 		$range( $prefix . 'wind', __( '横向风力', 'tenkinoko' ), $params['wind'], -100, 100, '%' );
 		$range( $prefix . 'mobile', __( '移动端数量比例', 'tenkinoko' ), $params['mobile'], 10, 100, '%' );
 	}
-	$section( 'weather', 'light_weather', __( '轻量天气氛围', 'tenkinoko' ), __( '仅调整搜索页、404 和普通页面的局部色彩。保留原插画和自定义配色，不添加动态效果。', 'tenkinoko' ) );
-	$add( 'weather_light', __( '启用轻量配色', 'tenkinoko' ), 'toggle', $native['weather_light'] );
+
+	$section( 'holidays', 'holiday_calendar', __( '节日开关与日历', 'tenkinoko' ), __( '北京时间逐年循环。优先顺序为个人生日、春节、圣诞节、站长公开生日。总开关也控制个人生日。', 'tenkinoko' ) );
+	$add( 'holidays_enabled', __( '启用节日主题', 'tenkinoko' ), 'toggle', $native['holidays_enabled'] );
+	$add( 'christmas_enabled', __( '启用圣诞节', 'tenkinoko' ), 'toggle', $native['christmas_enabled'] );
+	$add( 'christmas_start', __( '圣诞节开始', 'tenkinoko' ), 'monthday', '12-24' );
+	$add( 'christmas_end', __( '圣诞节结束', 'tenkinoko' ), 'monthday', '12-25' );
+	$add( 'spring_enabled', __( '启用春节', 'tenkinoko' ), 'toggle', $native['spring_enabled'] );
+	$add( 'spring_start', __( '春节开始 · 农历', 'tenkinoko' ), 'monthday', '01-01', array( 'lunar' => true ) );
+	$add( 'spring_end', __( '春节结束 · 农历', 'tenkinoko' ), 'monthday', '01-15', array( 'lunar' => true ) );
+
+	$section( 'holidays', 'christmas_quote', __( '圣诞节 · 首页台词', 'tenkinoko' ), __( '仅在圣诞主题生效时替换天气台词，回车换行。沿用首页的标题开关和排版。', 'tenkinoko' ) );
+	$add( 'christmas_title', __( '圣诞台词', 'tenkinoko' ), 'textarea', __( "此刻，\n圣诞快乐。", 'tenkinoko' ) );
+
+	$section( 'holidays', 'christmas_art', __( '圣诞节 · 场景插画', 'tenkinoko' ), __( 'NEWS 的彩球和文章页的松枝呼应首页。搜索与 404 分别使用雪花放大镜和礼物小火车。清空自选图可恢复内置插画。', 'tenkinoko' ) );
+	foreach ( tenkinoko_holiday_scenes() as $scene => $label ) {
+		foreach ( array( 'desk' => __( '桌面', 'tenkinoko' ), 'phone' => __( '手机', 'tenkinoko' ) ) as $device => $device_label ) {
+			$add( "christmas_{$scene}_{$device}", $label . ' · ' . $device_label, 'image', 0, array( 'stock' => tenkinoko_holiday_stock( 'christmas', $scene, $device ) ) );
+		}
+	}
+	$section( 'holidays', 'christmas_palette', __( '圣诞节 · 配色与飘雪', 'tenkinoko' ), __( '圣诞节首页固定雪天，沿用首页雨雪开关和强度。NEWS 彩球插画可淡入一次，文章、搜索和 404 插画保持静止。', 'tenkinoko' ) );
+	$add( 'christmas_pine', __( '松绿 · 按钮与强调色', 'tenkinoko' ), 'color', '#115347' );
+	$add( 'christmas_gold', __( '暖金 · 高亮', 'tenkinoko' ), 'color', '#ffda91' );
+	$add( 'christmas_white', __( '雪白 · 文字', 'tenkinoko' ), 'color', '#fffdf5' );
+	$range( 'christmas_flakes', __( '首页雪花数量上限', 'tenkinoko' ), 76, 0, 300 );
+	$add( 'christmas_intro', __( 'NEWS 插画淡入一次', 'tenkinoko' ), 'toggle', false );
+
+	$section( 'holidays', 'spring_quote', __( '春节 · 首页台词', 'tenkinoko' ), __( '默认从正月初一到十五，闰月不重复。公历 1901-02-19 至 2100-12-31 本地换算，超出范围跳过春节。台词可换行，沿用首页显示开关。', 'tenkinoko' ) );
+	$add( 'spring_title', __( '春节台词', 'tenkinoko' ), 'textarea', __( "此刻，\n新年快乐。", 'tenkinoko' ) );
+	$section( 'holidays', 'spring_art', __( '春节 · 场景插画', 'tenkinoko' ), __( '首页和 NEWS 左侧留白，文章页中间留白。搜索与 404 分别使用梅花放大镜和兔灯。清空自选图可恢复内置插画。', 'tenkinoko' ) );
+	foreach ( tenkinoko_holiday_scenes() as $scene => $label ) {
+		foreach ( array( 'desk' => __( '桌面', 'tenkinoko' ), 'phone' => __( '手机', 'tenkinoko' ) ) as $device => $device_label ) {
+			$add( "spring_{$scene}_{$device}", $label . ' · ' . $device_label, 'image', 0, array( 'stock' => tenkinoko_holiday_stock( 'spring', $scene, $device ) ) );
+		}
+	}
+	$section( 'holidays', 'spring_palette', __( '春节 · 配色', 'tenkinoko' ), __( '春节期间保留插画原色，暂停天气显示。节日结束后恢复常规天气和访客偏好。', 'tenkinoko' ) );
+	$add( 'spring_red', __( '朱红 · 按钮与强调色', 'tenkinoko' ), 'color', '#b42b32' );
+	$add( 'spring_gold', __( '淡金 · 高亮', 'tenkinoko' ), 'color', '#ffda8a' );
+	$add( 'spring_white', __( '暖白 · 按钮文字', 'tenkinoko' ), 'color', '#fffaf1' );
+	$section( 'holidays', 'spring_motion', __( '春节 · 节日动效', 'tenkinoko' ), __( '红包仅在首页飘落，手机自动减量。速度和大小以 100% 为原始效果。不透明度越低，红包越淡。关闭主题动效或开启减少动态效果时暂停。', 'tenkinoko' ) );
+	$add( 'spring_packets_enabled', __( '首页飘落红包', 'tenkinoko' ), 'toggle', true );
+	$range( 'spring_packet_count', __( '红包数量上限', 'tenkinoko' ), 12, 0, 24 );
+	$range( 'spring_packet_speed', __( '红包飘落速度', 'tenkinoko' ), 100, 25, 200, '%' );
+	$range( 'spring_packet_scale', __( '红包大小', 'tenkinoko' ), 100, 50, 180, '%' );
+	$range( 'spring_packet_opacity', __( '红包不透明度', 'tenkinoko' ), 100, 0, 100, '%' );
+	$add( 'spring_intro', __( 'NEWS 插画淡入一次', 'tenkinoko' ), 'toggle', true );
+
+	$section( 'holidays', 'birthday_public', __( '生日 · 站长公开生日', 'tenkinoko' ), __( '全站展示会公开生日月日。个人生日请到「用户 → 个人资料」设置，仅本人可见。公历闰日及农历三十只在有这一天的年份生效，农历闰月不重复。', 'tenkinoko' ) );
+	$select( 'birthday_calendar', __( '生日历法', 'tenkinoko' ), 'solar', array( 'solar' => __( '公历', 'tenkinoko' ), 'lunar' => __( '农历', 'tenkinoko' ) ) );
+	$add( 'birthday_date', __( '站长生日（月-日）', 'tenkinoko' ), 'monthday', '' );
+	$add( 'birthday_enabled', __( '全站展示站长生日', 'tenkinoko' ), 'toggle', false );
+	$section( 'holidays', 'birthday_quote', __( '生日 · 首页台词', 'tenkinoko' ), __( '站长生日与个人生日共用这句祝福。', 'tenkinoko' ) );
+	$add( 'birthday_title', __( '生日台词', 'tenkinoko' ), 'textarea', __( "此刻，\n生日快乐。", 'tenkinoko' ) );
+	$section( 'holidays', 'birthday_art', __( '生日 · 场景插画', 'tenkinoko' ), __( '首页是生日蛋糕，NEWS 是礼物，文章页两侧点缀星星和彩带。搜索与 404 分别使用星星放大镜和气球礼盒。清空自选图可恢复内置插画。', 'tenkinoko' ) );
+	foreach ( tenkinoko_holiday_scenes() as $scene => $label ) {
+		foreach ( array( 'desk' => __( '桌面', 'tenkinoko' ), 'phone' => __( '手机', 'tenkinoko' ) ) as $device => $device_label ) {
+			$add( "birthday_{$scene}_{$device}", $label . ' · ' . $device_label, 'image', 0, array( 'stock' => tenkinoko_holiday_stock( 'birthday', $scene, $device ) ) );
+		}
+	}
+	$section( 'holidays', 'birthday_palette', __( '生日 · 配色', 'tenkinoko' ), __( '生日场景暂停天气显示，不改变原有天气偏好。', 'tenkinoko' ) );
+	$add( 'birthday_ink', __( '墨蓝 · 按钮与标题', 'tenkinoko' ), 'color', '#1e385b' );
+	$add( 'birthday_rose', __( '莓果粉 · 高亮', 'tenkinoko' ), 'color', '#ad4261' );
+	$add( 'birthday_cream', __( '奶油白 · 按钮文字', 'tenkinoko' ), 'color', '#fffaf3' );
+	$section( 'holidays', 'birthday_motion', __( '生日 · 节日动效', 'tenkinoko' ), __( '首页只飘落蛋糕上的糖霜星星，手机自动减量。文章页保持静止。', 'tenkinoko' ) );
+	$add( 'birthday_stars_enabled', __( '首页糖霜星星', 'tenkinoko' ), 'toggle', true );
+	$range( 'birthday_star_count', __( '星星数量上限', 'tenkinoko' ), 16, 0, 32 );
+	$range( 'birthday_star_speed', __( '星星飘落速度', 'tenkinoko' ), 100, 25, 200, '%' );
+	$range( 'birthday_star_scale', __( '星星大小', 'tenkinoko' ), 100, 50, 180, '%' );
+	$range( 'birthday_star_opacity', __( '星星不透明度', 'tenkinoko' ), 100, 0, 100, '%' );
+	$add( 'birthday_intro', __( 'NEWS 插画淡入一次', 'tenkinoko' ), 'toggle', true );
+
+	$section( 'avatars', 'avatar_pool', __( '本地头像库', 'tenkinoko' ) );
+	$section( 'avatars', 'avatar_settings', __( '分配与默认头像', 'tenkinoko' ), __( '从已启用的头像中选择。站长优先于文章作者。关闭自动分配时，新访客使用默认头像。已有评论保留原头像。', 'tenkinoko' ) );
+	$add( 'avatar_library', __( '自动分配本地头像', 'tenkinoko' ), 'toggle', true );
+	$add( 'avatar_default', __( '默认本地头像', 'tenkinoko' ), 'image', 0 );
+	$add( 'avatar_owner', __( '站长头像', 'tenkinoko' ), 'image', 0 );
+	$add( 'avatar_author', __( '文章作者头像', 'tenkinoko' ), 'image', 0 );
 
 	$section( 'motion', 'navigation', __( '页面过渡', 'tenkinoko' ), __( '在支持跨文档过渡的浏览器中，通过站内链接和浏览器前进、后退查看。缓存恢复时的光带只在首页和 NEWS 之间出现。', 'tenkinoko' ) );
 	$add( 'page_on', __( '站内页面过渡', 'tenkinoko' ), 'toggle', $native['page_on'] );

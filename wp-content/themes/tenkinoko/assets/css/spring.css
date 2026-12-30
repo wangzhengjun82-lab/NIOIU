@@ -1,0 +1,151 @@
+/* Chinese New Year. The original design is on a continuous #dfd8d0 ground. */
+html:root[data-holiday="spring"] body.tk-interior {
+	--holiday-page: #dfd8d0;
+	--tk-blue: var(--holiday-red, #b42b32);
+	--tk-button: var(--tk-blue);
+	--tk-deep: #572124;
+	--tk-faint: #faf0e8;
+	--sun: var(--holiday-gold, #ffda8a);
+	--spring-paper: var(--holiday-white, #fffaf1);
+}
+:root[data-holiday="spring"] .sky-stage {
+	background: #dfd8d0;
+	color: var(--tk-deep);
+}
+:root[data-holiday="spring"] .sky-stage::after { content: none; }
+:root[data-holiday="spring"] .sky-stage [data-sky] .sky-image {
+	background: none;
+	filter: none;
+	--roof-focus: center;
+}
+/* Retain the original drawing at its natural aspect ratio. The blank gap
+   between the lanterns and the lettering expands on taller screens. */
+:root[data-holiday="spring"]:not([data-holiday-upload]) .sky-backdrop picture::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: min(100%,177.78svh);
+	height: min(15.5vw,28svh);
+	background: url(../images/holidays/spring/home.webp) left top / 100% auto no-repeat;
+	mask-image: linear-gradient(90deg,#000 65%,#0004 77%,#0003 95%,#0006);
+}
+:root[data-holiday="spring"]:not([data-holiday-upload]) .sky-stage [data-sky] .sky-image {
+	inset: auto 0 0 auto;
+	width: 100%;
+	height: auto;
+	max-height: 100%;
+	object-fit: contain;
+	object-position: right bottom;
+	clip-path: inset(27% 0 0 0);
+}
+@media (min-aspect-ratio:16/9) {
+	:root[data-holiday="spring"]:not([data-holiday-upload]) .sky-backdrop picture::after {
+		content: "";
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		width: 30%;
+		height: 22%;
+		background: url(../images/holidays/spring/home.webp) left bottom / auto 455% no-repeat;
+	}
+	:root[data-holiday="spring"]:not([data-holiday-upload]) .sky-stage [data-sky] .sky-image {
+		width: 177.78svh;
+		clip-path: inset(27% 0 0 18%);
+	}
+}
+:root[data-holiday="spring"] .sky-copy { text-shadow: none; }
+:root[data-holiday="spring"] .sky-copy h1 span:not(.tk-quote) { color: var(--tk-blue); }
+:root[data-holiday="spring"] .sky-stage .weather-controls { visibility: hidden; }
+:root[data-holiday="spring"] .sky-stage .sky-enter {
+	background: var(--tk-blue);
+	color: var(--spring-paper);
+	box-shadow: none;
+}
+:root[data-holiday="spring"] .sky-enter svg { color: var(--sun); }
+:root[data-holiday="spring"] .sky-stage .sky-enter:is(:focus-visible,:active) {
+	background: var(--tk-deep);
+}
+@media (hover:hover) and (pointer:fine) {
+	:root[data-holiday="spring"]:not(.tk-touch) .sky-stage .sky-enter:hover { background: var(--tk-deep); }
+}
+:root[data-holiday="spring"] .tk-interior:is(.home,.blog,.single-post) .tk-site-head :is(.tk-nav > button,.tk-nav:not(.tk-compact) > ul > li > a,.tk-nav:not(.tk-compact) > ul > li > button,.tk-site-search summary),
+:root[data-holiday="spring"] .tk-interior.blog .tk-collection-news .tk-collection-head :is(h1,.tk-title-caption) {
+	color: var(--tk-deep);
+	text-shadow: none;
+	outline-color: currentColor;
+}
+:root[data-holiday="spring"] .tk-interior:is(.home,.blog,.single-post) .tk-site-head .tk-nav:not(.tk-compact) > ul > li > a:is([aria-current],:hover),
+:root[data-holiday="spring"] .tk-interior.home .tk-site-head .tk-nav:not(.tk-compact) > ul > li > a.tk-home-link,
+:root[data-holiday="spring"] .tk-interior.single-post .tk-site-head .tk-nav:not(.tk-compact) > ul > li.current_page_parent > a,
+:root[data-holiday="spring"] .tk-collection-news .tk-filters a[aria-current] {
+	color: var(--tk-blue);
+	text-decoration: underline 2px color-mix(in srgb, var(--sun), #7e371a 42%);
+	text-underline-offset: 8px;
+}
+:root[data-holiday="spring"] .tk-interior.single-post :is(.tk-site-head,.tk-post-intro) {
+	--tk-blue: var(--holiday-red,#b42b32);
+}
+:root[data-holiday="spring"] .tk-interior.blog .tk-title-caption::before { background: var(--tk-blue); }
+:root[data-holiday="spring"] .tk-interior.blog .tk-news-sky {
+	background:
+		linear-gradient(to top,var(--tk-paper), transparent 22%),
+		linear-gradient(#fff6e9e8,#fff6e9a8 13%,transparent 30%),
+		#efe5d8 var(--news-art) center 45% / cover no-repeat;
+}
+:root[data-holiday="spring"] .tk-interior.single-post .tk-site-head::before {
+	background:
+		linear-gradient(to top,var(--tk-paper),transparent 37%),
+		linear-gradient(#eee5d9fa,#eee5d9de 48px,transparent 108px),
+		radial-gradient(ellipse 70% 100% at center,#fffaf0aa,transparent),
+		#eee4d7 var(--post-sky) center 25% / cover no-repeat;
+}
+:root[data-holiday="spring"][data-holiday-upload] .sky-stage::after {
+	content: "";
+	background: linear-gradient(#fffaf1da,transparent 23%),linear-gradient(90deg,#fffaf1c9,transparent 63%);
+}
+@media (prefers-reduced-motion:no-preference) {
+	:root[data-holiday="spring"] .tk-news-sky.tk-lights-enter {
+		animation: tk-spring-in .5s ease-out both;
+	}
+	@keyframes tk-spring-in { from { opacity: .58; } to { opacity: 1; } }
+}
+@media (max-aspect-ratio:1/1) {
+	:root[data-holiday="spring"]:not([data-holiday-upload]) .sky-stage [data-sky] .sky-image {
+		width: min(175%,105svh);
+		max-width: none;
+	}
+	:root[data-holiday="spring"]:not([data-holiday-upload]) .sky-backdrop picture::before {
+		width: min(105%,calc(200% - 380px));
+		height: 17vw;
+		mask-image: linear-gradient(90deg,#000 48%,transparent 60%);
+	}
+	:root[data-holiday="spring"] .sky-stage .sky-copy {
+		margin-block: max(12svh,calc(21vw - 64px)) auto;
+		padding-bottom: 43svh;
+	}
+	:root[data-holiday="spring"] .sky-stage .sky-copy h1 {
+		font-size: clamp(32px,min(11vw,6svh),70px);
+		margin-block: .25em .58em;
+	}
+}
+@media (max-width:720px) {
+	:root[data-holiday="spring"] .tk-interior.blog .tk-news-sky {
+		background-position: center, center, 63% center;
+	}
+	:root[data-holiday="spring"] .tk-interior.single-post .tk-site-head::before {
+		background:
+			linear-gradient(to top,var(--tk-paper) 7%,transparent 38%),
+			linear-gradient(#eee5d9,#eee5d9de 39px,transparent 73px),
+			#eee4d7 var(--post-sky) center bottom / 100% auto no-repeat;
+	}
+}
+@media (max-width:360px) {
+	:root[data-holiday="spring"]:not([data-holiday-upload]) .sky-backdrop picture::before {
+		width: 82%;
+		height: 12vw;
+	}
+}
+@media (max-aspect-ratio:1/1) and (max-height:700px) {
+	:root[data-holiday="spring"] .sky-stage .sky-copy { margin-top: 7svh; }
+}

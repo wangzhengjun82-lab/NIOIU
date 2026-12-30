@@ -20,11 +20,5 @@ $caption  = get_the_post_thumbnail_caption();
 	<?php if ( $caption ) : ?><figcaption><?php echo wp_kses_post( $caption ); ?></figcaption><?php endif; ?>
 </figure>
 <?php if ( $full_url ) : ?>
-	<dialog class="tk-viewer" aria-label="<?php esc_attr_e( '特色图片', 'tenkinoko' ); ?>">
-		<form method="dialog">
-			<button type="button" class="tk-original" aria-pressed="false" aria-label="<?php esc_attr_e( '按原始尺寸查看', 'tenkinoko' ); ?>" hidden>1:1</button>
-			<button autofocus aria-label="<?php esc_attr_e( '关闭大图', 'tenkinoko' ); ?>">×</button>
-		</form>
-		<div class="tk-viewer-canvas" tabindex="0"></div>
-	</dialog>
+	<?php get_template_part( 'template-parts/viewer' ); ?>
 <?php endif; ?>

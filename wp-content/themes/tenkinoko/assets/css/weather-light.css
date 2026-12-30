@@ -1,33 +1,58 @@
-/* Opt-in only. Keep the original art, heading, link and text colours.
-   Studio's explicit palette on html:root body.tk-interior takes precedence. */
+/* data-weather sets the first paint and plain pages. A decoded masthead wins
+   during image changes. Explicit Studio colours on html:root body still win. */
 @media (prefers-color-scheme: light) {
-	:where(html[data-weather="sunny"]) body.tk-interior {
-		--tk-faint: #ecf7fb;
-		--tk-rule: #cbdfe9;
-		--tk-paper: #fafdfd;
+	html:not([data-holiday]):where([data-weather="sunny"]),
+	html:not([data-holiday])[data-masthead="sunny"] {
+		--weather-paper: #fafdfd;
+		--weather-faint: #ecf7fb;
+		--weather-rule: #cbdfe9;
 		--weather-shore: #164b63;
+		--weather-blue: #106b80;
+		--weather-accent: #ffda85;
+		--weather-mark: #bd7922;
 	}
-	:where(html[data-weather="cloudy"]) body.tk-interior {
-		--tk-faint: #edf1f3;
-		--tk-rule: #cfdadd;
-		--tk-paper: #f9faf9;
+	html:not([data-holiday]):where([data-weather="cloudy"]),
+	html:not([data-holiday])[data-masthead="cloudy"] {
+		--weather-paper: #f3f5f6;
+		--weather-faint: #e7ecef;
+		--weather-rule: #c9d4da;
 		--weather-shore: #334d5a;
+		--weather-blue: #466374;
+		--weather-accent: #d4e0e5;
+		--weather-mark: #738d9b;
 	}
-	:where(html[data-weather="rainy"]) body.tk-interior {
-		--tk-faint: #e6f0f3;
-		--tk-rule: #bdd2da;
-		--tk-paper: #f4f9fa;
+	html:not([data-holiday]):where([data-weather="rainy"]),
+	html:not([data-holiday])[data-masthead="rainy"] {
+		--weather-paper: #eff5f8;
+		--weather-faint: #e1edf2;
+		--weather-rule: #bdd2da;
 		--weather-shore: #19394f;
+		--weather-blue: #285972;
+		--weather-accent: #a4d9df;
+		--weather-mark: #39818f;
 	}
-	:where(html[data-weather="snowy"]) body.tk-interior {
-		--tk-faint: #edf5fc;
-		--tk-rule: #d2e4f2;
-		--tk-paper: #f8fbff;
+	html:not([data-holiday]):where([data-weather="snowy"]),
+	html:not([data-holiday])[data-masthead="snowy"] {
+		--weather-paper: #f5f8fd;
+		--weather-faint: #e8f1fc;
+		--weather-rule: #cfdeef;
 		--weather-shore: #28506c;
+		--weather-blue: #386591;
+		--weather-accent: #c6dfff;
+		--weather-mark: #5b83b3;
 	}
-	html[data-weather] .tk-interior.search { --shore: var(--weather-shore); }
-	/* The 404 keeps its illustration. Tint the number and field, retaining focus styles. */
-	:where(html[data-weather]) body.tk-interior.error404 {
+	:where(html[data-weather]:not([data-holiday])) body.tk-interior:not(.single-post) {
+		--tk-paper: var(--weather-paper);
+		--tk-rule: var(--weather-rule);
+		--tk-faint: var(--weather-faint);
+	}
+	:where(html[data-weather]:not([data-holiday])) body.tk-interior.search {
+		--shore: var(--weather-shore);
+		--sun: var(--weather-accent);
+		--tk-blue: var(--weather-blue);
+	}
+	:where(html[data-weather]:not([data-holiday])) body.tk-interior.error404 {
+		--tk-blue: var(--weather-blue);
 		--tk-deep: var(--weather-shore);
 		--tk-field-border: var(--weather-shore);
 	}

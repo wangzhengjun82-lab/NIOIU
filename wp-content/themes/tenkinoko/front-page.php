@@ -10,7 +10,14 @@ $hero_image  = tenkinoko_weather_scenes()[ $initial ]['desk'];
 $site_name   = trim( get_bloginfo( 'name' ) ) ?: '个人站';
 $description = tenkinoko_setting( 'description' ) ?: get_bloginfo( 'description' ) ?: __( '这里是我的个人网站，欢迎浏览最近发布的文章。', 'tenkinoko' );
 $hero_alt    = tenkinoko_scene_alt( true, $initial );
+$holiday     = tenkinoko_active_holiday( 'home' );
+$festive     = (bool) $holiday;
+if ( $festive ) {
+	$hero_image = $holiday['art']['desk'];
+	$hero_alt   = $holiday['art']['alt'];
+}
 $news_url    = tenkinoko_news_permalink();
+$icp_number  = tenkinoko_setting( 'icp_number' );
 
 add_filter(
 	'document_title_parts',
@@ -21,7 +28,7 @@ add_filter(
 );
 add_action(
 	'wp_head',
-	static function () use ( $description, $site_name, $hero_alt, $hero_image, $initial ) {
+	static function () use ( $description, $site_name, $hero_alt, $hero_image, $initial, $festive ) {
 		?>
 	<meta name="description" content="<?php echo esc_attr( $description ); ?>">
 	<meta property="og:type" content="website">
@@ -29,7 +36,7 @@ add_action(
 	<meta property="og:title" content="<?php echo esc_attr( $site_name ); ?>">
 	<meta property="og:description" content="<?php echo esc_attr( $description ); ?>">
 	<meta property="og:image" content="<?php echo esc_url( $hero_image ); ?>">
-	<?php if ( 'sunny' !== $initial || ! tenkinoko_scene( 'desk' )['id'] ) : ?>
+	<?php if ( ! $festive && ! tenkinoko_scene( 'desk', $initial )['id'] ) : ?>
 	<meta property="og:image:width" content="<?php echo 'sunny' === $initial ? 1920 : 1664; ?>">
 	<meta property="og:image:height" content="<?php echo 'sunny' === $initial ? 1080 : 936; ?>">
 	<?php endif; ?>
@@ -65,11 +72,15 @@ get_header();
 			<span>晴天</span>
 		</button>
 		<button hidden type="button" class="weather-auto" title="清除手动天气偏好">恢复默认</button>
+		<span class="weather-status" role="status" data-loading="<?php esc_attr_e( '正在加载', 'tenkinoko' ); ?>" data-failed="<?php esc_attr_e( '加载失败，已保留当前天气', 'tenkinoko' ); ?>"></span>
 		<?php endif; ?>
-		<?php if ( tenkinoko_needs_observation() ) : ?>
-			<a hidden class="weather-credit" href="https://open-meteo.com/">天气数据 · Open-Meteo</a>
-		<?php endif; ?>
+		<?php tenkinoko_weather_credits(); ?>
 	</div>
 </main>
 </div>
+<?php if ( preg_match( '/\S/u', $icp_number ) ) : ?>
+<footer class="sky-icp">
+	<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $icp_number ); ?></a>
+</footer>
+<?php endif; ?>
 <?php get_footer(); ?>
