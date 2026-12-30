@@ -123,7 +123,8 @@ function tenkinoko_avatar_binding( $user_id, $comment, $legacy = false ) {
 	}
 	if ( ! $legacy && $user_id && $comment ) {
 		$pin = get_user_meta( $user_id, tenkinoko_avatar_binding_key(), true );
-		if ( $pin && ( ! is_numeric( $pin ) || 'disabled' !== tenkinoko_avatar_status( (int) $pin ) ) ) {
+		// The enabled pool applies only to new identities. Keep retired and legacy pins.
+		if ( $pin ) {
 			return $pin;
 		}
 	}
@@ -160,10 +161,18 @@ function tenkinoko_avatar_pin_comment( $id, $comment ) {
 		return;
 	}
 	$result = tenkinoko_avatar_write( static function () use ( $id, $comment ) {
-		return add_comment_meta( $id, '_tenkinoko_avatar_id', tenkinoko_avatar_binding( (int) $comment->user_id, $comment ), true );
+		$user_id = (int) $comment->user_id;
+		$pin     = tenkinoko_avatar_binding( $user_id, $comment );
+		// An existing account joining this site may have missed its user_register hook.
+		if ( $user_id && ! metadata_exists( 'user', $user_id, tenkinoko_avatar_binding_key() ) ) {
+			add_user_meta( $user_id, tenkinoko_avatar_binding_key(), $pin, true );
+		}
+		return add_comment_meta( $id, '_tenkinoko_avatar_id', $pin, true );
 	} );
 	if ( is_wp_error( $result ) ) {
-		add_comment_meta( $id, '_tenkinoko_avatar_id', 'default', true );
+		// A busy allocator must not replace a registered user's existing portrait.
+		$pin = $comment->user_id ? get_user_meta( $comment->user_id, tenkinoko_avatar_binding_key(), true ) : '';
+		add_comment_meta( $id, '_tenkinoko_avatar_id', $pin ?: 'default', true );
 	}
 }
 add_action( 'wp_insert_comment', 'tenkinoko_avatar_pin_comment', 10, 2 );

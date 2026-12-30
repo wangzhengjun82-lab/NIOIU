@@ -116,7 +116,7 @@ window.tenkinokoAvatarLibrary = ({root, el, button, icon, input, notice, fields,
 			const data=await request(op,{id:item.id,page:current});
 			popup.close();
 			render(data);
-			note(op==='delete'?__('头像已删除。','tenkinoko'):op==='enable'?__('已启用，可分配给新评论。','tenkinoko'):__('已停用，原有评论和用户继续显示这张头像。','tenkinoko'));
+			note(op==='delete'?__('头像已删除。','tenkinoko'):op==='enable'?__('已启用，可分配给新身份。','tenkinoko'):__('已停用。已有用户和匿名访客再次评论时仍使用这张头像。','tenkinoko'));
 		} catch(e){popup.close();note(e.message,true);}
 		finally{lock(false);}
 	}
@@ -124,9 +124,9 @@ window.tenkinokoAvatarLibrary = ({root, el, button, icon, input, notice, fields,
 		modal(__('管理头像','tenkinoko'));
 		const card=el('div','ta-detail');
 		card.append(image(item,144),el('strong','',item.name));
-		const refs=sprintf(__('%1$d 条评论 · %2$d 位用户','tenkinoko'),item.comments,item.users);
+		const refs=sprintf(__('%1$d 条评论 · %2$d 位用户 · %3$d 个匿名身份','tenkinoko'),item.comments,item.users,item.guests);
 		card.append(el('p','',[refs,...item.slots.map(key=>fields[key].label)].join(' · ')));
-		const used=!!(item.comments||item.users||item.slots.length);
+		const used=!!(item.comments||item.users||item.guests||item.slots.length);
 		if(used)card.append(el('p','',__('这张头像正在使用，不能删除。替换后保留历史头像。','tenkinoko')));
 		if(item.slots.length)card.append(el('p','',__('请先更换默认或专属头像并保存设置，再停用原图。','tenkinoko')));
 		const actions=el('div','ta-actions');
