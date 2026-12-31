@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tenkinoko 创作工具
  * Description: 在文章和页面中编排食材清单、教程步骤卡、提示、图文对照和信息摘要。
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires at least: 6.6
  * Requires PHP: 7.4
  * Text Domain: tenkinoko-creator
@@ -11,6 +11,8 @@
 namespace Tenkinoko\Creator;
 
 defined( 'ABSPATH' ) || exit;
+
+require_once __DIR__ . '/interactions.php';
 
 const CATEGORY = 'tenkinoko-creator';
 const STYLES   = array( 'ingredients', 'steps', 'note', 'summary', 'pair' );
@@ -75,7 +77,10 @@ foreach ( STYLES as $name ) {
 		// authors, and the original list should remain readable without the plugin.
 		if ( 'ingredients' === $name && ! is_feed() ) {
 			$label = '<label class="tkc-item">';
-			return str_replace( $label, $label . '<input type="checkbox" autocomplete="off">', $html );
+			$html = str_replace( $label, $label . '<input type="checkbox" autocomplete="off">', $html );
+			if ( interactive_view() ) {
+				return prepare_servings( $html, $block['attrs'] ?? array() );
+			}
 		}
 		return $html;
 	}, 10, 2 );

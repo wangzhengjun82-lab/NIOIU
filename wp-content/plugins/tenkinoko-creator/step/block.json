@@ -11,6 +11,10 @@
 		"core/image"
 	],
 	"attributes": {
+		"allowTimer": {
+			"type": "boolean",
+			"default": true
+		},
 		"heading": {
 			"type": "string",
 			"default": ""

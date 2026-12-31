@@ -4,7 +4,7 @@
 	const { createElement: h, Fragment } = wp.element;
 	const { registerBlockType, registerBlockVariation, createBlock } = wp.blocks;
 	const { useBlockProps, useInnerBlocksProps, RichText, InspectorControls, BlockControls } = wp.blockEditor;
-	const { Button, PanelBody, SelectControl, ToolbarGroup, ToolbarButton } = wp.components;
+	const { Button, PanelBody, SelectControl, ToggleControl, ToolbarGroup, ToolbarButton } = wp.components;
 	const { useSelect, useDispatch } = wp.data;
 	const store = 'core/block-editor';
 	const str = value => typeof value === 'string' ? value : '';
@@ -81,7 +81,19 @@
 					})));
 			}));
 	}
-	function Ingredients({ attributes, setAttributes, isSelected }) {
+	function interaction(props, key, label, help) {
+		return h(InspectorControls, null,
+			h(PanelBody, { title:'读者互动' },
+				h(ToggleControl, { label, help, checked:props.attributes[key] !== false,
+					onChange:value => props.setAttributes({ [key]:value }), __nextHasNoMarginBottom:true })));
+	}
+	function Ingredients(props) {
+		return h(Fragment, null,
+			interaction(props, 'allowScaling', '允许调整份量',
+				'份量填写“2 人份”或“4 份”等。数量和单位分开填写。支持小数、分数和范围，“适量”等文字保持不变。'),
+			h(IngredientList, props));
+	}
+	function IngredientList({ attributes, setAttributes, isSelected }) {
 		const props = useBlockProps({ className:'tkc-ingredients' });
 		if (!isSelected) return h('div', props, ingredientView(attributes));
 		const groups = list(attributes.groups);
@@ -179,6 +191,12 @@
 		save:() => h('ol', useInnerBlocksProps.save(useBlockProps.save({ className:'tkc-steps' })))
 	});
 	function Step(props) {
+		return h(Fragment, null,
+			interaction(props, 'allowTimer', '显示步骤计时器',
+				'用时可填“45 秒”“8 分钟”“1 小时 20 分钟”等，最长 24 小时。模糊时长只显示原文。'),
+			h(StepContent, props));
+	}
+	function StepContent(props) {
 		const { attributes:a, setAttributes:set, clientId, isSelected } = props;
 		const wrapper = useBlockProps({ className:'tkc-step' });
 		const { insertBlock } = useDispatch(store);

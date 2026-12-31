@@ -10,6 +10,10 @@
 		"清单"
 	],
 	"attributes": {
+		"allowScaling": {
+			"type": "boolean",
+			"default": true
+		},
 		"heading": {
 			"type": "string",
 			"default": "食材清单"
