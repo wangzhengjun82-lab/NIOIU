@@ -1,0 +1,21 @@
+{
+	"apiVersion": 3,
+	"name": "tenkinoko/steps",
+	"title": "教程步骤卡",
+	"category": "tenkinoko-creator",
+	"description": "依次编排步骤、图片和用时，移动后自动重新编号。",
+	"allowedBlocks": [
+		"tenkinoko/step"
+	],
+	"keywords": [
+		"做法",
+		"教程",
+		"步骤"
+	],
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"anchor": true
+	},
+	"textdomain": "tenkinoko-creator"
+}

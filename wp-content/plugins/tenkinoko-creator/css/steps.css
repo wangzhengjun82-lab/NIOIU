@@ -1,0 +1,75 @@
+.tkc-steps.tkc-steps, .tkc-steps.tkc-steps > ol {
+	padding-inline: 0;
+	margin-block: 1.65em;
+	color: #173b50;
+	counter-reset: tkc-step;
+	list-style: none;
+	overflow-wrap: anywhere;
+}
+.tkc-steps .tkc-step {
+	position: relative;
+	counter-increment: tkc-step;
+	padding: 0 0 1.55em 3.15em;
+	margin: 0;
+	font: 17px/1.85 var(--tk-serif, Georgia, SimSun, serif);
+}
+.tkc-steps .tkc-step:last-of-type { padding-bottom: 0; }
+.tkc-steps .tkc-step::before {
+	content: counter(tkc-step, decimal-leading-zero);
+	position: absolute;
+	inset: 0 auto auto 0;
+	display: grid;
+	place-items: center;
+	inline-size: 36px;
+	block-size: 36px;
+	border-radius: 50%;
+	background: #e4f3f4;
+	color: #106276;
+	font: 680 15px/1 system-ui, sans-serif;
+	font-variant-numeric: tabular-nums;
+}
+.tkc-steps .tkc-step:not(:last-of-type)::after {
+	content: "";
+	position: absolute;
+	inset: 43px auto 7px 17px;
+	border-left: 1px solid #cfe1e4;
+}
+.tkc-step .tkc-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	min-height: 36px;
+	font-size: 1.16em;
+	font-weight: 700;
+	line-height: 1.5;
+}
+.tkc-step .tkc-time {
+	max-width: 40%;
+	flex-shrink: 0;
+	color: #396375;
+	font: 550 14px/1.6 system-ui, sans-serif;
+	font-variant-numeric: tabular-nums;
+}
+.tkc-step .tkc-time:not(input)::before {
+	content: "";
+	display: inline-block;
+	vertical-align: -.09em;
+	width: .91em;
+	height: .91em;
+	border: 1.4px solid;
+	border-radius: 50%;
+	box-sizing: border-box;
+	margin-inline-end: .4em;
+	background: linear-gradient(currentColor,currentColor) 50% 27% / 1px 32% no-repeat,
+		linear-gradient(currentColor,currentColor) 68% 54% / 31% 1px no-repeat;
+}
+.tkc-step.tkc-step .tkc-description { margin: .35em 0 0; }
+.tkc-step.tkc-step .wp-block-image { margin: 1em 0 0; }
+.tkc-step .wp-block-image img { border-radius: 10px; max-width: 100%; height: auto; }
+@media (max-width: 520px) {
+	.tkc-steps .tkc-step { padding-left: 2.6em; font-size: 16px; }
+	.tkc-steps .tkc-step::before { width: 30px; height: 30px; font-size: 13px; }
+	.tkc-steps .tkc-step:not(:last-of-type)::after { left: 14px; top: 37px; }
+	.tkc-step .tkc-head { min-height: 30px; gap: 8px; }
+}

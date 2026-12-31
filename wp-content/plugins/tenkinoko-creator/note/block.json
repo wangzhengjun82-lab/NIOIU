@@ -1,0 +1,35 @@
+{
+	"apiVersion": 3,
+	"name": "tenkinoko/note",
+	"title": "提示与注意事项",
+	"category": "tenkinoko-creator",
+	"description": "用普通提示、技巧、注意或警告标出重点。",
+	"keywords": [
+		"警告",
+		"技巧",
+		"注意"
+	],
+	"attributes": {
+		"tone": {
+			"type": "string",
+			"enum": [
+				"info",
+				"tip",
+				"caution",
+				"warning"
+			],
+			"default": "info"
+		},
+		"description": {
+			"type": "string",
+			"source": "html",
+			"selector": ".tkc-description",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true
+	},
+	"textdomain": "tenkinoko-creator"
+}

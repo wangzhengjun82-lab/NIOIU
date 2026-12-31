@@ -1,0 +1,40 @@
+{
+	"apiVersion": 3,
+	"name": "tenkinoko/summary",
+	"title": "信息摘要",
+	"category": "tenkinoko-creator",
+	"description": "自由填写用时、难度、份量或其他自定义信息。",
+	"keywords": [
+		"难度",
+		"用时",
+		"份量"
+	],
+	"attributes": {
+		"fields": {
+			"type": "array",
+			"default": [
+				{
+					"label": "准备时间",
+					"value": ""
+				},
+				{
+					"label": "烹饪时间",
+					"value": ""
+				},
+				{
+					"label": "难度",
+					"value": ""
+				},
+				{
+					"label": "份量",
+					"value": ""
+				}
+			]
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true
+	},
+	"textdomain": "tenkinoko-creator"
+}
