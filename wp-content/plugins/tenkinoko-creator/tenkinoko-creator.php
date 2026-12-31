@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Tenkinoko 创作工具
- * Description: 为文章和页面提供食材清单、教程步骤卡、提示、图文对照、信息摘要、折叠问答与前后对比滑块。
- * Version: 1.2.0
+ * Description: 为文章和页面提供食材清单、教程步骤卡、提示、图文对照、信息摘要、折叠问答、前后对比滑块与食谱结构化数据。
+ * Version: 1.3.0
  * Requires at least: 6.6
  * Requires PHP: 7.4
  * Text Domain: tenkinoko-creator
@@ -13,6 +13,7 @@ namespace Tenkinoko\Creator;
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/interactions.php';
+require_once __DIR__ . '/recipe.php';
 
 const CATEGORY = 'tenkinoko-creator';
 const PRESETS  = array( 'pair' => 'core/columns', 'faq' => 'core/details' );
@@ -45,7 +46,7 @@ add_action( 'enqueue_block_editor_assets', static function () {
 		wp_enqueue_script(
 			'tkc-editor',
 			plugins_url( 'editor.js', __FILE__ ),
-			array( 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-element', 'wp-data', 'wp-a11y', 'wp-dom-ready', 'wp-rich-text' ),
+			array( 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-element', 'wp-data', 'wp-a11y', 'wp-dom-ready', 'wp-rich-text', 'wp-editor' ),
 			filemtime( __DIR__ . '/editor.js' ),
 			true
 		);

@@ -10,6 +10,9 @@
 		"清单"
 	],
 	"attributes": {
+		"recipeEnabled": { "type": "boolean", "default": false },
+		"recipeName": { "type": "string", "default": "" },
+		"recipeImageId": { "type": "integer", "default": 0 },
 		"allowScaling": {
 			"type": "boolean",
 			"default": true

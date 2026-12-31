@@ -95,7 +95,67 @@
 		return h(Fragment, null,
 			interaction(props, 'allowScaling', '允许调整份量',
 				'份量填写“2 人份”或“4 份”等。数量和单位分开填写。支持小数、分数和范围，“适量”等文字保持不变。'),
+			props.isSelected && h(InspectorControls, null,
+				h(PanelBody, { title:'食谱结构化数据' },
+					h(ToggleControl, { label:'标记为食谱', checked:props.attributes.recipeEnabled === true,
+						onChange:recipeEnabled => props.setAttributes({ recipeEnabled }),
+						help:'将这份清单和后面的第一张教程步骤卡提供给搜索引擎。不改变正文。' }),
+					props.attributes.recipeEnabled && h(RecipeSettings, props))),
 			h(IngredientList, props));
+	}
+	// Only subscribe to the full document while the author is configuring a recipe.
+	function RecipeSettings({ attributes:a, setAttributes:set, clientId }) {
+		const { blocks, title, featured } = useSelect(select => ({
+			blocks:select(store).getBlocks(),
+			title:select('core/editor').getEditedPostAttribute('title'),
+			featured:select('core/editor').getEditedPostAttribute('featured_media')
+		}), []);
+		const sequence = [], images = new Map();
+		const collect = nodes => nodes.forEach(block => {
+			if (block.attributes.metadata?.blockVisibility === false || ['core/query','core/post-template','core/block'].includes(block.name)) return;
+			sequence.push(block);
+			const attr = block.attributes;
+			const addImage = media => {
+				if (!media?.id || !media.url) return;
+				const file = media.url.split('/').pop().split('?')[0];
+				images.set(media.id, { label:str(media.alt).trim() || file, url:media.url });
+			};
+			if (block.name === 'core/image') addImage(attr);
+			if (block.name === 'tenkinoko/compare') {
+				addImage(attr.before);
+				addImage(attr.after);
+			}
+			collect(block.innerBlocks);
+		});
+		collect(blocks);
+		const index = sequence.findIndex(b => b.clientId === clientId);
+		const next = sequence.slice(index + 1).find(b => ['tenkinoko/steps','tenkinoko/ingredients'].includes(b.name));
+		const steps = next?.name === 'tenkinoko/steps' ? next.innerBlocks.filter(b => b.attributes.metadata?.blockVisibility !== false) : [];
+		const items = list(a.groups).reduce((n, g) => n + list(g.items).filter(i => filled(i.name)).length, 0);
+		const options = [{ label:'请选择成品照片', value:'0' }];
+		if (featured) options.push({ label:'文章特色图', value:'-1' });
+		images.forEach(({label}, id) => options.push({ label, value:String(id) }));
+		const photo = options.some(o => o.value === String(a.recipeImageId)) && a.recipeImageId !== 0;
+		const issues = [];
+		if (index < 0) issues.push('将清单放在可见的文章正文里');
+		if (!filled(a.recipeName) && !filled(title)) issues.push('填写菜名或文章标题');
+		if (!photo) issues.push('从正文图片或特色图中选择成品照');
+		if (!items) issues.push('添加食材');
+		if (!steps.length) issues.push('在下一份清单前添加教程步骤卡');
+		else if (steps.some(b => !filled(b.attributes.heading) &&
+			wp.richText.isEmpty(wp.richText.create({ html:str(b.attributes.description) })))) issues.push('补全空白步骤');
+		const selected = images.get(a.recipeImageId);
+		const fields = { __next40pxDefaultSize:true };
+		return h(Fragment, null,
+			h(TextControl, { ...fields, label:'菜名', value:str(a.recipeName), placeholder:str(title) || '默认使用文章标题',
+				help:'留空使用文章标题。多道菜请分别填写名称。', onChange:recipeName => set({ recipeName }) }),
+			h(SelectControl, { ...fields, label:'成品照片', options,
+				value:photo ? String(a.recipeImageId) : '0', onChange:value => set({ recipeImageId:Number(value) }) }),
+			selected && h('img', { src:selected.url, alt:selected.label, style:{ width:'100%', height:105, objectFit:'cover', borderRadius:6 } }),
+			h('p', null, [items + ' 项食材', steps.length + ' 个步骤', str(a.servings).trim()].filter(Boolean).join(' · ')),
+			issues.length ? h(wp.components.Notice, { status:'warning', isDismissible:false }, '暂不输出。请' + issues.join('、') + '。')
+				: h('p', { role:'status' }, '已就绪。保存后可在预览页源代码中查找 Recipe。'),
+			h('p', null, '清单正上方的「信息摘要」可补充准备时间、烹饪时间、菜系和食谱分类。'));
 	}
 	function IngredientList({ attributes, setAttributes, isSelected }) {
 		const props = useBlockProps({ className:'tkc-ingredients' });

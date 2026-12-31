@@ -4,6 +4,9 @@ namespace Tenkinoko\Creator\Tests;
 
 use function Tenkinoko\Creator\duration_seconds;
 use function Tenkinoko\Creator\quantity_ratio;
+use function Tenkinoko\Creator\recipe_data;
+use function Tenkinoko\Creator\recipe_facts;
+use function Tenkinoko\Creator\recipe_script;
 
 if ( 'cli' !== PHP_SAPI ) {
 	exit;
@@ -83,3 +86,49 @@ expect( wp_script_is( 'tkc-compare' ) && wp_style_is( 'tkc-compare' ), 'Complete
 expect( 2 === substr_count( $view, '<figcaption>' ) && false !== strpos( $view, 'data-tkc-position="45"' )
 	&& false === strpos( $view, '<input' ), 'Labelled figures survive author KSES without controls' );
 echo "PASS: quantities, durations, native FAQ, comparisons, static fallbacks, opt-outs and on-demand assets.\n";
+
+$facts = array(
+	array( 'label' => '准备时间', 'value' => '5 分钟' ),
+	array( 'label' => '烹饪时间', 'value' => '1 小时 3 分 5 秒' ),
+	array( 'label' => '每份热量', 'value' => '230 kcal' ),
+	array( 'label' => '菜系', 'value' => '川菜' ),
+);
+$data = recipe_facts( $facts, '2 人份' );
+expect( 'PT5M' === $data['prepTime'] && 'PT1H3M5S' === $data['cookTime'], 'Paired ISO durations' );
+expect( '2' === $data['recipeYield'] && '230 calories' === $data['nutrition']['calories'], 'Explicit calories per serving' );
+expect( ! isset( recipe_facts( $facts, '8 个' )['nutrition'] ), 'Items do not imply servings' );
+$facts[1]['value'] = '约半小时';
+$facts[] = array( 'label' => '总用时', 'value' => '90 分钟' );
+$data = recipe_facts( $facts, '少许' );
+expect( 'PT1H30M' === $data['totalTime'] && ! isset( $data['cookTime'] ) && ! isset( $data['prepTime'] ), 'Ambiguous duration' );
+
+// Run core's parser and renderer with an in-memory page, never a real attachment.
+$page = new \WP_Post( (object) array( 'post_title' => '冰柠檬水', 'post_type' => 'page' ) );
+$photo = '<img class="wp-image-712" src="https://example.test/lemon.jpg" alt="冰柠檬水"/>';
+$options = array(
+	'recipeEnabled' => true, 'recipeImageId' => 712, 'servings' => '2 份',
+	'groups' => array( array( 'items' => array( array( 'name' => '水', 'quantity' => '1/2', 'unit' => '杯' ) ) ) ),
+);
+$body = '<section class="tkc-ingredients"><span class="tkc-serves">2 份</span><label class="tkc-item">水<span class="tkc-amount"> 1/2 杯</span></label></section>';
+$card = get_comment_delimited_block_content( 'tenkinoko/steps', array(),
+	'<ol>' . get_comment_delimited_block_content( 'tenkinoko/step', array( 'heading' => '搅拌' ),
+		'<li><strong>搅拌</strong><p class="tkc-description">放入<strong>冰块</strong> &amp; 柠檬片。</p></li>' ) . '</ol>' );
+$make = static function ( $attrs ) use ( $body ) {
+	return get_comment_delimited_block_content( 'tenkinoko/ingredients', $attrs, $body );
+};
+$page->post_content = $photo . $make( $options ) . $card;
+$html = do_blocks( $page->post_content );
+$recipes = recipe_data( $page, $html );
+expect( 1 === count( $recipes ) && '冰柠檬水' === $recipes[0]['name'] && '水 1/2 杯' === $recipes[0]['recipeIngredient'][0], 'One recipe with original amounts' );
+expect( '放入冰块 & 柠檬片。' === $recipes[0]['recipeInstructions'][0]['text'], 'Plain step text' );
+expect( ! recipe_data( $page, str_replace( '冰块', '', $html ) ), 'Do not recover hidden steps' );
+expect( ! recipe_data( $page, str_replace( 'wp-image-712', 'wp-image-7', $html ) ), 'Do not probe unrelated attachments' );
+$off = $make( array( 'recipeEnabled' => false ) + $options );
+$page->post_content = $photo . $make( $options ) . $off . $card;
+expect( ! recipe_data( $page, do_blocks( $page->post_content ) ), 'No pairing across another list' );
+$recipes[0]['name'] = '</script><b>Test</b> & "Lemon"';
+$json = recipe_script( $recipes );
+expect( 1 === substr_count( $json, '</script>' ) && false === strpos( $json, '<b>' ), 'JSON script escaping' );
+preg_match( '#<script[^>]*>(.*)</script>#s', $json, $match );
+expect( $recipes[0] === json_decode( $match[1], true ), 'JSON round trip' );
+echo "PASS: Recipe, HowToStep, durations, visibility, pairing, nutrition and JSON safety.\n";
