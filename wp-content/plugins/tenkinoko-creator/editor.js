@@ -3,8 +3,8 @@
 	'use strict';
 	const { createElement: h, Fragment } = wp.element;
 	const { registerBlockType, registerBlockVariation, createBlock } = wp.blocks;
-	const { useBlockProps, useInnerBlocksProps, RichText, InspectorControls, BlockControls } = wp.blockEditor;
-	const { Button, PanelBody, SelectControl, ToggleControl, ToolbarGroup, ToolbarButton } = wp.components;
+	const { useBlockProps, useInnerBlocksProps, RichText, InspectorControls, BlockControls, MediaUpload, MediaUploadCheck } = wp.blockEditor;
+	const { Button, PanelBody, SelectControl, ToggleControl, ToolbarGroup, ToolbarButton, TextControl, RangeControl } = wp.components;
 	const { useSelect, useDispatch } = wp.data;
 	const store = 'core/block-editor';
 	const str = value => typeof value === 'string' ? value : '';
@@ -17,6 +17,10 @@
 		note: 'M7 17H4V4h16v13h-6l-5 4v-4M8 9h8m-8 4h5',
 		summary: 'M3 5h18v14H3zM9 5v14m6-14v14M5 9h1m5 0h1m5 0h1',
 		pair: 'M2 5h10v14H2zM2 16l4-5 3 3 3-2m3-5h7m-7 5h7m-7 5h5',
+		faq: 'M3 4h18v16H3zM3 12h18M7 8h5m-5 8h7m2-9 1.5 2L19 7',
+		compare: 'M12 2v20M9 5H3v14h6m6 0h6V5h-6m-6 5-2 2 2 2m6-4 2 2-2 2',
+		photo: 'M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M16 8h.1',
+		swap: 'M4 8h16l-4-4m4 12H4l4 4',
 		up: 'M5 15l7-7 7 7', down: 'M5 9l7 7 7-7', remove: 'M6 6l12 12M6 18L18 6'
 	};
 	function icon(key) {
@@ -25,7 +29,7 @@
 	}
 
 	// Plain fields are always React text nodes in the saved HTML. Only Gutenberg
-	// RichText owns inline markup. All media and alt text belong to core/image.
+	// RichText owns inline markup.
 	function field(label, value, change, className, placeholder = label) {
 		return h('input', { type:'text', className:'tkc-field ' + className, 'aria-label':label,
 			placeholder, value:str(value), onChange:event => change(event.target.value) });
@@ -218,6 +222,86 @@
 					filled(a.heading) && h('strong', null, a.heading),
 					filled(a.duration) && h('span', { className:'tkc-time' }, a.duration)),
 				savedDescription(a.description), h(wp.blockEditor.InnerBlocks.Content));
+		}
+	});
+
+	// A native disclosure keeps keyboard behaviour, nested blocks and the
+	// default-open setting even when this plugin is removed.
+	wp.domReady(() => registerBlockVariation('core/details', {
+		name:'tenkinoko-faq', title:'折叠问答', category:'tenkinoko-creator', icon:icon('faq'),
+		description:'填写问题，读者点开即可阅读回答。复制区块可继续添加问题。',
+		keywords:['常见问题','回答','展开','FAQ'], scope:['inserter'],
+		attributes:{ className:'tkc-faq', placeholder:'输入问题…' },
+		isActive:attrs => str(attrs.className).split(/\s+/).includes('tkc-faq'),
+		innerBlocks:[['core/paragraph', { placeholder:'写下回答，或输入 / 插入其他区块…' }]]
+	}));
+
+	const sides = { before:'之前', after:'之后' };
+	const label = (a, key) => str(a[key + 'Label']).trim() || sides[key];
+	const position = a => Number.isInteger(a.position) ? Math.max(0, Math.min(100, a.position)) : 50;
+	const dimension = value => Number.isSafeInteger(value) && value > 0 ? value : undefined;
+	const validImage = image => dimension(image?.id) && /^(https?:\/\/|\/(?!\/))[^\s\\]+$/i.test(str(image.url));
+	function sideFigure(a, key) {
+		const image = a[key];
+		if (!validImage(image)) return null;
+		return h('figure', { key, className:'tkc-' + key },
+			h('img', { src:image.url, alt:str(image.alt), className:'wp-image-' + image.id,
+				width:dimension(image.width), height:dimension(image.height) }),
+			h('figcaption', null, label(a, key)));
+	}
+	function imagePicker(a, set, key) {
+		const image = a[key], ready = validImage(image);
+		const onSelect = media => {
+			if (!validImage(media) || media.type !== 'image') return;
+			const { id, url, width, height, alt } = media;
+			set({ [key]:{ id, url, width:dimension(width), height:dimension(height), alt:str(alt) } });
+		};
+		return h('div', { className:'tkc-picker', key },
+			h(MediaUploadCheck, { fallback:h('span', null, '需要媒体库权限') },
+				h(MediaUpload, { allowedTypes:['image'], value:image?.id, onSelect,
+					render:({open}) => h(Button, { variant:ready ? 'tertiary' : 'secondary', onClick:open, icon:icon('photo') },
+						(ready ? '替换' : '选择') + sides[key] + '图') })),
+			ready && h(Button, { icon:icon('remove'), label:'移除' + sides[key] + '图', showTooltip:true, onClick:() => set({ [key]:undefined }) }));
+	}
+	function Compare({ attributes:a, setAttributes:set, isSelected }) {
+		const keys = Object.keys(sides), ready = keys.every(key => validImage(a[key]));
+		const shown = position(a);
+		const start = wp.element.useRef(shown);
+		const textProps = { __next40pxDefaultSize:true, __nextHasNoMarginBottom:true };
+		return h(Fragment, null,
+			h(InspectorControls, null,
+				h(PanelBody, { title:'对比设置' },
+					h(RangeControl, { ...textProps, label:'初始分界位置（%）', min:0, max:100, value:shown,
+						onChange:position => set({ position }), allowReset:true, resetFallbackValue:50,
+						help:'拖动预览也可设定初始位置。画幅以之前图为准，之后图居中裁切。' }),
+					keys.map(key => h('div', { key, className:'tkc-side-fields' },
+						h(TextControl, { ...textProps, label:sides[key] + '图标签', maxLength:24,
+							value:str(a[key + 'Label']), onChange:value => set({ [key + 'Label']:value }) }),
+						validImage(a[key]) && h(TextControl, { ...textProps, label:sides[key] + '图替代文字',
+							value:str(a[key].alt), onChange:alt => set({ [key]:{ ...a[key], alt } }) }))))),
+			h('div', useBlockProps({ className:'tkc-compare-editor' }),
+				ready ? h('div', { className:'tkc-compare tkc-sliding', style:{ '--tkc-split':shown + '%' } },
+					keys.map(key => sideFigure(a, key)),
+					h('span', { className:'tkc-divider', 'aria-hidden':true }),
+					h('input', { type:'range', className:'tkc-scrub', min:0, max:100, value:shown,
+						'aria-label':'初始分界位置', 'aria-valuetext':'左图显示 ' + shown + '%',
+						onPointerDown:() => { start.current = shown; },
+						onPointerCancel:() => set({ position:start.current }),
+						onChange:event => set({ position:event.target.valueAsNumber }) }))
+					: h('div', { className:'tkc-empty-pair' },
+						keys.map(key => sideFigure(a, key) || h('span', { key }, sides[key]))),
+				(isSelected || !ready) && h('div', { className:'tkc-pickers' },
+					imagePicker(a, set, 'before'),
+					ready && h(Button, { icon:icon('swap'), label:'交换两张图片', showTooltip:true,
+						onClick:() => set({ before:a.after, after:a.before }) }),
+					imagePicker(a, set, 'after'))));
+	}
+	registerBlockType('tenkinoko/compare', {
+		icon:icon('compare'), edit:Compare,
+		save({ attributes:a }) {
+			const props = useBlockProps.save({ className:'tkc-compare', 'data-tkc-position':position(a) });
+			const figures = Object.keys(sides).map(key => sideFigure(a, key)).filter(Boolean);
+			return figures.length ? h('div', props, figures) : null;
 		}
 	});
 

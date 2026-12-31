@@ -64,4 +64,22 @@ expect( false !== strpos( $enabled, '[[1,2],[1,1]]' ), 'Both endpoints of the ra
 expect( wp_script_is( 'tkc-servings' ) && ! wp_script_is( 'tkc-timer' ), 'Independent scripts' );
 $enabled = fixture( 'step', array( 'duration' => '1 分钟' ), $step );
 expect( false !== strpos( $enabled, 'data-tkc-seconds="60"' ) && wp_script_is( 'tkc-timer' ), 'Legacy step' );
-echo "PASS: quantities, durations, static fallbacks, opt-outs and on-demand assets.\n";
+
+$faq = '<details class="wp-block-details tkc-faq"><summary>问题</summary><p>回答</p></details>';
+do_blocks( get_comment_delimited_block_content( 'core/details', array( 'className' => 'another-tkc-faq' ), '<details><summary>Other</summary></details>' ) );
+expect( ! wp_style_is( 'tkc-faq' ), 'Leave unrelated disclosures alone' );
+$answer = do_blocks( get_comment_delimited_block_content( 'core/details', array( 'className' => 'custom tkc-faq' ), $faq ) );
+expect( wp_style_is( 'tkc-faq' ) && ! wp_script_is( 'tkc-faq' ) && false !== strpos( $answer, '<summary>问题</summary>' ), 'Native FAQ' );
+
+$before = '<figure class="tkc-before"><img src="/a.jpg" alt="原图"/><figcaption>之前</figcaption></figure>';
+$after  = '<figure class="tkc-after"><img src="/b.jpg" alt="成图"/><figcaption>之后</figcaption></figure>';
+$pair   = '<div class="tkc-compare" data-tkc-position="45">' . $before . $after . '</div>';
+fixture( 'compare', array(), $before );
+fixture( 'compare', array(), $after );
+fixture( 'compare', array(), str_replace( '/b.jpg', '', $pair ) );
+expect( ! wp_script_is( 'tkc-compare' ) && ! wp_style_is( 'tkc-compare' ), 'No slider for an incomplete pair' );
+$view = fixture( 'compare', array(), wp_kses_post( $pair ) );
+expect( wp_script_is( 'tkc-compare' ) && wp_style_is( 'tkc-compare' ), 'Complete comparison assets' );
+expect( 2 === substr_count( $view, '<figcaption>' ) && false !== strpos( $view, 'data-tkc-position="45"' )
+	&& false === strpos( $view, '<input' ), 'Labelled figures survive author KSES without controls' );
+echo "PASS: quantities, durations, native FAQ, comparisons, static fallbacks, opt-outs and on-demand assets.\n";

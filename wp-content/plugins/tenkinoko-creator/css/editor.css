@@ -1,7 +1,36 @@
-.editor-styles-wrapper :is(.tkc-note,.tkc-steps,.tkc-ingredients,.tkc-summary,.tkc-pair) {
+.editor-styles-wrapper :is(.tkc-note,.tkc-steps,.tkc-ingredients,.tkc-summary,.tkc-pair,.tkc-faq,.tkc-compare-editor) {
 	box-sizing: border-box;
 	max-width: 740px;
 }
+.tkc-compare-editor .tkc-compare { margin: 0; }
+.tkc-empty-pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0,1fr));
+	background: #f4fafb;
+	color: #416878;
+	border: 1px dashed #adcdd1;
+	border-radius: 12px;
+	overflow: hidden;
+}
+.tkc-empty-pair > * {
+	display: grid;
+	place-items: center;
+	min-height: 140px;
+	margin: 0;
+	font: 15px/1.6 system-ui, sans-serif;
+}
+.tkc-empty-pair > :first-child { border-right: 1px solid #d7e6e7; }
+.tkc-empty-pair img { display: block; width: 100%; height: auto; }
+.tkc-empty-pair figcaption { padding: 4px; overflow-wrap: anywhere; }
+.tkc-pickers, .tkc-picker {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+}
+.tkc-pickers { margin-top: 8px; gap: 4px; }
+.tkc-picker { flex: 1 1 auto; }
+.tkc-side-fields { display: grid; gap: 12px; margin-top: 18px; }
 .tkc-ingredients .tkc-item:not(:has(input)) { cursor: text; }
 .tkc-ingredients .tkc-item:not(:has(input))::before {
 	content: "";

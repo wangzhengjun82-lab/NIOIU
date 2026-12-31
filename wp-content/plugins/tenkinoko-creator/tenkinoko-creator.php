@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Tenkinoko 创作工具
- * Description: 在文章和页面中编排食材清单、教程步骤卡、提示、图文对照和信息摘要。
- * Version: 1.1.0
+ * Description: 为文章和页面提供食材清单、教程步骤卡、提示、图文对照、信息摘要、折叠问答与前后对比滑块。
+ * Version: 1.2.0
  * Requires at least: 6.6
  * Requires PHP: 7.4
  * Text Domain: tenkinoko-creator
@@ -15,7 +15,8 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/interactions.php';
 
 const CATEGORY = 'tenkinoko-creator';
-const STYLES   = array( 'ingredients', 'steps', 'note', 'summary', 'pair' );
+const PRESETS  = array( 'pair' => 'core/columns', 'faq' => 'core/details' );
+const STYLES   = array( 'ingredients', 'steps', 'note', 'summary', 'pair', 'faq' );
 
 function is_writing( $post_type ) {
 	return in_array( $post_type, array( 'post', 'page' ), true );
@@ -34,7 +35,7 @@ add_action( 'init', static function () {
 		wp_register_style( "tkc-$name", plugins_url( $file, __FILE__ ), array(), filemtime( __DIR__ . "/$file" ) );
 	}
 	// The editor reads the same block metadata as the REST API. No build or remote assets.
-	foreach ( array( 'ingredients', 'steps', 'step', 'summary', 'note' ) as $name ) {
+	foreach ( array( 'ingredients', 'steps', 'step', 'summary', 'note', 'compare' ) as $name ) {
 		register_block_type( __DIR__ . "/$name" );
 	}
 } );
@@ -58,16 +59,17 @@ add_action( 'enqueue_block_assets', static function () {
 	foreach ( STYLES as $name ) {
 		wp_enqueue_style( "tkc-$name" );
 	}
+	wp_enqueue_style( 'tkc-compare', plugins_url( 'css/compare.css', __FILE__ ), array(), filemtime( __DIR__ . '/css/compare.css' ) );
 	wp_enqueue_style( 'tkc-editor', plugins_url( 'css/editor.css', __FILE__ ), array(), filemtime( __DIR__ . '/css/editor.css' ) );
 } );
 
 // Enqueue at render time, including nested and synced blocks, even on classic themes
 // that enqueue all registered block styles at the start of every page.
 foreach ( STYLES as $name ) {
-	$type = 'pair' === $name ? 'core/columns' : "tenkinoko/$name";
+	$type = PRESETS[ $name ] ?? "tenkinoko/$name";
 	add_filter( "render_block_$type", static function ( $html, $block ) use ( $name ) {
-		if ( '' === trim( $html ) || ( 'pair' === $name &&
-			! in_array( 'tkc-pair', wp_parse_list( $block['attrs']['className'] ?? '' ), true ) ) ) {
+		if ( '' === trim( $html ) || ( isset( PRESETS[ $name ] ) &&
+			! in_array( "tkc-$name", wp_parse_list( $block['attrs']['className'] ?? '' ), true ) ) ) {
 			return $html;
 		}
 		if ( ! is_admin() && ! is_feed() ) {

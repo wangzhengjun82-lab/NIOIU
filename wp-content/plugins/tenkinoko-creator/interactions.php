@@ -29,6 +29,21 @@ function field_text( $value ) {
 	return is_string( $value ) ? trim( $value ) : '';
 }
 
+// Single-image drafts, excerpts and feeds keep the original, labelled figures.
+add_filter( 'render_block_tenkinoko/compare', static function ( $html ) {
+	if ( interactive_view() ) {
+		$tags = new \WP_HTML_Tag_Processor( $html );
+		foreach ( array( 'tkc-before', 'tkc-after' ) as $side ) {
+			if ( ! $tags->next_tag( array( 'tag_name' => 'figure', 'class_name' => $side ) )
+				|| ! $tags->next_tag( 'img' ) || '' === field_text( $tags->get_attribute( 'src' ) ) ) {
+				return $html;
+			}
+		}
+		enqueue_interaction( 'compare' );
+	}
+	return $html;
+} );
+
 // Return numerator and denominator. Keep calculations exact even for 1/3,
 // and bound the factors so the browser's integer arithmetic stays precise.
 function quantity_ratio( $value ) {
