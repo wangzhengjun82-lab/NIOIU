@@ -6,24 +6,81 @@
 	const {rules, years} = config.calendar;
 	const offset = 8 * 3600000, day = 86400000;
 	const sheets = new Map();
-	// The profile date stays on the server. Recheck the current user's result
-	// when the existing Beijing-midnight timer wakes, including a sleeping tab.
+	// The profile date stays on the server. The active account may change in
+	// another tab before the existing Beijing-midnight timer wakes.
 	const birthday = rules.find(rule => rule.id === 'birthday');
 	let personal = config.calendar.personal;
-	let checking = false;
+	let checking;
+	let restorePrivate;
+	// The renderer keeps the last decoded artwork until the next one loads.
+	// Don't expose it while the returning tab's account is still unverified.
+	function withholdBirthday() {
+		if (restorePrivate || !personal?.active || config.paintedHoliday !== birthday) return;
+		config.finishFade?.();
+		const art = root.style.getPropertyValue('--masthead-image');
+		const picture = document.querySelector('.sky-backdrop [data-sky="birthday"]');
+		const canvas = document.querySelector('.sky-stage .weather canvas');
+		if (picture) picture.hidden = true;
+		if (canvas) canvas.hidden = true;
+		root.style.removeProperty('--masthead-image');
+		delete root.dataset.holiday;
+		if (picture) root.dataset.weather = config.base;
+		restorePrivate = verified => {
+			if (canvas) canvas.hidden = false;
+			if (!verified) return;
+			if (picture) picture.hidden = false;
+			if (art) root.style.setProperty('--masthead-image', art);
+			delete root.dataset.weather;
+			root.dataset.holiday = birthday.id;
+		};
+	}
 	async function checkBirthday() {
-		if (checking || !personal) return;
-		checking = true;
+		if (checking || document.hidden || !config.calendar.check) return;
+		withholdBirthday();
+		config.calendar.personal = null;
+		const request = new AbortController();
+		checking = request;
+		let status = null;
 		try {
-			const response = await fetch(config.calendar.check, {cache:'no-store', credentials:'same-origin'});
+			const response = await fetch(config.calendar.check, {
+				cache:'no-store', credentials:'same-origin', signal:request.signal
+			});
 			const result = await response.json();
-			personal = result?.success && result.data || null;
-			config.refresh?.();
-		} catch { /* Never carry yesterday's private override into another day. */ }
-		finally { checking = false; }
+			if (request.signal.aborted) return;
+			if (response.ok && result?.success && typeof result.data?.active === 'boolean' && Number.isInteger(result.data.day)) {
+				status = result.data;
+			}
+			// WordPress returns 400 with body 0 after logout and omits data on opt-out.
+			if ((response.status === 400 && result === 0) || (response.ok && result?.success && result.data == null)) {
+				delete config.calendar.check;
+			}
+		} catch { /* An unverified private override must not survive a failed check. */ }
+		if (request.signal.aborted) return;
+		personal = config.calendar.personal = status;
+		config.refresh?.();
+		if (restorePrivate && config.holiday === birthday && navigator.onLine !== false) {
+			restorePrivate(true);
+			restorePrivate = null;
+		}
+		checking = null;
 	}
 	if (personal) {
-		window.addEventListener('pageshow', event => { if (event.persisted) checkBirthday(); });
+		let away = document.hidden;
+		const leave = () => {
+			away = true;
+			checking?.abort();
+			checking = null;
+		};
+		const resume = () => {
+			if (!away || document.hidden) return;
+			away = false;
+			checkBirthday();
+		};
+		window.addEventListener('blur', leave);
+		window.addEventListener('focus', resume);
+		document.addEventListener('visibilitychange', () => document.hidden ? leave() : resume());
+		window.addEventListener('pagehide', leave);
+		window.addEventListener('pageshow', event => { if (event.persisted) resume(); });
 		window.addEventListener('online', checkBirthday);
 	}
 	const mobile = config.scene === 'home' && matchMedia(config.phoneMedia);
@@ -93,6 +150,11 @@
 	config.holidayAt = now => {
 		const local = new Date(now + offset);
 		const today = Math.floor((now + offset) / day);
+		// Keep the private artwork hidden until the network can supply a replacement.
+		if (restorePrivate && navigator.onLine === false) {
+			config.midnight = (today + 1) * day - offset;
+			return config.holiday;
+		}
 		if (personal && personal.day !== today) checkBirthday();
 		const mine = personal?.day === today && personal.active;
 		const active = mine ? birthday : rules.find(({start, end, preview, lunar}) => {
@@ -116,6 +178,10 @@
 	// Commit colors and particle settings with the decoded picture, including
 	// transitions from an ordinary snowy day to the same weather on a holiday.
 	config.paintHoliday = holiday => {
+		if (restorePrivate) {
+			restorePrivate(holiday === birthday);
+			restorePrivate = null;
+		}
 		for (const name of Object.keys(config.paintedHoliday?.colors || {})) {
 			root.style.removeProperty('--holiday-' + name);
 		}
