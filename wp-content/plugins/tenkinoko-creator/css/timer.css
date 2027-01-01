@@ -1,0 +1,65 @@
+.tkc-step .tkc-head:has(.tkc-timer) { flex-wrap: wrap; gap: 6px 12px; }
+.tkc-step .tkc-time.tkc-timer {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 5px;
+	max-width: 100%;
+}
+.tkc-step .tkc-time.tkc-timer::before { content: none; }
+.tkc-step .tkc-timer button {
+	margin: 0;
+	padding: 6px 12px;
+	min-height: 36px;
+	border-radius: 20px;
+	background: #eaf5f5;
+	border: 1px solid transparent;
+	color: #135d70;
+	font: 600 14px/1.5 system-ui, sans-serif;
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+}
+.tkc-step .tkc-timer .tkc-countdown { display: inline-flex; gap: 8px; align-items: center; }
+.tkc-countdown::before {
+	content: "";
+	width: 0;
+	height: 0;
+	border-block: 5px solid transparent;
+	border-left: 8px solid;
+}
+.tkc-step .tkc-timer[data-state="running"] .tkc-countdown { color: white; background: #116c79; }
+.tkc-timer[data-state="running"] .tkc-countdown::before {
+	box-sizing: border-box;
+	width: 9px;
+	height: 11px;
+	border: 0;
+	border-inline: 3px solid;
+}
+.tkc-step .tkc-timer[data-state="finished"] .tkc-countdown { color: #175d44; background: #e0f4e8; }
+.tkc-timer[data-state="finished"] .tkc-countdown::before {
+	width: 10px;
+	height: 5px;
+	border: 0;
+	border-left: 2px solid;
+	border-bottom: 2px solid;
+	transform: translateY(-1px) rotate(-45deg);
+}
+.tkc-step .tkc-timer .tkc-reset {
+	font-size: 13px;
+	padding-inline: 7px;
+	color: #426473;
+	background: transparent;
+}
+.tkc-timer .tkc-reset[hidden] { display: none; }
+.tkc-step .tkc-timer button:focus-visible { outline: 2px solid #107585; outline-offset: 2px; }
+@media (hover:hover) {
+	.tkc-step .tkc-timer button:hover { border-color: #488b94; }
+}
+.tkc-timer .tkc-timer-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	clip-path: inset(50%);
+	overflow: hidden;
+	white-space: nowrap;
+}

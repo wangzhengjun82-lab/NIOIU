@@ -1,0 +1,71 @@
+.tkc-ingredients.tkc-ingredients {
+	color: #163b50;
+	background: #fff;
+	font: 16px/1.65 system-ui, "Microsoft YaHei", sans-serif;
+	border: 1px solid #d7e6e7;
+	border-radius: 14px;
+	margin-block: 1.7em;
+	padding: clamp(16px, 3.6vw, 30px);
+	overflow-wrap: anywhere;
+}
+.tkc-ingredients .tkc-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: .75rem;
+	font: 700 1.32em/1.45 var(--tk-serif, Georgia, SimSun, serif);
+	letter-spacing: .035em;
+}
+.tkc-ingredients .tkc-serves {
+	background: #ecf6f5;
+	color: #146471;
+	border-radius: 2em;
+	padding: 3px 13px;
+	font: 600 14px/1.6 system-ui, sans-serif;
+	letter-spacing: normal;
+	max-width: 46%;
+}
+.tkc-ingredients .tkc-group { margin-top: 16px; }
+.tkc-ingredients .tkc-group-name {
+	display: block;
+	font: 650 14px/1.65 system-ui, sans-serif;
+	color: #136877;
+	letter-spacing: .065em;
+	margin: 0 0 5px;
+}
+.tkc-ingredients.tkc-ingredients ul {
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+.tkc-ingredients .tkc-group li { padding: 0; margin: 0; border-top: 1px solid #e6eff0; }
+.tkc-ingredients .tkc-item {
+	display: grid;
+	grid-template-columns: 1.1em minmax(0, 1fr) auto;
+	align-items: center;
+	gap: .75em;
+	min-height: 46px;
+	padding-block: 5px;
+	cursor: pointer;
+}
+.tkc-ingredients .tkc-item input {
+	width: 1.08em;
+	height: 1.08em;
+	margin: 0;
+	accent-color: #107585;
+	cursor: pointer;
+	font: inherit;
+}
+.tkc-ingredients input:focus-visible { outline: 2px solid #117285; outline-offset: 3px; }
+.tkc-ingredients .tkc-item small { color: #526f7c; font-size: .86em; margin-inline-start: .6em; }
+.tkc-ingredients .tkc-amount {
+	color: #12566b;
+	font-weight: 620;
+	font-variant-numeric: tabular-nums;
+	max-width: min(14em, 30vw);
+	text-align: end;
+}
+.tkc-ingredients .tkc-item input:checked ~ span { color: #5b717a; text-decoration: line-through; }
+@media (max-width: 520px) {
+	.tkc-ingredients .tkc-item small { display: block; margin-inline-start: 0; }
+}

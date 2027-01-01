@@ -1,0 +1,124 @@
+.tkc-compare.tkc-compare {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px;
+	margin-block: 1.6em;
+	color: #163b50;
+	overflow-wrap: anywhere;
+}
+.tkc-compare.tkc-compare > figure { margin: 0; min-width: 0; }
+.tkc-compare.tkc-compare > figure > img {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: 0;
+	border-radius: 12px;
+}
+.tkc-compare > figure > figcaption { margin-top: 6px; font: 14px/1.55 system-ui, sans-serif; }
+@media (max-width: 500px) {
+	.tkc-compare.tkc-compare { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Only enhance after the native range is mounted. Both images stay full
+   width while the dividing line moves, including when their ratios differ. */
+.tkc-compare.tkc-sliding {
+	display: block;
+	position: relative;
+	isolation: isolate;
+	container-type: inline-size;
+	overflow: hidden;
+	border-radius: 12px;
+	background: #edf4f5;
+	user-select: none;
+}
+.tkc-compare.tkc-sliding > figure { pointer-events: none; }
+.tkc-compare.tkc-sliding > figure > img { border-radius: 0; }
+.tkc-compare.tkc-sliding > .tkc-after {
+	position: absolute;
+	inset: 0;
+	clip-path: inset(0 0 0 var(--tkc-split));
+}
+.tkc-compare.tkc-sliding > .tkc-after > img {
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+}
+.tkc-compare.tkc-sliding > figure > figcaption {
+	position: absolute;
+	top: 12px;
+	box-sizing: border-box;
+	max-width: calc(var(--tkc-label-space) - 14px);
+	opacity: clamp(0%, (var(--tkc-visible) - var(--tkc-label-space)) * 30, 100%);
+	padding: 4px 10px;
+	margin: 0;
+	border-radius: 6px;
+	background: rgb(13 37 46 / 80%);
+	color: white;
+	font: 550 13px/1.5 system-ui, sans-serif;
+}
+/* Fade each label before the divider can cut through the text. */
+.tkc-sliding > figure { --tkc-label-space: 32%; }
+@container (min-width: 460px) {
+	.tkc-sliding > figure { --tkc-label-space: 22%; }
+}
+.tkc-sliding > .tkc-before > figcaption {
+	left: 12px;
+	--tkc-visible: var(--tkc-split);
+}
+.tkc-sliding > .tkc-after > figcaption {
+	right: 12px;
+	--tkc-visible: calc(100% - var(--tkc-split));
+}
+.tkc-sliding .tkc-divider {
+	position: absolute;
+	inset: 0 auto 0 var(--tkc-split);
+	width: 2px;
+	margin-left: -1px;
+	background: white;
+	box-shadow: 0 0 4px #132d3f40;
+	pointer-events: none;
+}
+.tkc-sliding .tkc-divider::before,
+.tkc-sliding .tkc-divider::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+}
+.tkc-sliding .tkc-divider::before {
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	background: white;
+	box-shadow: 0 1px 5px #132d3f35;
+}
+.tkc-sliding .tkc-divider::after {
+	width: 24px;
+	height: 12px;
+	background: #145469;
+	clip-path: polygon(0 50%, 25% 0, 32% 14%, 14% 50%, 32% 86%, 25% 100%, 0 50%, 100% 50%, 75% 0, 68% 14%, 86% 50%, 68% 86%, 75% 100%, 100% 50%);
+}
+.tkc-compare.tkc-sliding input.tkc-scrub {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	direction: ltr;
+	cursor: ew-resize;
+	touch-action: pan-y pinch-zoom;
+	appearance: none;
+}
+.tkc-scrub::-webkit-slider-thumb { appearance: none; width: 1px; height: 100%; }
+.tkc-scrub::-moz-range-thumb { border: 0; width: 1px; height: 100%; }
+.tkc-sliding:has(.tkc-scrub:focus-visible) { outline: 3px solid #157184; outline-offset: 3px; }
+@media (forced-colors: active) {
+	.tkc-sliding .tkc-divider { border-left: 2px solid CanvasText; }
+	.tkc-sliding .tkc-divider::before { border: 2px solid CanvasText; }
+	.tkc-sliding .tkc-divider::after { background: CanvasText; forced-color-adjust: none; }
+}

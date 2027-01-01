@@ -1,0 +1,38 @@
+{
+	"apiVersion": 3,
+	"name": "tenkinoko/step",
+	"title": "教程步骤",
+	"category": "tenkinoko-creator",
+	"description": "单个步骤，可添加一张配图。",
+	"parent": [
+		"tenkinoko/steps"
+	],
+	"allowedBlocks": [
+		"core/image"
+	],
+	"attributes": {
+		"allowTimer": {
+			"type": "boolean",
+			"default": true
+		},
+		"heading": {
+			"type": "string",
+			"default": ""
+		},
+		"duration": {
+			"type": "string",
+			"default": ""
+		},
+		"description": {
+			"type": "string",
+			"source": "html",
+			"selector": ".tkc-description",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": false
+	},
+	"textdomain": "tenkinoko-creator"
+}

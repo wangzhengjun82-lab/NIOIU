@@ -1,0 +1,54 @@
+.wp-block-details.tkc-faq {
+	--faq-pad: clamp(14px, 3vw, 22px);
+	margin-block: 1.45em;
+	padding-inline: var(--faq-pad);
+	border: 1px solid #d7e6e7;
+	border-radius: 12px;
+	background: #fff;
+	color: #223e51;
+	font: 17px/1.85 var(--tk-serif, Georgia, SimSun, serif);
+	overflow-wrap: anywhere;
+}
+.wp-block-details.tkc-faq:has(+ .tkc-faq) { margin-bottom: 0; }
+.wp-block-details.tkc-faq + .tkc-faq { margin-top: 10px; }
+.wp-block-details.tkc-faq > summary {
+	position: relative;
+	margin: 0 calc(-1 * var(--faq-pad));
+	padding: 15px calc(var(--faq-pad) + 26px) 15px calc(var(--faq-pad) + 32px);
+	border-radius: inherit;
+	list-style: none;
+	color: #163b50;
+	font-weight: 650;
+	line-height: 1.65;
+	cursor: pointer;
+}
+.wp-block-details.tkc-faq > summary::-webkit-details-marker { display: none; }
+.wp-block-details.tkc-faq > summary::before {
+	content: "Q";
+	content: "Q" / "";
+	position: absolute;
+	left: var(--faq-pad);
+	top: 18px;
+	width: 22px;
+	text-align: center;
+	font: 700 15px/22px Georgia, serif;
+	background: #e6f5f3;
+	color: #146471;
+	border-radius: 7px;
+}
+.wp-block-details.tkc-faq > summary::after {
+	content: "";
+	position: absolute;
+	right: calc(var(--faq-pad) + 3px);
+	top: 23px;
+	width: 8px;
+	height: 8px;
+	border: solid #367381;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+.wp-block-details.tkc-faq[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+.wp-block-details.tkc-faq > summary:hover { color: #10677a; }
+.wp-block-details.tkc-faq > summary:focus-visible { outline: 2px solid #157184; outline-offset: 2px; }
+.wp-block-details.tkc-faq > summary + * { margin-top: 0; }
+.wp-block-details.tkc-faq > :last-child:not(summary) { margin-bottom: 16px; }

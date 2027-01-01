@@ -1,0 +1,27 @@
+.tkc-summary.tkc-summary {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr));
+	gap: 18px 0;
+	margin-block: 1.55em;
+	padding: 20px 8px;
+	border-block: 1px solid #d5e5e6;
+	background: #f5faf9;
+	color: #153b50;
+	font: 16px/1.55 system-ui, "Microsoft YaHei", sans-serif;
+	overflow-wrap: anywhere;
+}
+.tkc-summary .tkc-fact { padding-inline: clamp(10px, 2vw, 24px); }
+.tkc-summary .tkc-fact dt, .tkc-summary .tkc-label {
+	font-size: 13px;
+	letter-spacing: .045em;
+	color: #436576;
+}
+.tkc-summary .tkc-fact dd, .tkc-summary .tkc-value {
+	margin: 4px 0 0;
+	font-size: 1.13em;
+	font-weight: 660;
+	font-variant-numeric: tabular-nums;
+}
+@media (max-width: 520px) {
+	.tkc-summary.tkc-summary { grid-template-columns: repeat(2,minmax(0,1fr)); font-size: 15px; }
+}

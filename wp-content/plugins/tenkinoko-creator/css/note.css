@@ -1,0 +1,43 @@
+.tkc-note.tkc-note {
+	--tkc-accent: #215b8b;
+	--tkc-paper: #f1f7fe;
+	--tkc-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5m0-9v.4'/%3E%3C/svg%3E");
+	background: var(--tkc-paper);
+	border-inline-start: 3px solid var(--tkc-accent);
+	border-radius: 2px 10px 10px 2px;
+	margin-block: 1.5em;
+	padding: 18px clamp(16px, 3vw, 25px);
+	color: #1d394a;
+	overflow-wrap: anywhere;
+}
+.tkc-note.tkc-tip {
+	--tkc-accent: #156953;
+	--tkc-paper: #eef8f4;
+	--tkc-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M9 17c0-4-4-4-4-8a7 7 0 0 1 14 0c0 4-4 4-4 8zm1 4h4m-2-4v-6m-2-2 2 2 2-2'/%3E%3C/svg%3E");
+}
+.tkc-note.tkc-caution {
+	--tkc-accent: #895208;
+	--tkc-paper: #fff8e9;
+	--tkc-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5m0 4v.4'/%3E%3C/svg%3E");
+}
+.tkc-note.tkc-warning {
+	--tkc-accent: #a03537;
+	--tkc-paper: #fff2f0;
+	--tkc-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 20h20zM12 9v4m0 3v.3'/%3E%3C/svg%3E");
+}
+.tkc-note .tkc-kind {
+	display: flex;
+	align-items: center;
+	gap: .43em;
+	color: var(--tkc-accent);
+	font: 680 16px/1.5 system-ui, sans-serif;
+}
+.tkc-note .tkc-kind::before {
+	content: "";
+	background: currentColor;
+	width: 20px;
+	height: 20px;
+	mask: var(--tkc-symbol) center / contain no-repeat;
+}
+.tkc-note.tkc-note .tkc-description { margin: .35em 0 0; font: 17px/1.85 var(--tk-serif, Georgia, SimSun, serif); }
+.tkc-note.tkc-note .tkc-description a { color: var(--tkc-accent); text-decoration: underline; }

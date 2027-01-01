@@ -1,0 +1,45 @@
+{
+	"apiVersion": 3,
+	"name": "tenkinoko/ingredients",
+	"title": "食材清单",
+	"category": "tenkinoko-creator",
+	"description": "分组列出食材、用量与备注，读者可逐项勾选。",
+	"keywords": [
+		"配料",
+		"食谱",
+		"清单"
+	],
+	"attributes": {
+		"recipeEnabled": { "type": "boolean", "default": false },
+		"recipeName": { "type": "string", "default": "" },
+		"recipeImageId": { "type": "integer", "default": 0 },
+		"allowScaling": {
+			"type": "boolean",
+			"default": true
+		},
+		"heading": {
+			"type": "string",
+			"default": "食材清单"
+		},
+		"servings": {
+			"type": "string",
+			"default": ""
+		},
+		"groups": {
+			"type": "array",
+			"default": [
+				{
+					"title": "",
+					"items": [
+						{}
+					]
+				}
+			]
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true
+	},
+	"textdomain": "tenkinoko-creator"
+}

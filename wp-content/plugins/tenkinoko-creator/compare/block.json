@@ -1,0 +1,20 @@
+{
+	"apiVersion": 3,
+	"name": "tenkinoko/compare",
+	"title": "前后对比滑块",
+	"category": "tenkinoko-creator",
+	"description": "用两张图片展示变化，拖动分界线查看前后差异。",
+	"keywords": ["图片", "滑动", "对照", "before", "after"],
+	"attributes": {
+		"before": { "type": "object" },
+		"after": { "type": "object" },
+		"beforeLabel": { "type": "string", "default": "之前" },
+		"afterLabel": { "type": "string", "default": "之后" },
+		"position": { "type": "integer", "default": 50 }
+	},
+	"supports": {
+		"html": false,
+		"anchor": true
+	},
+	"textdomain": "tenkinoko-creator"
+}

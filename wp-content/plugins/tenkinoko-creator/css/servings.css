@@ -1,0 +1,62 @@
+.tkc-ingredients:has(.tkc-scale) .tkc-head { flex-wrap: wrap; gap: 8px 12px; }
+.tkc-ingredients .tkc-serves.tkc-scale {
+	display: inline-flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 3px;
+	padding: 0;
+	background: none;
+	max-width: 100%;
+	font: 600 15px/1.5 system-ui, sans-serif;
+	font-variant-numeric: tabular-nums;
+}
+.tkc-scale label { display: inline-flex; align-items: center; gap: 3px; padding-right: 4px; }
+.tkc-ingredients .tkc-scale input {
+	appearance: textfield;
+	width: 3ch;
+	min-width: 3ch;
+	height: 38px;
+	box-sizing: content-box;
+	font: inherit;
+	color: #15425a;
+	border: 0;
+	border-radius: 5px;
+	background: transparent;
+	text-align: center;
+	margin: 0;
+	padding: 0 2px;
+}
+.tkc-scale input::-webkit-outer-spin-button, .tkc-scale input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.tkc-ingredients .tkc-scale button {
+	display: inline-grid;
+	place-items: center;
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	border-radius: 50%;
+	font: 520 20px/1 system-ui, sans-serif;
+	color: #126677;
+	background: #eaf6f5;
+	cursor: pointer;
+}
+.tkc-ingredients .tkc-scale .tkc-restore {
+	border-radius: 5px;
+	background: transparent;
+	font-size: 13px;
+	margin-inline-start: 3px;
+}
+.tkc-ingredients .tkc-scale button:disabled { color: #728389; cursor: default; }
+.tkc-ingredients .tkc-scale button:focus-visible { outline: 2px solid #107585; outline-offset: 2px; }
+@media (hover:hover) {
+	.tkc-ingredients .tkc-scale button:enabled:hover { background: #d8eeed; color: #0c4a59; }
+}
+.tkc-scale .tkc-serving-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	clip-path: inset(50%);
+	overflow: hidden;
+	white-space: nowrap;
+}
