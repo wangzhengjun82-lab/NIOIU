@@ -18,13 +18,13 @@
 	translate: 0 min(0px, min(4.5vw, 8svh) - var(--icp-space));
 }
 @media (max-aspect-ratio: 1/1) {
-	:root:is([data-holiday="spring"],[data-holiday="birthday"]) .sky-stage:has(+ .sky-icp) .weather-controls {
+	:root:is([data-holiday="spring"],[data-holiday="birthday"],[data-holiday="anniversary"]) .sky-stage:has(+ .sky-icp) .weather-controls {
 		display: none;
 	}
 	:root[data-holiday="spring"]:not([data-holiday-upload]) .sky-stage:has(+ .sky-icp) .sky-image {
 		translate: 0 min(0px, min(7.7vw, 4.6svh) - var(--icp-space));
 	}
-	:root[data-holiday="birthday"]:not([data-holiday-upload]) .sky-stage:has(+ .sky-icp) .sky-image {
+	:root:is([data-holiday="birthday"],[data-holiday="anniversary"]):not([data-holiday-upload]) .sky-stage:has(+ .sky-icp) .sky-image {
 		translate: 0 min(0px, 6svh - var(--icp-space));
 	}
 }
@@ -42,6 +42,7 @@
 [data-weather="snowy"] .sky-icp { background: #263f56; }
 [data-holiday="christmas"] .sky-icp { background: #103e36; }
 [data-holiday="spring"] .sky-icp { background: #70292c; }
+[data-holiday="anniversary"] .sky-icp,
 [data-holiday="birthday"] .sky-icp { background: #233955; }
 .sky-icp a {
 	padding: 6px 12px;
@@ -129,6 +130,7 @@
 .sky-copy h1 span:not(.tk-quote) { color: var(--sun); }
 :root:not([data-holiday="christmas"]) .sky-copy .tk-quote-christmas,
 :root:not([data-holiday="spring"]) .sky-copy .tk-quote-spring,
+:root:not([data-holiday="anniversary"]) .sky-copy .tk-quote-anniversary,
 :root:not([data-holiday="birthday"]) .sky-copy .tk-quote-birthday,
 :root[data-holiday] .sky-copy .tk-quote-weather { display: none; }
 .sky-stage a { text-decoration: none; }

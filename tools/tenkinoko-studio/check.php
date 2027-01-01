@@ -47,6 +47,17 @@ foreach ( array( true, false ) as $enabled ) {
 }
 tk_check( ! $defaults['holidays_enabled'] && ! $defaults['christmas_enabled'] && ! $defaults['spring_enabled'], 'Unexpected public holiday activation' );
 tk_check( ! $defaults['birthday_enabled'] && '' === $defaults['birthday_date'], 'Birthday must be opt-in' );
+tk_check( ! $defaults['anniversary_enabled'] && '' === $defaults['anniversary_date'], 'Anniversary must be opt-in' );
+tk_check( is_wp_error( tenkinoko_validate_studio( array( 'anniversary_enabled' => true ) ) ), 'Missing anniversary date' );
+tk_check( is_wp_error( tenkinoko_validate_studio( array( 'anniversary_date' => '02-30', 'birthday_calendar' => 'lunar' ) ) ), 'Anniversary is always solar' );
+tk_check( ! is_wp_error( tenkinoko_validate_studio( array( 'anniversary_enabled' => true, 'anniversary_date' => '02-29' ) ) ), 'Leap-day anniversary' );
+foreach ( tenkinoko_holiday_scenes() as $scene => $label ) {
+	foreach ( array( 'desk', 'phone' ) as $device ) {
+		$art = tenkinoko_holiday_stock( 'anniversary', $scene, $device );
+		$birthday = tenkinoko_holiday_stock( 'birthday', $scene, $device );
+		tk_check( 'home' === $scene ? str_ends_with( $art, '/anniversary/home.webp' ) : $art === $birthday, "Unexpected anniversary art for $scene $device" );
+	}
+}
 tk_check( is_wp_error( tenkinoko_validate_studio( array( 'birthday_enabled' => true ) ) ), 'Missing public birthday' );
 tk_check( is_wp_error( tenkinoko_validate_studio( array( 'birthday_date' => '02-30' ) ) ), 'Invalid solar birthday' );
 tk_check( ! is_wp_error( tenkinoko_validate_studio( array( 'birthday_date' => '02-30', 'birthday_calendar' => 'lunar' ) ) ), 'Valid lunar birthday' );
@@ -157,6 +168,8 @@ foreach ( $schema['fields'] as $key => $field ) {
 		$sample = array( $key => $value );
 		if ( 'birthday_enabled' === $key ) {
 			$sample['birthday_date'] = '06-08';
+		} elseif ( 'anniversary_enabled' === $key ) {
+			$sample['anniversary_date'] = '09-18';
 		}
 		$result = tenkinoko_validate_studio( $sample );
 		tk_check( ! is_wp_error( $result ) && $result[ $key ] == $value, "Failed valid alternative for $key" );

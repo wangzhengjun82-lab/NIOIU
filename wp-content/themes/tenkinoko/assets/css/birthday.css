@@ -1,5 +1,5 @@
 /* Keep the hand-lettered greeting and the entire cake visible as a unit. */
-html:root[data-holiday="birthday"] body.tk-interior {
+html:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) body.tk-interior {
 	--holiday-page: #faf6f1;
 	--tk-blue: var(--holiday-rose,#ad4261);
 	--tk-button: var(--holiday-ink,#1e385b);
@@ -7,89 +7,89 @@ html:root[data-holiday="birthday"] body.tk-interior {
 	--tk-faint: #fff0ed;
 	--sun: #ffdc8f;
 }
-:root[data-holiday="birthday"] .sky-stage {
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .sky-stage {
 	background: #faf6f1;
 	color: var(--tk-deep);
 }
-:root[data-holiday="birthday"] .sky-stage::after { content: none; }
-:root[data-holiday="birthday"] .sky-stage [data-sky] .sky-image {
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .sky-stage::after { content: none; }
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .sky-stage [data-sky] .sky-image {
 	filter: none;
 	background: none;
 	--roof-focus: center;
 }
-:root[data-holiday="birthday"]:not([data-holiday-upload]) .sky-stage [data-sky] .sky-image {
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]):not([data-holiday-upload]) .sky-stage [data-sky] .sky-image {
 	inset: 50% 0 auto auto;
 	transform: translateY(-50%);
 	width: min(100%,165svh);
 	height: auto;
 	max-width: none;
 }
-:root[data-holiday="birthday"] .sky-copy { text-shadow: none; }
-:root[data-holiday="birthday"] .sky-copy h1 span:not(.tk-quote) { color: var(--tk-blue); }
-:root[data-holiday="birthday"] .sky-stage .weather-controls { visibility: hidden; }
-:root[data-holiday="birthday"] .sky-stage .sky-enter {
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .sky-copy { text-shadow: none; }
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .sky-copy h1 span:not(.tk-quote) { color: var(--tk-blue); }
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .sky-stage .weather-controls { visibility: hidden; }
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .sky-stage .sky-enter {
 	background: var(--tk-deep);
 	color: var(--holiday-cream,#fffaf3);
 	box-shadow: none;
 }
-:root[data-holiday="birthday"] .sky-enter svg { color: var(--sun); }
-:root[data-holiday="birthday"] .sky-stage .sky-enter:is(:focus-visible,:active) { background: var(--tk-blue); }
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .sky-enter svg { color: var(--sun); }
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .sky-stage .sky-enter:is(:focus-visible,:active) { background: var(--tk-blue); }
 @media (hover:hover) and (pointer:fine) {
-	:root[data-holiday="birthday"]:not(.tk-touch) .sky-stage .sky-enter:hover { background: var(--tk-blue); }
+	:root:is([data-holiday="birthday"],[data-holiday="anniversary"]):not(.tk-touch) .sky-stage .sky-enter:hover { background: var(--tk-blue); }
 }
-:root[data-holiday="birthday"] .tk-interior:is(.home,.blog,.single-post) .tk-site-head :is(.tk-nav > button,.tk-nav:not(.tk-compact) > ul > li > a,.tk-nav:not(.tk-compact) > ul > li > button,.tk-site-search summary),
-:root[data-holiday="birthday"] .tk-interior.blog .tk-collection-news .tk-collection-head :is(h1,.tk-title-caption) {
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .tk-interior:is(.home,.blog,.single-post) .tk-site-head :is(.tk-nav > button,.tk-nav:not(.tk-compact) > ul > li > a,.tk-nav:not(.tk-compact) > ul > li > button,.tk-site-search summary),
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .tk-interior.blog .tk-collection-news .tk-collection-head :is(h1,.tk-title-caption) {
 	color: var(--tk-deep);
 	text-shadow: none;
 	outline-color: currentColor;
 }
-:root[data-holiday="birthday"] .tk-interior:is(.home,.blog,.single-post) .tk-site-head .tk-nav:not(.tk-compact) > ul > li > a:is([aria-current],:hover),
-:root[data-holiday="birthday"] .tk-interior.home .tk-site-head .tk-nav:not(.tk-compact) > ul > li > a.tk-home-link,
-:root[data-holiday="birthday"] .tk-interior.single-post .tk-site-head .tk-nav:not(.tk-compact) > ul > li.current_page_parent > a,
-:root[data-holiday="birthday"] .tk-collection-news .tk-filters a[aria-current] {
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .tk-interior:is(.home,.blog,.single-post) .tk-site-head .tk-nav:not(.tk-compact) > ul > li > a:is([aria-current],:hover),
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .tk-interior.home .tk-site-head .tk-nav:not(.tk-compact) > ul > li > a.tk-home-link,
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .tk-interior.single-post .tk-site-head .tk-nav:not(.tk-compact) > ul > li.current_page_parent > a,
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .tk-collection-news .tk-filters a[aria-current] {
 	color: var(--tk-blue);
 	text-decoration: underline 2px #eb8da2;
 	text-underline-offset: 8px;
 }
-:root[data-holiday="birthday"] .tk-interior.blog .tk-title-caption::before { background: var(--tk-blue); }
-:root[data-holiday="birthday"] .tk-interior.blog .tk-news-sky {
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .tk-interior.blog .tk-title-caption::before { background: var(--tk-blue); }
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .tk-interior.blog .tk-news-sky {
 	background:
 		linear-gradient(to top,var(--tk-paper), transparent 16%),
 		#faf6f1 var(--news-art) center 52% / cover no-repeat;
 }
-:root[data-holiday="birthday"] .tk-interior.single-post .tk-site-head::before {
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .tk-interior.single-post .tk-site-head::before {
 	background:
 		linear-gradient(to top,var(--tk-paper),transparent 30%),
 		linear-gradient(#fcf7f2e8,transparent 42%),
 		#fcf7f2 var(--post-sky) center 45% / 100% auto no-repeat;
 }
-:root[data-holiday="birthday"][data-holiday-upload] .sky-stage::after {
+:root:is([data-holiday="birthday"],[data-holiday="anniversary"])[data-holiday-upload] .sky-stage::after {
 	content: "";
 	background: linear-gradient(#fffaf3ea,transparent 25%),linear-gradient(90deg,#fffaf3c9,transparent 65%);
 }
 @media (prefers-reduced-motion:no-preference) {
-	:root[data-holiday="birthday"] .tk-news-sky.tk-lights-enter { animation: tk-birthday-in .52s ease-out both; }
+	:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .tk-news-sky.tk-lights-enter { animation: tk-birthday-in .52s ease-out both; }
 	@keyframes tk-birthday-in { from { opacity: .45; } to { opacity: 1; } }
 }
 @media (max-aspect-ratio:1/1) {
-	:root[data-holiday="birthday"]:not([data-holiday-upload]) .sky-stage [data-sky] .sky-image {
+	:root:is([data-holiday="birthday"],[data-holiday="anniversary"]):not([data-holiday-upload]) .sky-stage [data-sky] .sky-image {
 		--cake-width: min(196vw,108svh);
 		width: var(--cake-width);
 		transform: none;
 		inset: auto calc(50% - var(--cake-width) * .263) calc(6svh - var(--cake-width) * .146) auto;
 	}
-	:root[data-holiday="birthday"] .sky-stage .sky-copy { margin-block: 8svh auto; padding-bottom: 42svh; }
-	:root[data-holiday="birthday"] .sky-stage .sky-copy h1 {
+	:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .sky-stage .sky-copy { margin-block: 8svh auto; padding-bottom: 42svh; }
+	:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .sky-stage .sky-copy h1 {
 		font-size: clamp(32px,min(11vw,6svh),70px);
 		margin-block: .25em .58em;
 	}
 }
 @media (max-width:720px) {
-	:root[data-holiday="birthday"] .tk-interior.blog .tk-news-sky {
+	:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .tk-interior.blog .tk-news-sky {
 		background-size: auto, min(146vw, 640px) auto;
 		background-position: center, 67% 66%;
 	}
-	:root[data-holiday="birthday"] .tk-interior.single-post .tk-site-head::before {
+	:root:is([data-holiday="birthday"],[data-holiday="anniversary"]) .tk-interior.single-post .tk-site-head::before {
 		background-position: center, center, center bottom;
 	}
 }

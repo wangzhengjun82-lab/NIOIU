@@ -35,6 +35,7 @@ final class Tenkinoko_Guest_Identity {
 	private $digest;
 	private $known = false;
 	private $number;
+	private $avatar;
 	private $anonymous;
 	private $author;
 
@@ -60,12 +61,13 @@ final class Tenkinoko_Guest_Identity {
 		if ( is_string( $token ) && preg_match( '/^[0-9a-f]{64}$/D', $token ) ) {
 			$digest = hash( 'sha256', $token );
 			$row    = $wpdb->get_row( $wpdb->prepare(
-				"SELECT guest_number FROM $this->table WHERE token_hash=%s AND expires>%d", $digest, time()
+				"SELECT guest_number, avatar_id FROM $this->table WHERE token_hash=%s AND expires>%d", $digest, time()
 			) );
 			if ( $row ) {
 				$this->token  = $token;
 				$this->known  = true;
 				$this->number = null === $row->guest_number ? null : (int) $row->guest_number;
+				$this->avatar = $row->avatar_id;
 			}
 		}
 		// Do not let an arbitrary client-supplied token create a new identity.
@@ -142,7 +144,7 @@ final class Tenkinoko_Guest_Identity {
 		return $name === wp_slash( $this->author ) ? wp_slash( self::label( $this->number ) ) : $name;
 	}
 
-	/** Reuse the existing avatar lock. A retired portrait stays on the original comments. */
+	/** NULL means unassigned. Zero pins the built-in default, including on later comments. */
 	public function persist( $id, $comment ) {
 		global $wpdb;
 		if ( $comment->user_id || (int) $comment->comment_post_ID !== $this->post_id ) {
@@ -153,14 +155,19 @@ final class Tenkinoko_Guest_Identity {
 			return;
 		}
 		$expires = time() + YEAR_IN_SECONDS;
-		tenkinoko_avatar_write( function () use ( $wpdb, $id, $comment, $expires ) {
-			$avatar = $wpdb->get_var( $wpdb->prepare( "SELECT avatar_id FROM $this->table WHERE token_hash=%s", $this->digest ) );
-			if ( null === $avatar || ( $avatar && ( 'enabled' !== tenkinoko_avatar_status( $avatar ) || ! tenkinoko_avatar_media( $avatar ) ) ) ) {
-				$avatar = (int) tenkinoko_avatar_binding( 0, $comment );
+		if ( null === $this->avatar ) {
+			$this->avatar = tenkinoko_avatar_write( function () use ( $comment ) {
+				return $this->pin_once( (int) tenkinoko_avatar_binding( 0, $comment ) );
+			} );
+			if ( is_wp_error( $this->avatar ) ) {
+				// No attachment is allocated outside the lock.
+				$this->avatar = $this->pin_once( 0 );
 			}
-			$wpdb->update( $this->table, array( 'avatar_id' => $avatar, 'expires' => $expires ), array( 'token_hash' => $this->digest ), array( '%d', '%d' ), array( '%s' ) );
-			add_comment_meta( $id, '_tenkinoko_avatar_id', $avatar ?: 'default', true );
-		} );
+		}
+		// The guest row now protects the attachment. A returning guest never
+		// needs the allocation lock, even when Studio is busy.
+		$wpdb->update( $this->table, array( 'expires' => $expires ), array( 'token_hash' => $this->digest ), array( '%d' ), array( '%s' ) );
+		add_comment_meta( $id, '_tenkinoko_avatar_id', $this->avatar ?: 'default', true );
 		// No personalized markup or visitor cookies on cacheable GET requests.
 		setcookie( self::cookie_name(), $this->token, array(
 			'expires'  => $expires,
@@ -168,6 +175,17 @@ final class Tenkinoko_Guest_Identity {
 			'secure'   => is_ssl() || 'https' === wp_parse_url( site_url(), PHP_URL_SCHEME ),
 			'httponly' => true,
 			'samesite' => 'Lax',
+		) );
+	}
+
+	/** Concurrent first submissions must all use the first successful assignment. */
+	private function pin_once( $avatar ) {
+		global $wpdb;
+		$changed = $wpdb->query( $wpdb->prepare(
+			"UPDATE $this->table SET avatar_id=%d WHERE token_hash=%s AND avatar_id IS NULL", $avatar, $this->digest
+		) );
+		return $changed ? $avatar : $wpdb->get_var( $wpdb->prepare(
+			"SELECT avatar_id FROM $this->table WHERE token_hash=%s", $this->digest
 		) );
 	}
 }

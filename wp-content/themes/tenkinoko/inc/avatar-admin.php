@@ -75,7 +75,7 @@ function tenkinoko_avatar_references( $ids ) {
 		return array();
 	}
 	$list = implode( ',', array_map( 'absint', $ids ) );
-	$refs = array_fill_keys( $ids, array( 'comments' => 0, 'users' => 0, 'slots' => array() ) );
+	$refs = array_fill_keys( $ids, array( 'comments' => 0, 'users' => 0, 'guests' => 0, 'slots' => array() ) );
 	foreach ( array( 'comments' => array( $wpdb->commentmeta, '_tenkinoko_avatar_id' ), 'users' => array( $wpdb->usermeta, tenkinoko_avatar_binding_key() ) ) as $kind => $source ) {
 		list( $table, $key ) = $source;
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT meta_value AS id, COUNT(*) AS n FROM $table WHERE meta_key=%s AND meta_value IN ($list) GROUP BY meta_value", $key ) );
@@ -87,6 +87,22 @@ function tenkinoko_avatar_references( $ids ) {
 				$refs[ $row->id ][ $kind ] = (int) $row->n;
 			}
 		}
+	}
+	// A guest can return even after their last comment was deleted. The table
+	// is created on first use and may also exist before its schema flag is set.
+	$table = $wpdb->prefix . 'tenkinoko_guests';
+	$installed = '1' === (string) get_option( 'tenkinoko_guest_schema' );
+	if ( ! $installed ) {
+		$installed = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+	}
+	if ( $installed ) {
+		$rows = $wpdb->get_results( "SELECT avatar_id, COUNT(*) AS n FROM $table WHERE avatar_id IN ($list) GROUP BY avatar_id" );
+		foreach ( $rows as $row ) {
+			$refs[ $row->avatar_id ]['guests'] = (int) $row->n;
+		}
+	}
+	if ( $wpdb->last_error ) {
+		throw new RuntimeException( __( '无法核对匿名头像引用，请稍后重试。', 'tenkinoko' ) );
 	}
 	$values = tenkinoko_stored_studio()['values'] ?? array();
 	foreach ( tenkinoko_avatar_slots() as $key ) {
@@ -172,7 +188,7 @@ function tenkinoko_avatar_update( $op, $id ) {
 		throw new RuntimeException( __( '此图片不属于本地头像库。', 'tenkinoko' ) );
 	}
 	$refs = tenkinoko_avatar_references( array( $id ) )[ $id ];
-	$used = $refs['comments'] || $refs['users'] || $refs['slots'];
+	$used = $refs['comments'] || $refs['users'] || $refs['guests'] || $refs['slots'];
 	if ( 'delete' === $op && ( $used || tenkinoko_avatar_shared( $id ) ) ) {
 		throw new RuntimeException( __( '头像仍被引用，不能删除。可停用以保留历史显示。', 'tenkinoko' ) );
 	}
